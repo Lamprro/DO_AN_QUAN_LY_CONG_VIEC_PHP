@@ -103,6 +103,17 @@
 
   function close() { if (dialog.open) dialog.close(); }
 
+  function resolveTitle(main) {
+    for (const selector of ['h1', 'h2']) {
+      for (const el of main.querySelectorAll(selector)) {
+        if (el.closest('#error-summary, [role="alert"], .notice.errors, noscript')) continue;
+        const text = el.textContent.trim();
+        if (text) return text;
+      }
+    }
+    return null;
+  }
+
   function updateToolbar(session) {
     if (session !== active) return;
     heading.textContent = session.title;
@@ -161,7 +172,13 @@
       form.querySelector('input:not([type="hidden"]):not([type="submit"]), textarea, select') &&
       !form.dataset.confirm && !/delete|cancel|logout|status|comment|attachment/.test(form.dataset.form || ''));
     session.form = focusForm?.dataset.form === 'task-status' ? null : focusForm || (editable.length === 1 ? editable[0] : null);
-    session.title = session.selection?.title || main.querySelector('h1,h2')?.textContent.trim() || 'Chỉnh sửa';
+    const resolvedTitle = session.selection?.title || resolveTitle(main);
+    if (resolvedTitle) {
+      session.initialTitle = session.initialTitle || resolvedTitle;
+      session.title = resolvedTitle;
+    } else {
+      session.title = session.initialTitle || 'Chỉnh sửa';
+    }
     updateToolbar(session);
     if (session === active && dialog.open) {
       const target = main.querySelector('#error-summary, [autofocus]') ||

@@ -65,7 +65,8 @@
 
             <div class="field" data-edit-field>
                 <label for="panel-deadline">Hạn hoàn thành (Múi giờ: {{ $workspace->timezone }})</label>
-                <input id="panel-deadline" name="deadline_at" type="datetime-local" value="{{ $task?->deadline_at?->setTimezone($workspace->timezone)->format('Y-m-d\TH:i') }}">
+                @php($panelDeadlineValue = \App\Support\TaskDeadline::formatForInput($task?->deadline_at, $workspace->timezone))
+                <input id="panel-deadline" name="deadline_at" type="datetime-local" value="{{ $panelDeadlineValue }}" data-original-deadline="{{ $panelDeadlineValue }}">
                 @include('tasks._deadline-presets')
             </div>
 

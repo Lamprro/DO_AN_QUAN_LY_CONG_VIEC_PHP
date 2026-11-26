@@ -112,7 +112,8 @@
             {{-- Cột 3: Hạn hoàn thành --}}
             <div data-edit-field class="field" style="margin: 0;">
                 <label for="deadline_at">Hạn hoàn thành (Deadline) — {{ $workspace->timezone }}</label>
-                <input id="deadline_at" name="deadline_at" type="datetime-local" value="{{ old('deadline_at', $task?->deadline_at?->setTimezone($workspace->timezone)->format('Y-m-d\TH:i') ?? '') }}">
+                @php($originalDeadline = \App\Support\TaskDeadline::formatForInput($task?->deadline_at, $workspace->timezone))
+                <input id="deadline_at" name="deadline_at" type="datetime-local" value="{{ old('deadline_at', $originalDeadline) }}" data-original-deadline="{{ $originalDeadline }}">
                 @include('tasks._deadline-presets')
             </div>
         </div>

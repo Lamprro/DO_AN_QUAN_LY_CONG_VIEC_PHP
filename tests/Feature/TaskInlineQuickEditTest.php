@@ -32,6 +32,8 @@ class TaskInlineQuickEditTest extends TestCase
         $response = $this->actingAs($user)->get($url);
 
         $response->assertStatus(200);
+        $response->assertSee('jira-task-table', false);
+        $response->assertSee('priority-pill', false);
         $response->assertSee('inline-edit-trigger', false);
         $response->assertSee('inline-priority-trigger', false);
         $response->assertSee('inline-status-trigger', false);
@@ -39,6 +41,7 @@ class TaskInlineQuickEditTest extends TestCase
         $response->assertSee('inline-deadline-trigger', false);
         $response->assertSee('workspace-members-data', false);
         $response->assertSee('deadline-presets-data', false);
+        $response->assertSee('<polyline points="3 4.5 6 7.5 9 4.5"/>', false);
     }
 
     public function test_inline_quick_edit_priority_via_ajax(): void

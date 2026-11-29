@@ -11,7 +11,7 @@
             <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
                 <x-status :value="$project->status" />
                 @if($project->archived_at)
-                    <span class="badge" style="background: #fff1f2; color: #be123c;">Đã lưu trữ</span>
+                    <span class="badge badge-tone-danger">Đã lưu trữ</span>
                 @endif
                 @if($parent)
                     <span class="badge" style="background: var(--bg-subtle);">
@@ -65,7 +65,7 @@
         <h3 style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.75rem;">Hành động Dự án</h3>
         <div class="actions">
             @if($canViewTasks)
-                <a class="button" href="{{ route('workspaces.projects.tasks.index',[$workspace,$project,'view'=>'board']) }}" style="background: #0c66e4;">
+                <a class="button" href="{{ route('workspaces.projects.tasks.index',[$workspace,$project,'view'=>'board']) }}">
                     📊 Bảng Kanban (Jira Board)
                 </a>
                 <a class="button secondary" href="{{ route('workspaces.projects.tasks.index',[$workspace,$project]) }}">
@@ -137,14 +137,14 @@
         <script id="workspace-members-data" type="application/json">{!! json_encode($membersList) !!}</script>
         <script id="deadline-presets-data" type="application/json">{!! json_encode($deadlinePresets ?? []) !!}</script>
         <div class="table-wrap mobile-data-table">
-            <table>
+            <table class="jira-task-table">
                 <thead>
                     <tr>
-                        <th>Mã & Tiêu đề</th>
-                        <th>Trạng thái</th>
-                        <th>Người thực hiện</th>
-                        <th>Hạn chót</th>
-                        <th style="text-align: right;">Thao tác</th>
+                        <th class="task-col-title">Mã & Tiêu đề</th>
+                        <th class="task-col-status">Trạng thái</th>
+                        <th class="task-col-assignee">Người thực hiện</th>
+                        <th class="task-col-deadline">Hạn chót</th>
+                        <th class="task-col-actions">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -167,30 +167,33 @@
                             data-can-update="{{ auth()->user()->can('update', $task) ? '1' : '0' }}"
                             data-can-status="{{ (auth()->user()->can('execute', $task) || auth()->user()->can('review', $task)) ? '1' : '0' }}"
                             data-can-assign="{{ (auth()->user()->can('update', $task) && ($canAssign ?? true)) ? '1' : '0' }}">
-                            <td>
-                                <a data-task-panel href="{{ route('workspaces.projects.tasks.show',[$workspace,$project,$task]) }}" style="text-decoration: none; font-weight: 700;">
-                                    <span class="task-row-code" style="color: var(--primary); font-family: var(--font-mono); margin-right: 0.35rem;">{{ $task->code }}</span>
+                            <td data-label="Mã & Tiêu đề" class="task-col-title">
+                                <a data-task-panel href="{{ route('workspaces.projects.tasks.show',[$workspace,$project,$task]) }}" class="task-title-link" style="font-weight: 700;">
                                     <span class="task-row-title">{{ $task->title }}</span>
                                 </a>
-                                <div style="margin-top: 3px;">
+                                <div class="task-meta-pills">
+                                    <span class="jira-issue-code">{{ $task->code }}</span>
                                     @can('update', $task)
-                                        <button type="button" class="inline-edit-trigger inline-priority-trigger" data-inline-field="priority" title="Nhấp để đổi nhanh độ ưu tiên">
+                                        <button type="button" class="inline-edit-trigger inline-priority-trigger priority-pill priority-{{ strtolower($task->priority->value) }}" data-inline-field="priority" title="Nhấp để đổi nhanh độ ưu tiên">
                                             <span class="inline-priority-indicator priority-{{ strtolower($task->priority->value) }}">●</span>
-                                            <span style="font-size: 11px;">Ưu tiên: <strong class="inline-priority-text">{{ \App\Support\UiLabels::text($task->priority) }}</strong></span>
-                                            <span class="inline-caret" aria-hidden="true">▾</span>
+                                            <span class="inline-priority-text">{{ \App\Support\UiLabels::text($task->priority) }}</span>
+                                            <span class="inline-caret" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4.5 6 7.5 9 4.5"/></svg></span>
                                         </button>
                                     @else
-                                        <span class="muted" style="font-size: 11px;">Ưu tiên: {{ \App\Support\UiLabels::text($task->priority) }}</span>
+                                        <span class="priority-pill priority-{{ strtolower($task->priority->value) }}">
+                                            <span class="inline-priority-indicator priority-{{ strtolower($task->priority->value) }}">●</span>
+                                            <span>{{ \App\Support\UiLabels::text($task->priority) }}</span>
+                                        </span>
                                     @endcan
                                 </div>
                             </td>
-                            <td class="task-status-cell">
+                            <td data-label="Trạng thái" class="task-status-cell task-col-status">
                                 @if($task->task_type->value !== 'GROUP' && (auth()->user()->can('execute', $task) || auth()->user()->can('review', $task)))
                                     <button type="button" class="inline-edit-trigger inline-status-trigger" data-inline-field="status" aria-label="Đổi nhanh trạng thái: {{ $task->title }}" title="Nhấp để đổi nhanh trạng thái">
                                         <span class="status-pill status-{{ strtolower(str_replace('_','-',$task->status->value)) }}">
                                             {{ \App\Support\UiLabels::text($task->status->value) }}
                                         </span>
-                                        <span class="inline-caret" aria-hidden="true">▾</span>
+                                        <span class="inline-caret" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4.5 6 7.5 9 4.5"/></svg></span>
                                     </button>
                                 @else
                                     <span class="status-pill status-{{ strtolower(str_replace('_','-',$task->status->value)) }}">
@@ -198,7 +201,7 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="task-assignee-cell">
+                            <td data-label="Người thực hiện" class="task-assignee-cell task-col-assignee">
                                 @if(auth()->user()->can('update', $task) && ($canAssign ?? true))
                                     <button type="button" class="inline-edit-trigger inline-assignee-trigger" data-inline-field="assignee" title="Nhấp để phân công người thực hiện">
                                         <span class="inline-assignee-avatar {{ !$task->assignee ? 'is-empty' : '' }}" aria-hidden="true">
@@ -209,7 +212,7 @@
                                             @endif
                                         </span>
                                         <span class="inline-assignee-name">{{ $task->assignee?->name ?? 'Chưa phân công' }}</span>
-                                        <span class="inline-caret" aria-hidden="true">▾</span>
+                                        <span class="inline-caret" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4.5 6 7.5 9 4.5"/></svg></span>
                                     </button>
                                 @else
                                     <div class="task-row-assignee">
@@ -221,14 +224,14 @@
                                     </div>
                                 @endif
                             </td>
-                            <td class="task-deadline-cell">
+                            <td data-label="Hạn chót" class="task-deadline-cell task-col-deadline">
                                 @if(auth()->user()->can('update', $task))
                                     <button type="button" class="inline-edit-trigger inline-deadline-trigger" data-inline-field="deadline" title="Nhấp để đổi hạn hoàn thành">
                                         <span class="inline-deadline-icon" aria-hidden="true">📅</span>
-                                        <span @class(['inline-deadline-text', 'task-overdue' => $isOverdue]) style="font-family: var(--font-mono); font-size: 0.8rem;">
+                                        <span @class(['inline-deadline-text', 'task-overdue' => $isOverdue])>
                                             {{ $deadlineFormatted ?? 'Chưa có' }}
                                         </span>
-                                        <span class="inline-caret" aria-hidden="true">▾</span>
+                                        <span class="inline-caret" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4.5 6 7.5 9 4.5"/></svg></span>
                                     </button>
                                 @else
                                     <div class="task-row-deadline">
@@ -240,9 +243,9 @@
                                     </div>
                                 @endif
                             </td>
-                            <td style="text-align: right;">
+                            <td data-label="Thao tác" class="task-col-actions" style="text-align: right;">
                                 @can('update', $task)
-                                    <a class="button secondary compact" data-task-panel href="{{ route('workspaces.projects.tasks.edit',[$workspace,$project,$task]) }}">Sửa</a>
+                                    <a class="button secondary compact task-action-btn" data-task-panel href="{{ route('workspaces.projects.tasks.edit',[$workspace,$project,$task]) }}">Sửa</a>
                                 @endcan
                             </td>
                         </tr>

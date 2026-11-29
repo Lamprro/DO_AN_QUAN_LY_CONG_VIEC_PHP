@@ -35,7 +35,7 @@
       }
     });
     for (const type of ['input', 'change']) {
-      document.addEventListener(type, event => { if (event.target.closest('form')) notify('dirty'); });
+      document.addEventListener(type, event => { if (event.target.closest('form') && !event.target.closest('[data-profile-shell]')) notify('dirty'); });
     }
     return;
   }
@@ -197,7 +197,8 @@
       form.method.toLowerCase() !== 'get' &&
       form.querySelector('input:not([type="hidden"]):not([type="submit"]), textarea, select') &&
       !form.dataset.confirm && !/delete|cancel|logout|status|comment|attachment/.test(form.dataset.form || ''));
-    session.form = focusForm?.dataset.form === 'task-status' ? null : focusForm || (editable.length === 1 ? editable[0] : null);
+    const hasIndependentSave = Boolean(main.querySelector('[data-profile-independent-save]'));
+    session.form = (hasIndependentSave || focusForm?.dataset.form === 'task-status') ? null : focusForm || (editable.length === 1 ? editable[0] : null);
     session.hasErrors = hasValidationErrors(doc, main);
     const resolvedTitle = session.selection?.title || resolveTitle(main);
     if (resolvedTitle) {
@@ -361,6 +362,14 @@
     if (!session) return;
     if (event.data?.workEditor === 'close' && active === session) close();
     if (event.data?.workEditor === 'dirty') session.dirty = true;
+    if (event.data?.workEditor === 'clean') session.dirty = false;
+    if (event.data?.workEditor === 'profile-saved') {
+      session.dirty = false;
+      session.hasErrors = false;
+      if (event.data?.name) {
+        document.querySelectorAll('[data-account-name]').forEach(el => { el.textContent = event.data.name; });
+      }
+    }
     if (event.data?.workEditor === 'submitting') { session.pending = true; session.dirty = false; }
     updateToolbar(session);
   });

@@ -97,6 +97,7 @@ class NotificationReadTest extends TestCase
     {
         $user = User::factory()->create();
         $this->notificationFor($user, ['type' => 'task.created', 'read_at' => null]);
+        $this->notificationFor($user, ['type' => 'task_assigned', 'read_at' => null]);
         $this->notificationFor($user, ['type' => 'calendar.proposed', 'read_at' => now()]);
 
         $this->actingAs($user)
@@ -105,9 +106,11 @@ class NotificationReadTest extends TestCase
             ->assertSee('data-tab="all"', false)
             ->assertSee('data-tab="unread"', false)
             ->assertSee('data-tab="task"', false)
-            ->assertSee('data-badge-for="all"', false)
-            ->assertSee('data-badge-for="unread"', false)
-            ->assertSee('data-badge-for="task"', false)
-            ->assertSee('popover-notif-filter-empty', false);
+            ->assertSee('data-badge-for="all">3<', false)
+            ->assertSee('data-badge-for="unread">2<', false)
+            ->assertSee('data-badge-for="task">2<', false)
+            ->assertSee('data-is-task="1"', false)
+            ->assertSee('notif-unread-count-badge', false)
+            ->assertSee('popover-notif-filter-empty" hidden', false);
     }
 }

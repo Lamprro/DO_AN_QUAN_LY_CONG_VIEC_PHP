@@ -3,7 +3,7 @@
     <div class="page-heading">
         <div>
             <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
-                <span class="badge" style="{{ $workspace->kind->value === 'team' ? 'background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;' : 'background: #f1f5f9; color: #475569;' }}">
+                <span class="badge {{ $workspace->kind->value === 'team' ? 'badge-tone-info' : 'badge-tone-neutral' }}">
                     {{ \App\Support\UiLabels::text($workspace->kind) }}
                 </span>
                 <span class="badge" style="background: var(--primary-light); color: var(--primary); border-color: rgba(99, 102, 241, 0.2);">
@@ -60,7 +60,7 @@
                 </a>
             @endif
             @if($workspace->kind->value==='personal')
-                <a class="button" href="{{ route('workspaces.tasks.index',[$workspace,'view'=>'board']) }}" style="background: #0c66e4;">
+                <a class="button" href="{{ route('workspaces.tasks.index',[$workspace,'view'=>'board']) }}">
                     📊 Bảng Kanban
                 </a>
                 <a class="button secondary" href="{{ route('workspaces.tasks.index',$workspace) }}">

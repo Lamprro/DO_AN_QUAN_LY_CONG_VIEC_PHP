@@ -13,7 +13,7 @@
                     Phiên bản v{{ $plan->version_no }}
                 </span>
                 <x-status :value="$plan->status" />
-                <span class="badge" style="{{ $plan->is_active ? 'background: #ecfdf5; color: #047857; font-weight: 700;' : '' }}">
+                <span class="badge {{ $plan->is_active ? 'badge-tone-success' : '' }}">
                     {{ $plan->is_active?'● Đang áp dụng':($plan->applied_at?'Đã áp dụng trước đó':'Chưa áp dụng') }}
                 </span>
                 <span class="badge">
@@ -87,7 +87,7 @@
                     <h3 style="margin: 0; font-size: 1.05rem;">
                         <span style="font-family: var(--font-mono); color: var(--primary);">{{ $row['ref'] }}</span> · {{ $row['title'] }}
                     </h3>
-                    <span class="badge" style="{{ $row['kind']==='added' ? 'background: #ecfdf5; color: #047857;' : ($row['kind']==='changed' ? 'background: #fffbeb; color: #b45309;' : ($row['kind']==='omitted' ? 'background: #fff1f2; color: #be123c;' : '')) }}">
+                    <span class="badge {{ $row['kind']==='added' ? 'badge-tone-success' : ($row['kind']==='changed' ? 'badge-tone-warning' : ($row['kind']==='omitted' ? 'badge-tone-danger' : '')) }}">
                         {{ ['added'=>'Thêm vào đề xuất','changed'=>'Có thay đổi','unchanged'=>'Giữ nguyên','omitted'=>'Bỏ khỏi đề xuất'][$row['kind']] }}
                     </span>
                 </div>

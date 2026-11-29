@@ -22,11 +22,11 @@
                     <div>
                         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
                             @if(!$entry->ended_at)
-                                <span class="badge" style="background: #fff1f2; color: #be123c; border-color: #fecdd3; font-weight: 700;">
+                                <span class="badge badge-tone-danger">
                                     ● Đang chạy
                                 </span>
                             @else
-                                <span class="badge" style="background: #ecfdf5; color: #047857; border-color: #a7f3d0; font-weight: 700;">
+                                <span class="badge badge-tone-success">
                                     ✓ Đã hoàn tất
                                 </span>
                             @endif

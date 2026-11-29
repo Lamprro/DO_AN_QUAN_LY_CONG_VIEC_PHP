@@ -1,23 +1,44 @@
 /* Jira Issue View 2-Column Layout */
 .jira-issue-view {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(0, 1fr) 330px;
   gap: 24px;
   align-items: start;
   margin-top: 1rem;
+  transition: grid-template-columns 0.2s ease;
 }
 
-@media (max-width: 1024px) {
+.jira-issue-view.is-right-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 1100px) {
   .jira-issue-view {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* Left Main Content */
+.jira-issue-main,
+.jira-issue-sidebar {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .jira-issue-main {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.jira-issue-main > .card,
+.jira-issue-main .jira-section > .card {
+  margin: 0;
+}
+
+.jira-issue-main .breadcrumbs {
+  margin: 0;
+  flex-wrap: wrap;
 }
 
 .jira-issue-header {
@@ -31,23 +52,14 @@
 .jira-issue-code-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 8px;
 }
 
-.jira-issue-code {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--primary, #0c66e4);
-  background: var(--primary-light, #e9f2ff);
-  padding: 3px 8px;
-  border-radius: 4px;
-}
-
 .jira-issue-title {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  font-weight: 750;
   line-height: 1.3;
   margin: 8px 0 0 0;
   color: var(--text) !important;
@@ -59,9 +71,15 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 10px 0;
+  padding: 0;
 }
 
+.jira-action-toolbar form {
+  margin: 0;
+}
+
+a.jira-action-btn,
+button.jira-action-btn,
 .jira-action-btn {
   display: inline-flex;
   align-items: center;
@@ -72,25 +90,79 @@
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--text);
+  color: var(--text) !important;
   cursor: pointer;
   text-decoration: none;
+  box-shadow: none;
+  min-height: 32px;
   transition: all 0.15s ease;
 }
 
+a.jira-action-btn:hover,
+button.jira-action-btn:hover,
 .jira-action-btn:hover {
   background: var(--bg-subtle);
   border-color: var(--border-focus);
+  color: var(--primary) !important;
+  transform: none;
 }
 
+a.jira-action-btn.primary,
+button.jira-action-btn.primary,
 .jira-action-btn.primary {
-  background: #0c66e4;
-  color: #fff;
-  border-color: #0c66e4;
+  background: var(--primary, #0c66e4) !important;
+  color: #ffffff !important;
+  border-color: var(--primary, #0c66e4) !important;
 }
 
+a.jira-action-btn.primary:hover,
+button.jira-action-btn.primary:hover,
 .jira-action-btn.primary:hover {
-  background: #0055cc;
+  background: var(--primary-hover, #0055cc) !important;
+  border-color: var(--primary-hover, #0055cc) !important;
+  color: #ffffff !important;
+}
+
+.jira-action-btn:focus-visible,
+.jira-tab-btn:focus-visible {
+  outline: 2px solid var(--primary, #0c66e4);
+  outline-offset: 2px;
+}
+
+/* Sections & Subtasks */
+.jira-section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.jira-section > h2,
+.jira-activity-heading {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.jira-subtask-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.jira-subtask-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.jira-subtask-list a {
+  min-width: 0;
+}
+
+.jira-subtask-list .status-pill {
+  flex-shrink: 0;
 }
 
 /* Description Card */
@@ -140,9 +212,10 @@
 .jira-detail-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--border-light, #f1f5f9);
+  border-bottom: 1px solid var(--border-light, var(--border));
   font-size: 0.875rem;
 }
 
@@ -151,6 +224,7 @@
 }
 
 .jira-detail-label {
+  flex: 0 0 43%;
   color: var(--text-muted);
   font-weight: 500;
 }
@@ -160,14 +234,63 @@
   color: var(--text);
   display: flex;
   align-items: center;
+  min-width: 0;
+  text-align: right;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+.jira-person {
+  flex-wrap: nowrap;
+}
+
+.jira-person-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  background: var(--primary-light, #e9f2ff);
+  color: var(--primary, #0c66e4);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.jira-sidebar-section + .jira-sidebar-section {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.jira-sidebar-section h2 {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.jira-sidebar-section details + details {
+  margin-top: 16px;
+}
+
+.jira-sidebar-section summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jira-overdue {
+  color: var(--danger, #c9372c);
 }
 
 /* Tabs for Comments, History, Attachments */
 .jira-tabs {
   display: flex;
   border-bottom: 2px solid var(--border);
-  gap: 16px;
+  gap: 4px;
+  overflow-x: auto;
   margin-top: 10px;
 }
 
@@ -181,6 +304,9 @@
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
   cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  flex-shrink: 0;
   transition: all 0.15s ease;
 }
 
@@ -189,15 +315,40 @@
 }
 
 .jira-tab-btn.active {
-  color: #0c66e4;
-  border-bottom-color: #0c66e4;
+  color: var(--primary, #0c66e4) !important;
+  border-bottom-color: var(--primary, #0c66e4) !important;
 }
 
 .jira-tab-pane {
   display: none;
   padding: 16px 0;
+  transition: opacity 0.15s ease;
+}
+
+.jira-tab-pane[aria-busy="true"] {
+  opacity: 0.55;
 }
 
 .jira-tab-pane.active {
   display: block;
+}
+
+[data-jira-activity-type="HISTORY"] #task-discussion,
+[data-jira-activity-type="COMMENT"] #task-discussion > section:last-child,
+[data-jira-activity-type="ATTACHMENT"] #task-discussion > section:first-child {
+  display: none;
+}
+
+.jira-issue-main #task-discussion {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.jira-issue-main #task-activities {
+  margin: 16px 0 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jira-tab-pane {
+    transition: none;
+  }
 }

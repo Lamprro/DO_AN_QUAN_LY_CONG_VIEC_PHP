@@ -62,7 +62,7 @@
             <p style="margin: 0 0 0.5rem 0; font-weight: 650; font-size: 0.85rem;">Các ngày làm việc tiêu chuẩn:</p>
             <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
                 @foreach([1=>'Thứ 2', 2=>'Thứ 3', 3=>'Thứ 4', 4=>'Thứ 5', 5=>'Thứ 6', 6=>'Thứ 7', 7=>'Chủ nhật'] as $iso=>$label)
-                    <span class="badge" style="{{ in_array($iso, $schedule['weekdays']) ? 'background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; font-weight: 700;' : 'opacity: 0.5;' }}">
+                    <span class="badge {{ in_array($iso, $schedule['weekdays']) ? 'badge-tone-info' : '' }}" style="{{ in_array($iso, $schedule['weekdays']) ? '' : 'opacity: 0.5;' }}">
                         {{ $label }}
                     </span>
                 @endforeach

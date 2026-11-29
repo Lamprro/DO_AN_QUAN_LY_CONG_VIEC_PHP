@@ -76,7 +76,7 @@
                         <td data-label="Trạng thái">
                             <x-status :value="$project->status" />
                             @if($project->archived_at)
-                                <span class="badge" style="margin-left: 0.4rem; background: #fff1f2; color: #be123c;">Đã lưu trữ</span>
+                                <span class="badge badge-tone-danger" style="margin-left: 0.4rem;">Đã lưu trữ</span>
                             @endif
                         </td>
                         <td data-label="Công việc">
@@ -106,7 +106,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
                         <x-status :value="$project->status" />
                         @if($project->archived_at)
-                            <span class="badge" style="background: #fff1f2; color: #be123c;">Đã lưu trữ</span>
+                            <span class="badge badge-tone-danger">Đã lưu trữ</span>
                         @endif
                     </div>
                     <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem;">

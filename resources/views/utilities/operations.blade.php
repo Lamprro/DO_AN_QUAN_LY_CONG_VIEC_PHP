@@ -78,7 +78,7 @@
                 <div>
                     <strong style="font-family: var(--font-mono); color: var(--primary);">#{{ $job['id'] }}</strong>
                     <span class="badge" style="margin-left: 0.4rem;">{{ $job['attempts'] }} lần lấy</span>
-                    <span class="badge" style="{{ $job['reserved'] ? 'background: #eff6ff; color: #1d4ed8;' : '' }}">
+                    <span class="badge {{ $job['reserved'] ? 'badge-tone-info' : '' }}">
                         {{ $job['reserved'] ? 'Đang được giữ xử lý' : 'Chờ trong hàng đợi' }}
                     </span>
                 </div>

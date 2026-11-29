@@ -307,7 +307,12 @@
             input.dispatchEvent(new Event('change', { bubbles: true }));
 
             const reasonField = input.form?.querySelector('[name="deadline_reason"]');
-            if (reasonField) {
+            const originalDeadline = (input.dataset.originalDeadline ?? '').trim();
+            const currentDeadline = (input.value || '').trim();
+            const deadlineChanged = input.hasAttribute('data-original-deadline')
+              ? currentDeadline !== originalDeadline
+              : true;
+            if (reasonField && deadlineChanged) {
               reasonField.classList.add('pulse-attention');
               reasonField.focus();
               setTimeout(() => reasonField.classList.remove('pulse-attention'), 3000);

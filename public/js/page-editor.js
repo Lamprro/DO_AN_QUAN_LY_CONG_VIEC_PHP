@@ -115,6 +115,31 @@
 
   function close() { if (dialog.open) dialog.close(); }
 
+  function discardSession(session) {
+    if (!session) return;
+    sessions.delete(session.key);
+    session.frame.remove();
+    if (active === session) active = null;
+  }
+
+  function hasValidationErrors(doc, main) {
+    return Boolean(
+      main.querySelector('#error-summary, [aria-invalid="true"], .notice.errors') ||
+      doc.querySelector('[data-flash-type="error"]')
+    );
+  }
+
+  function resolveTitle(main) {
+    for (const selector of ['h1', 'h2']) {
+      for (const el of main.querySelectorAll(selector)) {
+        if (el.closest('#error-summary, [role="alert"], .notice.errors, noscript')) continue;
+        const text = el.textContent.trim();
+        if (text) return text;
+      }
+    }
+    return null;
+  }
+
   function updateToolbar(session) {
     if (session !== active) return;
     heading.textContent = session.title;
@@ -173,7 +198,14 @@
       form.querySelector('input:not([type="hidden"]):not([type="submit"]), textarea, select') &&
       !form.dataset.confirm && !/delete|cancel|logout|status|comment|attachment/.test(form.dataset.form || ''));
     session.form = focusForm?.dataset.form === 'task-status' ? null : focusForm || (editable.length === 1 ? editable[0] : null);
-    session.title = session.selection?.title || main.querySelector('h1,h2')?.textContent.trim() || 'Chỉnh sửa';
+    session.hasErrors = hasValidationErrors(doc, main);
+    const resolvedTitle = session.selection?.title || resolveTitle(main);
+    if (resolvedTitle) {
+      session.initialTitle = session.initialTitle || resolvedTitle;
+      session.title = resolvedTitle;
+    } else {
+      session.title = session.initialTitle || 'Chỉnh sửa';
+    }
     updateToolbar(session);
     if (session === active && dialog.open) {
       const target = main.querySelector('#error-summary, [autofocus]') ||
@@ -244,6 +276,9 @@
     trigger = source;
     for (const session of sessions.values()) session.frame.hidden = true;
     active = sessions.get(key);
+    if (active?.hasErrors) {
+      discardSession(active);
+    }
     if (active) {
       try {
         const frameLoc = active.frame.contentWindow?.location;
@@ -257,7 +292,7 @@
       const frame = document.createElement('iframe');
       frame.setAttribute('data-editor-frame', '');
       frame.title = selection?.title || 'Biểu mẫu chỉnh sửa';
-      active = { key, frame, selection, title: frame.title, dirty: false, pending: false, form: null };
+      active = { key, frame, selection, title: frame.title, dirty: false, pending: false, hasErrors: false, form: null };
       const session = active;
       frame.addEventListener('load', () => {
         loaded(session).then(() => {
@@ -298,6 +333,9 @@
   });
   dialog.addEventListener('close', () => {
     document.body.classList.remove('page-editor-open');
+    if (active?.hasErrors) {
+      discardSession(active);
+    }
     if (trigger?.isConnected) trigger.focus();
     else document.querySelector('#main-content')?.focus();
   });

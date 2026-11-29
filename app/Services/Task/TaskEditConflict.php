@@ -4,6 +4,7 @@ namespace App\Services\Task;
 
 use App\Models\Task;
 use App\Models\User;
+use App\Support\TaskDeadline;
 use App\Support\UiLabels;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -48,7 +49,8 @@ class TaskEditConflict
             $value = $task->getAttribute($field);
             $v[$field] = $value instanceof \BackedEnum ? $value->value : $value;
         }
-        $v['deadline_at'] = $task->deadline_at?->setTimezone($task->workspace->timezone)->format('Y-m-d\TH:i');
+        $formattedDeadline = TaskDeadline::formatForInput($task->deadline_at, $task->workspace->timezone);
+        $v['deadline_at'] = $formattedDeadline !== '' ? $formattedDeadline : null;
 
         return $v;
     }
@@ -59,7 +61,10 @@ class TaskEditConflict
         $current = $this->values($task);
         $rows = [];
         foreach ($mine as $field => $value) {
-            if ((string) $value !== (string) ($current[$field] ?? null)) {
+            $changed = $field === 'deadline_at'
+                ? TaskDeadline::hasChanged($task->deadline_at, $value, $task->workspace->timezone)
+                : (string) $value !== (string) ($current[$field] ?? null);
+            if ($changed) {
                 $rows[] = [
                     'field' => $field,
                     'label' => self::LABELS[$field],

@@ -1,68 +1,6 @@
 @props(['title'=>'Quản lý công việc'])
 <?php $versionedAsset = fn (string $path) => asset($path).'?v='.(is_file(public_path($path)) ? filemtime(public_path($path)) : 'missing'); ?>
 <!doctype html><html lang="{{ $preferences['language']??'vi' }}" data-theme="{{ $preferences['theme']??'system' }}" data-theme-preference="{{ $preferences['theme']??'system' }}" data-theme-owner="{{ auth()->id()??'guest' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>{{ $title }} · Work Management</title><link rel="stylesheet" href="{{ $versionedAsset('css/app-shell.css') }}"><link rel="stylesheet" href="{{ $versionedAsset('css/p0-ui.css') }}"><link rel="stylesheet" href="{{ $versionedAsset('css/p1-observation.css') }}"><link rel="stylesheet" href="{{ $versionedAsset('css/modern-theme.css') }}"><link rel="stylesheet" href="{{ $versionedAsset('css/review-polish.css') }}"><link rel="stylesheet" href="{{ $versionedAsset('css/workflow-experience.css') }}"><link rel="stylesheet" href="{{ $versionedAsset('css/page-editor.css') }}">@stack('styles')
-<style>
-/* ===== CẢI TIẾN CỬA SỔ THÔNG BÁO (TASK I-002) ===== */
-/* 1. Nút Xem thêm: Tối giản, dạng chữ thuần màu xám nhạt, giữ icon tam giác */
-.notification-popover .btn-toggle-expand {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 2px 0 !important;
-    margin-top: 4px;
-    color: var(--text-muted, #94a3b8) !important;
-    font-size: 12.5px !important;
-    font-weight: 500 !important;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-    transition: color 0.2s ease, opacity 0.2s ease;
-    opacity: 0.85;
-}
-.notification-popover .btn-toggle-expand:hover {
-    color: var(--text, #64748b) !important;
-    opacity: 1;
-    background: transparent !important;
-    transform: none !important;
-}
-
-/* 2. Nút Đánh dấu: Bổ sung padding trái & phải để chữ không sát viền */
-.notification-popover .btn-mark-all-read {
-    padding: 6px 16px !important;
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    white-space: nowrap;
-}
-.notification-popover .btn-toggle-read {
-    padding: 4px 12px !important;
-    border-radius: 6px;
-}
-
-/* 3. Nút Xem tất cả: Hiệu ứng nâng nhẹ (subtle lift) khi hover, giữ nguyên màu chữ */
-.notification-popover-footer .view-all-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    width: 100%;
-    padding: 8px 16px;
-    border-radius: 8px;
-    color: var(--primary, #4f46e5) !important;
-    font-weight: 600;
-    text-decoration: none;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-}
-.notification-popover-footer .view-all-link:hover {
-    color: var(--primary, #4f46e5) !important;
-    background-color: var(--bg-subtle, #f1f5f9) !important;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-}
-</style>
 <script src="{{ $versionedAsset('js/theme.js') }}"></script><script src="{{ $versionedAsset('js/app-ui.js') }}" defer></script><script src="{{ $versionedAsset('js/page-editor.js') }}" defer></script><script src="{{ $versionedAsset('js/date-inputs.js') }}" defer></script></head>
 <body><a href="#main-content" class="skip-link">Tới nội dung chính</a><header class="app-header"><a href="{{ route('home') }}" class="brand">Work Management</a>
 @auth
@@ -93,8 +31,9 @@
         <div class="notification-popover-header">
             <div style="display: flex; align-items: center; gap: 8px;">
                 <h3 style="margin: 0; font-size: 1rem; font-weight: 750; color: var(--text);">Thông báo</h3>
-                <span class="badge" data-unread-count-badge style="background: var(--primary-light, #e0e7ff); color: var(--primary); font-size: 11px; font-weight: 750; padding: 2px 7px; border-radius: 10px;">
-                    <span data-unread-count>{{ $unreadNotifications ?? 0 }}</span> mới
+                <span class="badge notif-unread-count-badge" data-unread-count-badge>
+                    <span data-unread-count>{{ $unreadNotifications ?? 0 }}</span>
+                    <span>mới</span>
                 </span>
             </div>
             <button type="button" class="btn-mark-all-read" onclick="markAllNotificationsRead(event)" title="Đánh dấu tất cả đã đọc">
@@ -106,35 +45,40 @@
             $rawRecent = $recentNotifications ?? [];
             $recentItems = method_exists($rawRecent, 'items') ? $rawRecent->items() : $rawRecent;
             $recentCollection = collect($recentItems);
+            $isTaskNotif = fn($n) => is_object($n) && (
+                str_starts_with($n->type ?? '', 'task.')
+                || str_starts_with($n->type ?? '', 'task_')
+                || !empty($n->task_id)
+            );
             $totalNotifCount = $recentCollection->count();
             $unreadNotifCount = $recentCollection->filter(fn($n) => is_object($n) && !$n->read_at)->count();
-            $taskNotifCount = $recentCollection->filter(fn($n) => is_object($n) && str_starts_with($n->type ?? '', 'task.'))->count();
+            $taskNotifCount = $recentCollection->filter($isTaskNotif)->count();
         @endphp
 
         {{-- Tabs phân loại --}}
         <div class="notification-popover-tabs" role="tablist">
-            <button type="button" class="notif-tab active" data-tab="all" onclick="filterPopoverNotifs(this, 'all')">
+            <button type="button" role="tab" aria-selected="true" class="notif-tab active" data-tab="all" onclick="filterPopoverNotifs(this, 'all')">
                 Tất cả <span class="notif-tab-badge" data-badge-for="all">{{ $totalNotifCount }}</span>
             </button>
-            <button type="button" class="notif-tab" data-tab="unread" onclick="filterPopoverNotifs(this, 'unread')">
+            <button type="button" role="tab" aria-selected="false" class="notif-tab" data-tab="unread" onclick="filterPopoverNotifs(this, 'unread')">
                 Chưa đọc <span class="notif-tab-badge" data-badge-for="unread">{{ $unreadNotifCount }}</span>
             </button>
-            <button type="button" class="notif-tab" data-tab="task" onclick="filterPopoverNotifs(this, 'task')">
+            <button type="button" role="tab" aria-selected="false" class="notif-tab" data-tab="task" onclick="filterPopoverNotifs(this, 'task')">
                 Công việc <span class="notif-tab-badge" data-badge-for="task">{{ $taskNotifCount }}</span>
             </button>
         </div>
 
         {{-- Danh sách thông báo có cuộn --}}
         <div class="notification-popover-list" id="notification-popover-list">
-            <div class="popover-notif-filter-empty" id="popover-notif-filter-empty" style="display: none; padding: 2.25rem 1rem; text-align: center; color: var(--text-muted);">
-                <div style="font-size: 1.6rem; margin-bottom: 6px;">✨</div>
-                <p class="filter-empty-msg" style="margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--text-heading, #1e293b);"></p>
-                <p style="margin: 4px 0 0; font-size: 0.75rem; color: var(--text-muted);">Bạn có thể xem lại toàn bộ thông báo trong trang Quản lý thông báo</p>
+            <div class="popover-notif-filter-empty" id="popover-notif-filter-empty" hidden>
+                <div class="filter-empty-icon" aria-hidden="true">✨</div>
+                <p class="filter-empty-msg"></p>
+                <p class="filter-empty-hint">Bạn có thể xem lại toàn bộ thông báo trong trang Quản lý thông báo</p>
             </div>
             @forelse($recentNotifications ?? [] as $n)
                 @php
                     $isUnread = !$n->read_at;
-                    $isTask = str_starts_with($n->type, 'task.');
+                    $isTask = $isTaskNotif($n);
                     $taskUrl = null;
                     if ($n->task) {
                         $taskUrl = route($n->project_id ? 'workspaces.projects.tasks.show' : 'workspaces.tasks.show', $n->project_id ? [$n->workspace, $n->project, $n->task] : [$n->workspace, $n->task]);
@@ -424,100 +368,67 @@ function toggleNotificationText(btn, event) {
     }
 }
 
-function filterPopoverNotifs(tabBtn, filter) {
-    var popover = tabBtn.closest('.notification-popover');
+function applyPopoverNotifFilter(popover, filter) {
     if (!popover) return;
-    popover.querySelectorAll('.notif-tab').forEach(function(b) { b.classList.remove('active'); });
-    tabBtn.classList.add('active');
-
     var items = popover.querySelectorAll('.popover-notif-item');
     var visibleCount = 0;
+
     items.forEach(function(item) {
-        var show = false;
-        if (filter === 'all') {
-            show = true;
-        } else if (filter === 'unread') {
-            show = item.dataset.isUnread === '1';
-        } else if (filter === 'task') {
-            show = item.dataset.isTask === '1';
-        }
-        item.style.display = show ? 'flex' : 'none';
+        var show = filter === 'all'
+            || (filter === 'unread' && item.dataset.isUnread === '1')
+            || (filter === 'task' && item.dataset.isTask === '1');
+        item.hidden = !show;
         if (show) visibleCount++;
     });
 
     var filterEmpty = popover.querySelector('#popover-notif-filter-empty');
     if (filterEmpty) {
-        if (items.length > 0 && visibleCount === 0) {
+        var showEmpty = items.length > 0 && visibleCount === 0;
+        filterEmpty.hidden = !showEmpty;
+        if (showEmpty) {
             var msgEl = filterEmpty.querySelector('.filter-empty-msg');
             if (msgEl) {
-                if (filter === 'unread') {
-                    msgEl.textContent = 'Tuyệt vời! Bạn không còn thông báo chưa đọc nào.';
-                } else if (filter === 'task') {
-                    msgEl.textContent = 'Không có thông báo nào thuộc loại Công việc.';
-                } else {
-                    msgEl.textContent = 'Không có thông báo nào phù hợp bộ lọc.';
-                }
+                var emptyMessages = {
+                    unread: 'Tuyệt vời! Bạn không còn thông báo chưa đọc nào.',
+                    task: 'Không có thông báo nào thuộc loại Công việc.',
+                };
+                msgEl.textContent = emptyMessages[filter] || 'Không có thông báo nào phù hợp bộ lọc.';
             }
-            filterEmpty.style.display = 'block';
-        } else {
-            filterEmpty.style.display = 'none';
         }
     }
+}
+
+function filterPopoverNotifs(tabBtn, filter) {
+    var popover = tabBtn.closest('.notification-popover');
+    if (!popover) return;
+    popover.querySelectorAll('.notif-tab').forEach(function(b) {
+        var isTarget = b === tabBtn;
+        b.classList.toggle('active', isTarget);
+        b.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+    });
+    applyPopoverNotifFilter(popover, filter);
 }
 
 function updatePopoverTabCounts(popover) {
     if (!popover) popover = document.querySelector('.notification-popover');
     if (!popover) return;
     var items = popover.querySelectorAll('.popover-notif-item');
-    var total = items.length;
     var unread = 0;
     var task = 0;
     items.forEach(function(it) {
         if (it.dataset.isUnread === '1') unread++;
         if (it.dataset.isTask === '1') task++;
     });
-    var bAll = popover.querySelector('[data-badge-for="all"]');
-    var bUnread = popover.querySelector('[data-badge-for="unread"]');
-    var bTask = popover.querySelector('[data-badge-for="task"]');
-    if (bAll) bAll.textContent = String(total);
-    if (bUnread) bUnread.textContent = String(unread);
-    if (bTask) bTask.textContent = String(task);
+
+    var counts = { all: items.length, unread: unread, task: task };
+    Object.keys(counts).forEach(function(key) {
+        var badge = popover.querySelector('[data-badge-for="' + key + '"]');
+        if (badge) badge.textContent = String(counts[key]);
+    });
 
     var activeTab = popover.querySelector('.notif-tab.active');
     if (activeTab) {
-        var filter = activeTab.dataset.tab || 'all';
-        var visibleCount = 0;
-        items.forEach(function(item) {
-            var show = false;
-            if (filter === 'all') {
-                show = true;
-            } else if (filter === 'unread') {
-                show = item.dataset.isUnread === '1';
-            } else if (filter === 'task') {
-                show = item.dataset.isTask === '1';
-            }
-            item.style.display = show ? 'flex' : 'none';
-            if (show) visibleCount++;
-        });
-
-        var filterEmpty = popover.querySelector('#popover-notif-filter-empty');
-        if (filterEmpty) {
-            if (items.length > 0 && visibleCount === 0) {
-                var msgEl = filterEmpty.querySelector('.filter-empty-msg');
-                if (msgEl) {
-                    if (filter === 'unread') {
-                        msgEl.textContent = 'Tuyệt vời! Bạn không còn thông báo chưa đọc nào.';
-                    } else if (filter === 'task') {
-                        msgEl.textContent = 'Không có thông báo nào thuộc loại Công việc.';
-                    } else {
-                        msgEl.textContent = 'Không có thông báo nào phù hợp bộ lọc.';
-                    }
-                }
-                filterEmpty.style.display = 'block';
-            } else {
-                filterEmpty.style.display = 'none';
-            }
-        }
+        applyPopoverNotifFilter(popover, activeTab.dataset.tab || 'all');
     }
 }
 

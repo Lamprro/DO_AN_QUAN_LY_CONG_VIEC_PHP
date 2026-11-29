@@ -39,7 +39,7 @@
             <article class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--primary); transition: transform 0.2s, box-shadow 0.2s;">
                 <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                        <span class="badge" style="{{ $workspace->kind->value === 'team' ? 'background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;' : 'background: #f1f5f9; color: #475569;' }}">
+                        <span class="badge {{ $workspace->kind->value === 'team' ? 'badge-tone-info' : 'badge-tone-neutral' }}">
                             {{ $workspace->kind->value === 'team' ? '🏢 Nhóm / Team' : '👤 Cá nhân' }}
                         </span>
                         <small class="muted" style="font-family: var(--font-mono); font-size: 0.75rem;">{{ $workspace->timezone }}</small>

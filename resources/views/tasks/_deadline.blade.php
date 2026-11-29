@@ -12,11 +12,11 @@
 
         <div>
             @if($deadlineInsight['overdue'])
-                <span class="badge" style="background: rgba(239, 68, 68, 0.12); color: #dc2626; font-size: 0.8125rem; font-weight: 700; padding: 0.25rem 0.625rem; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 0.375rem;">
+                <span class="badge badge-tone-danger" style="font-size: 0.8125rem; font-weight: 700; padding: 0.25rem 0.625rem;">
                     ⚠️ WORK ĐANG QUÁ HẠN
                 </span>
             @else
-                <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #059669; font-size: 0.8125rem; font-weight: 600; padding: 0.25rem 0.625rem; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 0.375rem;">
+                <span class="badge badge-tone-success" style="font-size: 0.8125rem; font-weight: 600; padding: 0.25rem 0.625rem;">
                     ✓ Không quá hạn
                 </span>
             @endif
@@ -25,7 +25,7 @@
 
     <div style="background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.875rem 1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
         <span style="font-size: 0.875rem; color: var(--color-text);">Hạn chót thiết lập:</span>
-        <strong style="font-size: 0.9375rem; font-family: var(--font-mono); color: {{ $deadlineInsight['overdue'] ? '#dc2626' : 'var(--color-primary)' }};">
+        <strong style="font-size: 0.9375rem; font-family: var(--font-mono); color: {{ $deadlineInsight['overdue'] ? 'var(--color-danger)' : 'var(--color-primary)' }};">
             {{ $task->deadline_at?->setTimezone($workspace->timezone)->format('d/m/Y H:i') ?? 'Chưa thiết lập hạn chót' }}
         </strong>
     </div>

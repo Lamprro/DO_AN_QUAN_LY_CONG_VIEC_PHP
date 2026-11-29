@@ -121,10 +121,10 @@
         $isToday = $targetDay === $navigation['todayDate'];
     @endphp
 
-    <div class="calendar-day-agenda-layout" style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 1.5rem; align-items: flex-start;">
+    <div class="calendar-day-agenda-layout collapsible-right-layout" data-right-pane-layout data-right-pane-storage="wm_right_pane_collapsed:calendar-day" style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 1.5rem; align-items: flex-start;">
         {{-- Cột trái: Lịch trình chi tiết trong ngày --}}
         <section class="card" style="padding: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 0.85rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; border-bottom: 2px solid var(--border); padding-bottom: 0.85rem; margin-bottom: 1.25rem;">
                 <div>
                     <h2 style="margin: 0; font-size: 1.25rem; font-weight: 750; color: var(--text); display: flex; align-items: center; gap: 8px;">
                         <span>📅 Lịch trình ngày {{ $dayCarbon->format('d/m/Y') }}</span>
@@ -136,8 +136,23 @@
                         {{ ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][$dayCarbon->dayOfWeek] }} · Múi giờ: {{ $range['timezone'] }}
                     </p>
                 </div>
-                <div>
+                <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <span class="badge" style="font-size: 0.85rem; font-weight: 700;">{{ $dayRows->count() }} mục lịch</span>
+                    <button type="button"
+                            class="right-pane-toggle"
+                            data-right-pane-toggle
+                            aria-controls="calendar-day-aside"
+                            aria-expanded="true"
+                            data-label-expanded="Thu gọn bảng phải"
+                            data-label-collapsed="Mở rộng bảng phải"
+                            title="Đóng gọn hoặc mở rộng cột tổng quan ngày bên phải">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+                            <line x1="10" y1="2.5" x2="10" y2="13.5"/>
+                            <polyline points="5.5 6 8 8 5.5 10"/>
+                        </svg>
+                        <span data-right-pane-label>Thu gọn bảng phải</span>
+                    </button>
                 </div>
             </div>
 
@@ -219,7 +234,7 @@
         </section>
 
         {{-- Cột phải: Tổng quan ngày & Lời mời / Tạo nhanh --}}
-        <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <aside id="calendar-day-aside" class="right-pane-aside" aria-label="Tổng quan ngày" style="display: flex; flex-direction: column; gap: 1rem;">
             <section class="card" style="padding: 1.25rem;">
                 <h3 style="margin: 0 0 1rem; font-size: 1rem; font-weight: 750; color: var(--text);">
                     📊 Tổng quan ngày {{ $dayCarbon->format('d/m') }}
@@ -245,7 +260,7 @@
                     </button>
                 </div>
             </section>
-        </div>
+        </aside>
     </div>
 @else
     {{-- Chế độ xem Lịch Chuẩn Jira (Đồng bộ thống nhất cho cả Tuần & Tháng) --}}
@@ -318,7 +333,7 @@
                             @if($dCarbon)
                                 <div style="display: flex; align-items: center; gap: 6px;">
                                     @if($isToday)
-                                        <span class="jira-today-badge" style="background: #0f172a; color: #ffffff !important; border-radius: 4px; padding: 2px 7px; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
+                                        <span class="jira-today-badge" style="border-radius: 5px; padding: 2px 7px; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
                                             <span>{{ $dCarbon->format('d') }}</span>
                                             <span style="font-size: 9.5px; font-weight: 700; opacity: 0.9;">Hôm nay</span>
                                         </span>

@@ -49,16 +49,16 @@
 <script id="deadline-presets-data" type="application/json">{!! json_encode($deadlinePresets ?? []) !!}</script>
 
 <section class="card table-wrap mobile-data-table task-list" data-page="tasks-index">
-    <table>
+    <table class="jira-task-table">
         <thead>
             <tr>
-                <th style="width: 44px; text-align: center; padding: 0.85rem 0.5rem !important;">Chọn</th>
-                <th style="min-width: 220px;">Công việc</th>
-                <th style="min-width: 150px; white-space: nowrap;">Thuộc Nhóm / Cha</th>
-                <th style="min-width: 125px; white-space: nowrap;">Trạng thái</th>
-                <th style="min-width: 145px; white-space: nowrap;">Người thực hiện</th>
-                <th style="min-width: 130px; white-space: nowrap;">Hạn hoàn thành</th>
-                <th style="text-align: right; min-width: 165px; white-space: nowrap;">Thao tác</th>
+                <th class="task-col-select">Chọn</th>
+                <th class="task-col-title">Công việc</th>
+                <th class="task-col-parent">Thuộc Nhóm / Cha</th>
+                <th class="task-col-status">Trạng thái</th>
+                <th class="task-col-assignee">Người thực hiện</th>
+                <th class="task-col-deadline">Hạn hoàn thành</th>
+                <th class="task-col-actions">Thao tác</th>
             </tr>
         </thead>
         <tbody>
@@ -84,49 +84,49 @@
                             $groupTasks = ($nodes ?? collect())->get($group->id, collect());
                             $p = ($groupsProgress ?? [])[$group->id] ?? ['done' => 0, 'total' => 0, 'percent' => 0];
                         @endphp
-                        <tr class="jira-epic-cluster-header" data-epic-id="{{ $group->id }}" style="background: rgba(99, 102, 241, 0.08); border-top: 2px solid var(--primary); border-bottom: 2px solid rgba(99, 102, 241, 0.2);">
-                            <td data-label="Chọn" style="padding: 12px 16px;">
+                        <tr class="jira-epic-cluster-header" data-epic-id="{{ $group->id }}">
+                            <td data-label="Chọn" class="task-col-select">
                                 @if(auth()->user()->can('update', $group) || auth()->user()->can('archive', $group))
                                     <input type="checkbox" form="bulk-tasks" name="items[{{ $group->id }}]" value="{{ $group->revision }}" aria-label="Chọn {{ $group->title }}">
                                 @else
                                     <span class="muted">—</span>
                                 @endif
                             </td>
-                            <td colspan="6" style="padding: 12px 16px;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <td colspan="6">
+                                <div class="epic-cluster-bar">
+                                    <div class="epic-cluster-left">
                                         <button type="button" class="btn-toggle-group" data-toggle-group="{{ $group->id }}" aria-expanded="true" data-collapsed="false" title="Mở rộng / Thu gọn nhóm">▼</button>
-                                        <span style="font-size: 1.25rem;">📁</span>
-                                        <a href="{{ route($groupRoutePrefix.'.show', [...$groupRouteParams, $group]) }}" style="font-size: 1.05rem; font-weight: 750; color: var(--text); text-decoration: none;">
-                                            <span class="jira-issue-code" style="background: var(--primary); color: #fff;">{{ $group->code }}</span>
-                                            {{ $group->title }}
+                                        <span aria-hidden="true" style="font-size: 1.15rem; flex-shrink: 0;">📁</span>
+                                        <a href="{{ route($groupRoutePrefix.'.show', [...$groupRouteParams, $group]) }}" class="epic-cluster-link">
+                                            <span class="jira-issue-code jira-issue-code--epic">{{ $group->code }}</span>
+                                            <span>{{ $group->title }}</span>
                                         </a>
-                                        <span class="badge" style="background: rgba(99, 102, 241, 0.15); color: var(--primary); font-weight: 700;">NHÓM CHA (EPIC)</span>
+                                        <span class="badge" style="background: rgba(99, 102, 241, 0.14); color: var(--primary); font-weight: 700;">NHÓM CHA (EPIC)</span>
                                         <x-status :value="$group->status" />
                                     </div>
-                                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                                    <div class="epic-cluster-right">
                                         <div class="group-progress-wrapper" data-group-progress="{{ $group->id }}" style="font-size: 0.8125rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 8px;">
                                             <span>Tiến độ: <strong class="done-count">{{ $p['done'] }}</strong>/<span class="total-count">{{ $p['total'] }}</span> việc (<span class="percent-val">{{ $p['percent'] }}</span>%)</span>
-                                            <div style="width: 80px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; display: inline-block;">
-                                                <div class="progress-bar-fill" style="height: 100%; width: {{ $p['percent'] }}%; background: #10b981; transition: width 0.3s ease;"></div>
+                                            <div class="epic-progress-track">
+                                                <div class="progress-bar-fill epic-progress-fill" style="width: {{ $p['percent'] }}%;"></div>
                                             </div>
                                         </div>
                                         @can('addChild', $group)
-                                            <a class="button secondary compact" data-task-panel href="{{ route($routePrefix.'.create', [...$routeParams, 'parent_task_id' => $group->id]) }}" style="font-size: 12px; padding: 4px 10px; min-height: 28px;">
+                                            <a class="button secondary compact task-action-btn" data-task-panel href="{{ route($routePrefix.'.create', [...$routeParams, 'parent_task_id' => $group->id]) }}">
                                                 + Thêm Task vào nhóm
                                             </a>
                                         @endcan
                                         @can('update', $group)
-                                            <a class="button secondary compact" data-task-panel href="{{ route($groupRoutePrefix.'.edit', [...$groupRouteParams, $group]) }}" style="font-size: 12px; padding: 4px 8px; min-height: 28px;">Sửa</a>
+                                            <a class="button secondary compact task-action-btn" data-task-panel href="{{ route($groupRoutePrefix.'.edit', [...$groupRouteParams, $group]) }}">Sửa</a>
                                         @endcan
                                     </div>
                                 </div>
                             </td>
                         </tr>
                         @if($groupTasks->isEmpty())
-                            <tr data-group-owner="{{ $group->id }}" style="background: var(--surface);">
+                            <tr data-group-owner="{{ $group->id }}">
                                 <td></td>
-                                <td colspan="6" style="padding: 12px 32px; color: var(--text-muted); font-size: 13px; font-style: italic;">Chưa có task nào trong nhóm này. Nhấn "+ Thêm Task vào nhóm" để tạo.</td>
+                                <td colspan="6" class="epic-empty-cell">Chưa có task nào trong nhóm này. Nhấn "+ Thêm Task vào nhóm" để tạo.</td>
                             </tr>
                         @else
                             @foreach($groupTasks as $childTask)
@@ -159,9 +159,9 @@
                     @endphp
                     @if($standaloneTasks->isNotEmpty())
                         @if($groups->isNotEmpty())
-                            <tr class="jira-epic-cluster-header" style="background: rgba(100, 116, 139, 0.08); border-top: 2px solid var(--border); border-bottom: 2px solid var(--border);">
+                            <tr class="jira-epic-cluster-header jira-epic-cluster-header--standalone">
                                 <td></td>
-                                <td colspan="6" style="padding: 10px 16px; font-weight: 700; color: var(--text);">
+                                <td colspan="6" style="font-weight: 700; color: var(--text);">
                                     📋 Công việc độc lập / Chưa phân nhóm ({{ $standaloneTasks->count() }})
                                 </td>
                             </tr>

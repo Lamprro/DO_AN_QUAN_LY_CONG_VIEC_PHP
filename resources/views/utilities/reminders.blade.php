@@ -38,13 +38,13 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                     <div>
                         <div style="display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem;">
-                            <span class="badge" style="{{ $r->kind->value==='due' ? 'background: #fff1f2; color: #be123c;' : 'background: #eff6ff; color: #1d4ed8;' }}">
+                            <span class="badge {{ $r->kind->value==='due' ? 'badge-tone-danger' : 'badge-tone-info' }}">
                                 {{ $r->kind->value==='due' ? '⏰ Nhắc hạn chót' : '👁️ Nhắc phê duyệt' }}
                             </span>
                             <span class="badge" style="font-family: var(--font-mono); font-size: 0.75rem;">
                                 {{ $r->local_date->format('d/m/Y') }} ({{ $r->timezone }})
                             </span>
-                            <span class="badge" style="{{ $r->status->value==='sent' ? 'background: #ecfdf5; color: #047857;' : ($r->status->value==='failed' ? 'background: #fff1f2; color: #be123c;' : '') }}">
+                            <span class="badge {{ $r->status->value==='sent' ? 'badge-tone-success' : ($r->status->value==='failed' ? 'badge-tone-danger' : '') }}">
                                 {{ ['queued'=>'Đang chờ worker','sent'=>'Đã gửi in-app','failed'=>'Job lỗi, chưa gửi','skipped'=>'Đã bỏ qua'][$r->status->value] ?? $r->status->value }}
                             </span>
                             @if($r->skip_reason)

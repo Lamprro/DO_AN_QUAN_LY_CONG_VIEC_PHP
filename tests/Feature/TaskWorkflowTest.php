@@ -38,6 +38,10 @@ class TaskWorkflowTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee($task->code);
+        $response->assertSee('data-right-pane-layout', false);
+        $response->assertSee('data-right-pane-toggle', false);
+        $response->assertSee('id="task-detail-sidebar"', false);
+        $response->assertSee('jira-action-btn primary', false);
     }
 
     public function test_user_can_post_comment_on_task(): void

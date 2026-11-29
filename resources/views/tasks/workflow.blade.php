@@ -82,7 +82,7 @@
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
                 <div>
                     <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-                        <span class="badge" style="{{ $blocker->status->value==='open' ? 'background: #fff1f2; color: #be123c;' : 'background: #ecfdf5; color: #047857;' }}">
+                        <span class="badge {{ $blocker->status->value==='open' ? 'badge-tone-danger' : 'badge-tone-success' }}">
                             {{ \App\Support\UiLabels::text($blocker->status->value) }}
                         </span>
                         <small class="muted">

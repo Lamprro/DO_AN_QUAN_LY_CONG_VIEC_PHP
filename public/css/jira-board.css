@@ -57,25 +57,36 @@
 .jira-card-epic { margin-bottom: 8px; }
 .jira-epic-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: rgba(99, 102, 241, 0.12); color: var(--primary); border: 1px solid rgba(99, 102, 241, 0.25); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jira-subtask-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: var(--bg-subtle); color: var(--text-muted); border: 1px solid var(--border); }
-.jira-epic-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
-.jira-epic-label { font-size: 11.5px; font-weight: 750; text-transform: uppercase; color: var(--text-muted); letter-spacing: .04em; margin-right: 2px; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.jira-epic-chip { display: inline-flex !important; align-items: center !important; gap: 6px !important; font-size: 12px !important; font-weight: 600 !important; padding: 5px 12px !important; border-radius: 20px !important; border: 1px solid var(--border) !important; background: var(--surface) !important; color: var(--text) !important; text-decoration: none !important; transition: all .15s ease !important; max-width: 280px !important; white-space: nowrap !important; line-height: 1.4 !important; }
-.jira-epic-chip:hover { border-color: var(--primary) !important; background: rgba(99, 102, 241, 0.08) !important; color: var(--primary) !important; text-decoration: none !important; transform: translateY(-1px); }
-.jira-epic-chip.active, .jira-epic-chip[aria-current="true"] { background: var(--primary) !important; color: #ffffff !important; border-color: var(--primary) !important; text-decoration: none !important; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35) !important; }
-.jira-epic-chip.active *, .jira-epic-chip[aria-current="true"] * { color: #ffffff !important; }
-.jira-epic-chip.active:hover { color: #ffffff !important; background: var(--primary-hover, #4338ca) !important; text-decoration: none !important; }
-.epic-chip-icon { font-size: 12px; line-height: 1; flex-shrink: 0; }
-.epic-chip-code { font-family: var(--font-mono, monospace); font-weight: 700; font-size: 11px; letter-spacing: 0.02em; }
-.epic-chip-sep { opacity: 0.5; font-weight: 400; }
-.epic-chip-title { font-weight: 500; font-size: 11.5px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Epic filter bar & chip styles live in modern-theme.css for all views */
 .jira-deadline, .jira-subtasks { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); background: var(--bg-subtle); border-radius: 5px; padding: 3px 6px; font-size: 10px; font-weight: 650; }
-.jira-deadline.is-overdue { color: #b91c1c; background: #fee2e2; }
-.jira-deadline.is-due-soon { color: #854d0e; background: #fef9c3; }
-.jira-avatar { display: inline-flex; align-items: center; justify-content: center; margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: #dbeafe; color: #1e40af; font-size: 10px; font-weight: 750; border: 2px solid var(--surface-card); }
+.jira-deadline.is-overdue { color: var(--danger, #b91c1c); background: var(--danger-bg, #fee2e2); }
+.jira-deadline.is-due-soon { color: var(--warning, #854d0e); background: var(--warning-bg, #fef9c3); }
+.jira-avatar { display: inline-flex; align-items: center; justify-content: center; margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: var(--info-bg, #dbeafe); color: #1e40af; font-size: 10px; font-weight: 750; border: 2px solid var(--surface-card); }
 .jira-avatar[data-tone='1'] { background: #ede9fe; color: #6d28d9; }
 .jira-avatar[data-tone='2'] { background: #fce7f3; color: #9d174d; }
 .jira-avatar[data-tone='3'] { background: #ccfbf1; color: #115e59; }
 .jira-avatar[data-tone='none'] { background: var(--bg-subtle); color: var(--text-muted); }
+
+html[data-theme='dark'] .jira-type { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+html[data-theme='dark'] .jira-priority[data-level='urgent'] { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+html[data-theme='dark'] .jira-priority[data-level='high'] { background: rgba(249, 115, 22, 0.22); color: #fdba74; }
+html[data-theme='dark'] .jira-priority[data-level='medium'] { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+html[data-theme='dark'] .jira-priority[data-level='low'] { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+html[data-theme='dark'] .jira-avatar { color: #93c5fd; }
+html[data-theme='dark'] .jira-avatar[data-tone='1'] { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }
+html[data-theme='dark'] .jira-avatar[data-tone='2'] { background: rgba(236, 72, 153, 0.25); color: #f9a8d4; }
+html[data-theme='dark'] .jira-avatar[data-tone='3'] { background: rgba(20, 184, 166, 0.25); color: #5eead4; }
+@media (prefers-color-scheme: dark) {
+  html[data-theme='system'] .jira-type { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+  html[data-theme='system'] .jira-priority[data-level='urgent'] { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  html[data-theme='system'] .jira-priority[data-level='high'] { background: rgba(249, 115, 22, 0.22); color: #fdba74; }
+  html[data-theme='system'] .jira-priority[data-level='medium'] { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  html[data-theme='system'] .jira-priority[data-level='low'] { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  html[data-theme='system'] .jira-avatar { color: #93c5fd; }
+  html[data-theme='system'] .jira-avatar[data-tone='1'] { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }
+  html[data-theme='system'] .jira-avatar[data-tone='2'] { background: rgba(236, 72, 153, 0.25); color: #f9a8d4; }
+  html[data-theme='system'] .jira-avatar[data-tone='3'] { background: rgba(20, 184, 166, 0.25); color: #5eead4; }
+}
 .jira-card-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
 .jira-card-actions:empty { display: none; }
 .jira-card-actions a { font-size: 11px; color: var(--text-muted); padding: 3px 0; }

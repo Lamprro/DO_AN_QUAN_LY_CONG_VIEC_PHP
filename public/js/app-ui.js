@@ -19,7 +19,7 @@
   const dirtyForms = new Set(); for (const event of ['input', 'change']) document.addEventListener(event, e => { const form = e.target.closest('[data-dirty-form]'); if (form && !form.closest('#page-editor')) dirtyForms.add(form); });
   window.addEventListener('beforeunload', e => { if (window.self === window.top && dirtyForms.size) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('submit', e => {
-    const f = e.target; if (!(f instanceof HTMLFormElement) || e.defaultPrevented || f.closest('#task-panel')) return;
+    const f = e.target; if (!(f instanceof HTMLFormElement) || e.defaultPrevented || f.closest('#task-panel') || f.hasAttribute('data-profile-form')) return;
     if (f.dataset.confirm && !window.confirm(f.dataset.form === 'owner-transfer' ? f.dataset.confirm + ' Người nhận: ' + (f.querySelector('[name=member_id]')?.selectedOptions[0]?.textContent || 'Chưa chọn') : f.dataset.confirm)) { e.preventDefault(); return; }
     if ((f.method || 'get').toLowerCase() === 'get') { f.querySelector('[name=page]')?.remove(); return; }
     if (f.dataset.submitting === '1') { e.preventDefault(); return; } f.dataset.submitting = '1'; dirtyForms.delete(f); f.setAttribute('aria-busy', 'true');
@@ -864,6 +864,8 @@
             if (ind) {
               ind.className = `inline-priority-indicator priority-${res.task.priority.toLowerCase()}`;
             }
+            trigger.classList.remove('priority-low', 'priority-medium', 'priority-high', 'priority-urgent');
+            trigger.classList.add(`priority-${res.task.priority.toLowerCase()}`);
             const txt = trigger.querySelector('.inline-priority-text');
             if (txt) txt.textContent = res.task.priority_label;
 
@@ -1419,5 +1421,49 @@
   };
 
   initAttachmentDropzones();
+
+  // Collapsible right-side info panels (Task Show & Calendar Day agenda)
+  const syncRightPaneState = (layout, collapsed) => {
+    if (!layout) return;
+    layout.classList.toggle('is-right-collapsed', collapsed);
+    layout.querySelectorAll('[data-right-pane-toggle]').forEach(btn => {
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      const labelEl = btn.querySelector('[data-right-pane-label]');
+      if (labelEl) {
+        labelEl.textContent = collapsed
+          ? (btn.dataset.labelCollapsed || 'Mở rộng bảng phải')
+          : (btn.dataset.labelExpanded || 'Thu gọn bảng phải');
+      }
+    });
+  };
+
+  document.querySelectorAll('[data-right-pane-layout]').forEach(layout => {
+    const key = layout.dataset.rightPaneStorage;
+    if (!key) return;
+    try {
+      if (window.localStorage.getItem(key) === '1') {
+        syncRightPaneState(layout, true);
+      }
+    } catch (_) {}
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-right-pane-toggle]');
+    if (!btn) return;
+    const layout = btn.closest('[data-right-pane-layout]');
+    if (!layout) return;
+    const nextCollapsed = !layout.classList.contains('is-right-collapsed');
+    syncRightPaneState(layout, nextCollapsed);
+    const key = layout.dataset.rightPaneStorage;
+    if (key) {
+      try {
+        if (nextCollapsed) {
+          window.localStorage.setItem(key, '1');
+        } else {
+          window.localStorage.removeItem(key);
+        }
+      } catch (_) {}
+    }
+  });
 
 })();

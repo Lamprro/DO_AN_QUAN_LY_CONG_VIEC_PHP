@@ -50,7 +50,7 @@
                                 {{ \App\Support\UiLabels::text($plan->status->value) }}
                             </span>
                             @if($plan->is_active)
-                                <span class="badge" style="background: #ecfdf5; color: #047857; border-color: #a7f3d0; font-weight: 700;">
+                                <span class="badge badge-tone-success">
                                     ● Đang áp dụng
                                 </span>
                             @endif

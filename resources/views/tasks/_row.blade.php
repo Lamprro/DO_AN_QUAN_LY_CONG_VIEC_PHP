@@ -19,47 +19,49 @@
     data-can-assign="{{ (auth()->user()->can('update', $task) && ($canAssign ?? true)) ? '1' : '0' }}"
     @if(!empty($groupOwnerId)) data-group-owner="{{ $groupOwnerId }}" @endif
     @if(!empty($subtaskOwnerId)) data-subtask-owner="{{ $subtaskOwnerId }}" @endif
-    @class(['jira-subtask-row' => $isSubtask])
-    @if($isSubtask) style="background: var(--bg-subtle);" @endif>
-    <td data-label="Chọn">
+    @class(['jira-subtask-row' => $isSubtask])>
+    <td data-label="Chọn" class="task-col-select">
         @if(auth()->user()->can('update', $task) || auth()->user()->can('archive', $task))
             <input type="checkbox" form="bulk-tasks" name="items[{{ $task->id }}]" value="{{ $task->revision }}" aria-label="Chọn {{ $task->title }}">
         @else
             <span class="muted">—</span>
         @endif
     </td>
-    <td data-label="Công việc">
-        <div style="display: flex; align-items: flex-start; gap: 8px; @if($isSubtask) padding-left: 28px; @endif">
+    <td data-label="Công việc" class="task-col-title">
+        <div @class(['task-row-inner', 'task-row-inner--subtask' => $isSubtask])>
             @if($hasSubtasks)
                 <button type="button" class="btn-toggle-subtasks" data-toggle-task="{{ $task->id }}" aria-expanded="true" data-collapsed="false" title="Mở rộng / Thu gọn công việc con">▼</button>
             @endif
-            <span style="font-size: 1rem; line-height: 1.4; color: var(--text-muted); flex-shrink: 0;" aria-hidden="true">{{ $isSubtask ? '↳' : '📋' }}</span>
-            <div style="min-width: 0; flex: 1;">
+            <span class="task-type-glyph" aria-hidden="true">{{ $isSubtask ? '↳' : '📋' }}</span>
+            <div class="task-title-wrap">
                 @include('tasks._alerts', ['task' => $task])
                 <div>
                     <a class="task-title-link" data-task-panel href="{{ route($itemRoutePrefix.'.show', [...$itemRouteParams, $task]) }}" style="font-weight: {{ $isSubtask ? '600' : '700' }};">
                         {{ $task->title }}
                     </a>
                 </div>
-                <div class="task-meta-line" style="margin-top: 4px;">
-                    <span class="jira-issue-code" style="font-size: 11px;">{{ strlen($task->code) > 15 ? \Illuminate\Support\Str::limit($task->code, 12) : $task->code }}</span>
-                    <span class="badge" style="font-size: 10px;">{{ $isSubtask ? 'SUB-TASK (CẤP 3)' : 'TASK (CẤP 2)' }}</span>
+                <div class="task-meta-pills task-meta-line">
+                    <span class="jira-issue-code">{{ strlen($task->code) > 15 ? \Illuminate\Support\Str::limit($task->code, 12) : $task->code }}</span>
+                    <span class="badge task-tier-badge">{{ $isSubtask ? 'SUB-TASK (CẤP 3)' : 'TASK (CẤP 2)' }}</span>
                     @include('tasks._source', ['sourceTask' => $task])
                     @can('update', $task)
-                        <button type="button" class="inline-edit-trigger inline-priority-trigger" data-inline-field="priority" title="Nhấp để đổi nhanh độ ưu tiên">
+                        <button type="button" class="inline-edit-trigger inline-priority-trigger priority-pill priority-{{ strtolower($task->priority->value) }}" data-inline-field="priority" title="Nhấp để đổi nhanh độ ưu tiên">
                             <span class="inline-priority-indicator priority-{{ strtolower($task->priority->value) }}">●</span>
-                            <span>Ưu tiên: <strong class="inline-priority-text">{{ \App\Support\UiLabels::text($task->priority) }}</strong></span>
-                            <span class="inline-caret" aria-hidden="true">▾</span>
+                            <span class="inline-priority-text">{{ \App\Support\UiLabels::text($task->priority) }}</span>
+                            <span class="inline-caret" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4.5 6 7.5 9 4.5"/></svg></span>
                         </button>
                     @else
-                        <x-status :value="$task->priority"/>
+                        <span class="priority-pill priority-{{ strtolower($task->priority->value) }}">
+                            <span class="inline-priority-indicator priority-{{ strtolower($task->priority->value) }}">●</span>
+                            <span>{{ \App\Support\UiLabels::text($task->priority) }}</span>
+                        </span>
                     @endcan
-                    @if($task->archived_at)<span class="badge">Đã lưu trữ</span>@endif
+                    @if($task->archived_at)<span class="badge badge-tone-danger">Đã lưu trữ</span>@endif
                 </div>
             </div>
         </div>
     </td>
-    <td data-label="Thuộc Nhóm / Cha" class="task-parent-cell">
+    <td data-label="Thuộc Nhóm / Cha" class="task-parent-cell task-col-parent">
         @if($isSubtask)
             @if($task->parent)
                 <div class="parent-lozenge-wrap" title="Thuộc công việc cha: {{ $task->parent->title }} ({{ $task->parent->code }})">
@@ -88,17 +90,17 @@
             @endif
         @endif
     </td>
-    <td data-label="Trạng thái" class="task-status-cell">
+    <td data-label="Trạng thái" class="task-status-cell task-col-status">
         @if($task->task_type->value !== 'GROUP' && (auth()->user()->can('execute', $task) || auth()->user()->can('review', $task)))
             <button type="button" class="inline-edit-trigger inline-status-trigger" data-inline-field="status" aria-label="Đổi nhanh trạng thái: {{ $task->title }}" title="Nhấp để đổi nhanh trạng thái">
                 <x-status :value="$task->status"/>
-                <span class="inline-caret" aria-hidden="true">▾</span>
+                <span class="inline-caret" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4.5 6 7.5 9 4.5"/></svg></span>
             </button>
         @else
             <x-status :value="$task->status"/>
         @endif
     </td>
-    <td data-label="Người thực hiện" class="task-assignee-cell">
+    <td data-label="Người thực hiện" class="task-assignee-cell task-col-assignee">
         @if(auth()->user()->can('update', $task) && ($canAssign ?? true))
             <button type="button" class="inline-edit-trigger inline-assignee-trigger" data-inline-field="assignee" title="Nhấp để phân công người thực hiện">
                 <span class="inline-assignee-avatar {{ !$task->assignee ? 'is-empty' : '' }}" aria-hidden="true">
@@ -109,7 +111,7 @@
                     @endif
                 </span>
                 <span class="inline-assignee-name">{{ $task->assignee?->name ?? 'Chưa phân công' }}</span>
-                <span class="inline-caret" aria-hidden="true">▾</span>
+                <span class="inline-caret" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4.5 6 7.5 9 4.5"/></svg></span>
             </button>
         @else
             <span class="inline-assignee-static">
@@ -118,14 +120,14 @@
         @endif
     </td>
     @php($isOverdue = $task->deadline_at?->isPast() && !in_array($task->status->value, ['DONE', 'CANCELLED']))
-    <td data-label="Hạn hoàn thành" class="task-deadline-cell">
+    <td data-label="Hạn hoàn thành" class="task-deadline-cell task-col-deadline">
         @if(auth()->user()->can('update', $task))
             <button type="button" class="inline-edit-trigger inline-deadline-trigger" data-inline-field="deadline" title="Nhấp để đổi hạn hoàn thành">
                 <span class="inline-deadline-icon" aria-hidden="true">📅</span>
                 <span @class(['inline-deadline-text', 'task-overdue' => $isOverdue])>
                     {{ $task->deadline_at?->setTimezone($workspace->timezone)->format('d/m/Y H:i') ?? 'Chưa đặt hạn' }}
                 </span>
-                <span class="inline-caret" aria-hidden="true">▾</span>
+                <span class="inline-caret" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4.5 6 7.5 9 4.5"/></svg></span>
             </button>
         @else
             <span @class(['inline-deadline-text', 'task-overdue' => $isOverdue])>
@@ -133,7 +135,7 @@
             </span>
         @endif
     </td>
-    <td data-label="Thao tác" class="task-row-actions-cell">
+    <td data-label="Thao tác" class="task-row-actions-cell task-col-actions">
         <div class="task-row-actions">
             @if(!$isSubtask)
                 @can('addChild', $task)

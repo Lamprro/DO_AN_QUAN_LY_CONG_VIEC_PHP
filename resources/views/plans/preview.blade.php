@@ -47,7 +47,7 @@
                 <div style="background: var(--bg-subtle); padding: 1rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-light); border-left: 4px solid {{ $row['action']==='create' ? 'var(--success)' : 'var(--primary)' }};">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                         <div>
-                            <span class="badge" style="{{ $row['action']==='create' ? 'background: #ecfdf5; color: #047857; font-weight: 700;' : 'background: #eff6ff; color: #1d4ed8; font-weight: 700;' }}">
+                            <span class="badge {{ $row['action']==='create' ? 'badge-tone-success' : 'badge-tone-info' }}">
                                 {{ $row['action']==='create' ? '＋ Tạo mới' : '🔄 Cập nhật' }}
                             </span>
                             <span style="font-family: var(--font-mono); font-weight: 700; color: var(--primary); margin-left: 0.4rem;">{{ $row['ref'] }}</span>

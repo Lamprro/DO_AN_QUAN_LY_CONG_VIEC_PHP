@@ -78,4 +78,16 @@ class CalendarViewTest extends TestCase
 
         $response->assertSessionHasErrors('to');
     }
+
+    public function test_calendar_day_view_renders_collapsible_right_aside(): void
+    {
+        $url = route('workspaces.calendar.index', [$this->workspace, 'view' => 'day']);
+        $response = $this->actingAs($this->user)->get($url);
+
+        $response->assertOk();
+        $response->assertSee('calendar-day-agenda-layout', false);
+        $response->assertSee('data-right-pane-layout', false);
+        $response->assertSee('data-right-pane-toggle', false);
+        $response->assertSee('id="calendar-day-aside"', false);
+    }
 }

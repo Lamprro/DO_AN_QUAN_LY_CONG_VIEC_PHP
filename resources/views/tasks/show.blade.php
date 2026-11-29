@@ -1,45 +1,6 @@
 <x-layout :title="$task->title">
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/jira-task.css') }}">
-    <style>
-        .jira-issue-view { grid-template-columns: minmax(0, 1fr) 320px; }
-        .jira-issue-main, .jira-issue-sidebar { min-width: 0; overflow-wrap: anywhere; }
-        .jira-issue-main > .card, .jira-issue-main .jira-section > .card { margin: 0; }
-        .jira-issue-code-bar { flex-wrap: wrap; }
-        .jira-issue-code { background: var(--primary-light, #e9f2ff); color: var(--primary, #0c66e4); }
-        .jira-issue-title { font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 750; color: var(--text) !important; }
-        .jira-issue-main .breadcrumbs { margin: 0; flex-wrap: wrap; }
-        .jira-action-toolbar { padding: 0; }
-        .jira-action-toolbar form { margin: 0; }
-        .jira-action-btn:focus-visible, .jira-tab-btn:focus-visible { outline: 2px solid #0c66e4; outline-offset: 3px; }
-        .jira-section { display: grid; gap: 16px; min-width: 0; }
-        .jira-section > h2, .jira-activity-heading { margin: 0; font-size: 1.1rem; }
-        .jira-subtask-list { list-style: none; padding: 0; margin: 12px 0 0; }
-        .jira-subtask-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
-        .jira-subtask-list a { min-width: 0; }
-        .jira-subtask-list .status-pill { flex-shrink: 0; }
-        .jira-detail-row { gap: 12px; align-items: flex-start; }
-        .jira-detail-label { flex: 0 0 43%; }
-        .jira-detail-value { min-width: 0; text-align: right; justify-content: flex-end; flex-wrap: wrap; }
-        .jira-person { flex-wrap: nowrap; }
-        .jira-person-avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; background: var(--primary-light, #e9f2ff); color: var(--primary, #0c66e4); font-size: 0.7rem; font-weight: 700; }
-        .jira-sidebar-section + .jira-sidebar-section { border-top: 1px solid var(--border); padding-top: 16px; }
-        .jira-sidebar-section h2 { margin: 0 0 12px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
-        .jira-sidebar-section details + details { margin-top: 16px; }
-        .jira-sidebar-section summary { font-weight: 600; cursor: pointer; }
-        .jira-overdue { color: var(--danger, #c9372c); }
-        .jira-tabs { gap: 4px; overflow-x: auto; }
-        .jira-tab-btn { white-space: nowrap; text-decoration: none; flex-shrink: 0; }
-        .jira-tab-pane[aria-busy="true"] { opacity: 0.55; }
-        .jira-tab-pane { transition: opacity 0.15s ease; }
-        [data-jira-activity-type="HISTORY"] #task-discussion,
-        [data-jira-activity-type="COMMENT"] #task-discussion > section:last-child,
-        [data-jira-activity-type="ATTACHMENT"] #task-discussion > section:first-child { display: none; }
-        .jira-issue-main #task-discussion { grid-template-columns: minmax(0, 1fr) !important; }
-        .jira-issue-main #task-activities { margin: 16px 0 0 !important; }
-        @media (max-width: 1100px) { .jira-issue-view { grid-template-columns: minmax(0, 1fr); } }
-        @media (prefers-reduced-motion: reduce) { .jira-tab-pane { transition: none; } }
-    </style>
 @endpush
 
 @php
@@ -49,7 +10,7 @@
     $activeActivityType = request('activity_type', '') ?: '';
 @endphp
 
-<div class="jira-issue-view" data-page="task-show" data-task-id="{{ $task->id }}">
+<div class="jira-issue-view collapsible-right-layout" data-page="task-show" data-task-id="{{ $task->id }}" data-right-pane-layout data-right-pane-storage="wm_right_pane_collapsed:task-show">
     <div class="jira-issue-main">
         <nav class="breadcrumbs" aria-label="Đường dẫn công việc">
             <a href="{{ route('workspaces.show', $workspace) }}">{{ $workspace->name }}</a>
@@ -109,6 +70,23 @@
             @if($canScheduleTask)
                 <a class="jira-action-btn" href="{{ route('workspaces.calendar.create', [$workspace, 'project_id' => $project?->id, 'task_id' => $task->id]) }}">Xếp lịch</a>
             @endif
+            <div class="right-pane-header-controls">
+                <button type="button"
+                        class="right-pane-toggle"
+                        data-right-pane-toggle
+                        aria-controls="task-detail-sidebar"
+                        aria-expanded="true"
+                        data-label-expanded="Thu gọn bảng phải"
+                        data-label-collapsed="Mở rộng bảng phải"
+                        title="Đóng gọn hoặc mở rộng cột thông tin công việc để tăng diện tích nội dung">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+                        <line x1="10" y1="2.5" x2="10" y2="13.5"/>
+                        <polyline points="5.5 6 8 8 5.5 10"/>
+                    </svg>
+                    <span data-right-pane-label>Thu gọn bảng phải</span>
+                </button>
+            </div>
         </div>
 
         <section class="jira-desc-card" aria-labelledby="task-description-heading">
@@ -188,7 +166,7 @@
         @include('tasks._collaboration')
     </div>
 
-    <aside class="jira-issue-sidebar" aria-label="Thông tin công việc">
+    <aside id="task-detail-sidebar" class="jira-issue-sidebar right-pane-aside" aria-label="Thông tin công việc">
         <section class="jira-sidebar-section" aria-labelledby="task-assignment-heading">
             <h2 id="task-assignment-heading">Chi tiết phân công & Cấu trúc</h2>
             @if($task->parent)

@@ -10,6 +10,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Support\EditRevision;
+use App\Support\TaskDeadline;
 use App\Support\TaskFilters;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -61,8 +62,9 @@ class TaskService
                 if (array_key_exists('started_at', $values) && $values['started_at']) {
                     $values['started_at'] = CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $values['started_at'], $workspace->timezone)->utc();
                 }
-                if (array_key_exists('deadline_at', $values) && $values['deadline_at']) {
-                    $values['deadline_at'] = CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $values['deadline_at'], $workspace->timezone)->utc();
+                $hasDeadlineInput = array_key_exists('deadline_at', $values);
+                if ($hasDeadlineInput) {
+                    $values['deadline_at'] = TaskDeadline::parse($values['deadline_at'], $workspace->timezone);
                 }
                 foreach (['assignee_id', 'reviewer_id'] as $field) {
                     if (! array_key_exists($field, $values)) {
@@ -82,12 +84,16 @@ class TaskService
                 }
                 $this->tree->validate($probe, $values);
                 if ($task) {
-                    $before = $task->getRawOriginal();
-                    $task->fill($values);
-                    $deadlineChanged = $task->isDirty('deadline_at');
-                    if ($deadlineChanged && empty(trim($data['deadline_reason'] ?? ''))) {
+                    $deadlineChanged = $hasDeadlineInput
+                        && TaskDeadline::hasChanged($task->deadline_at, $values['deadline_at'], $workspace->timezone);
+                    if ($hasDeadlineInput && ! $deadlineChanged) {
+                        unset($values['deadline_at']);
+                    }
+                    if ($deadlineChanged && empty(trim((string) ($data['deadline_reason'] ?? '')))) {
                         throw ValidationException::withMessages(['deadline_reason' => 'Cần ghi lý do thay đổi hạn.']);
                     }
+                    $before = $task->getRawOriginal();
+                    $task->fill($values);
                     $changed = $task->isDirty();
                     $task->save();
                     if ($deadlineChanged) {

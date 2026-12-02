@@ -237,7 +237,7 @@ class TaskTemplateService
             if ($t->status === TaskTemplateStatus::ARCHIVED || ! $scheduled && $t->revision !== $revision) {
                 throw ValidationException::withMessages(['revision' => 'Mẫu đã thay đổi hoặc bị lưu trữ.']);
             }
-            $definition = $t->definition;
+            $definition = $t->taskDefinition();
             $pending = array_column($definition['tasks'], null, 'ref');
             $map = [];
             while ($pending) {

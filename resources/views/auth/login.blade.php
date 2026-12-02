@@ -1,19 +1,15 @@
 <x-layout title="Đăng nhập">
 <section class="card narrow" data-page="login">
-    <div style="text-align: center; margin-bottom: 1.5rem;">
-        <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: var(--primary-gradient); color: #fff; border-radius: 12px; font-size: 1.5rem; margin-bottom: 0.75rem; box-shadow: var(--primary-glow);">⚡</div>
-        <h1 style="margin-bottom: 0.35rem;">Đăng nhập hệ thống</h1>
-        <p class="muted">Quản lý công việc, tiến độ dự án và phân tích nghiệp vụ</p>
-    </div>
+    <h1>Đăng nhập</h1>
 
     @if(app()->environment('local'))
     <div class="demo-helper-box">
-        <p>⚡ Tài khoản trải nghiệm nhanh</p>
+        <p>Tài khoản dùng thử</p>
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
             <div style="font-size: 0.825rem; color: var(--text);">
                 <code>demo1@example.test</code> · <code>Demo@123456</code>
             </div>
-            <button type="button" class="demo-helper-btn" onclick="document.getElementById('email').value='demo1@example.test'; document.getElementById('password').value='Demo@123456';">Điền nhanh</button>
+            <button type="button" class="demo-helper-btn" onclick="document.getElementById('email').value='demo1@example.test'; document.getElementById('password').value='Demo@123456';">Điền tài khoản mẫu</button>
         </div>
     </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Authorization\ReportAccess;
 use App\Http\Requests\ReportRequest;
 use App\Models\ReportSnapshot;
 use App\Models\Workspace;
@@ -13,7 +14,7 @@ class ReportController extends Controller
 {
     public function __construct(private ReportService $service) {}
 
-    public function index(Request $request, Workspace $workspace)
+    public function index(Request $request, Workspace $workspace, ReportAccess $access)
     {
         $filters = $request->validate([
             'project_id' => ['nullable', 'uuid'],
@@ -24,7 +25,7 @@ class ReportController extends Controller
         ]);
         $snapshots = $this->service->snapshots($request->user(), $workspace, $filters, $request->url(), $request->query());
 
-        return view('reports.index', compact('workspace', 'snapshots', 'filters'));
+        return view('reports.index', compact('workspace', 'snapshots', 'filters') + ['projects' => $access->projects($request->user(), $workspace)]);
     }
 
     public function store(ReportRequest $request, Workspace $workspace)

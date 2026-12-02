@@ -2,7 +2,8 @@
 <h2>Cấu trúc phân tầng mẫu (Group → Task → Sub-task)</h2>
 <div style="border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin: 1rem 0; background: var(--surface);">
     @php
-        $tasksInDef = collect($template->definition['tasks']);
+        $definition = $template->taskDefinition();
+        $tasksInDef = collect($definition['tasks']);
         $tasksByParent = $tasksInDef->groupBy(fn($row) => $row['parent_ref'] ?? 'root');
         $groupRows = $tasksInDef->where('task_type', 'GROUP');
         $standaloneRows = $tasksByParent->get('root', collect())->where('task_type', '!=', 'GROUP');
@@ -75,7 +76,7 @@
         </div>
     @endif
 </div>
-<p>{{ count($template->definition['dependencies']) }} dependency FS được ánh xạ sang UUID mới khi tạo.</p>
+<p>{{ count($definition['dependencies']) }} dependency FS được ánh xạ sang UUID mới khi tạo.</p>
 @if($canManage&&$template->status->value!=='archived')<form method="post" action="{{ route('workspaces.templates.instantiate',[$workspace,$template->id]) }}" data-form="template-instantiate">@csrf<input type="hidden" name="revision" value="{{ $template->revision }}"><input type="hidden" name="request_key" value="{{ $requestKey }}"><button>Tạo bộ công việc mới từ mẫu</button></form>
 <div class="actions">@foreach(($template->status->value==='active'?['pause'=>'Tạm dừng','archive'=>'Lưu trữ mẫu']:($template->frequency?['resume'=>'Tiếp tục lịch lặp','archive'=>'Lưu trữ mẫu']:['archive'=>'Lưu trữ mẫu'])) as $action=>$label)<form method="post" action="{{ route('workspaces.templates.state',[$workspace,$template->id,$action]) }}" data-form="template-{{ $action }}">@csrf<input type="hidden" name="revision" value="{{ $template->revision }}"><button class="secondary">{{ $label }}</button></form>@endforeach</div>
 <details><summary>Sửa tên và lịch lặp</summary><form method="post" action="{{ route('workspaces.templates.update',[$workspace,$template->id]) }}" data-form="template-update">@csrf @method('PUT')<input type="hidden" name="revision" value="{{ old('revision',$template->revision) }}">@include('templates._settings')<button>Lưu cấu hình</button></form></details>@endif</section>

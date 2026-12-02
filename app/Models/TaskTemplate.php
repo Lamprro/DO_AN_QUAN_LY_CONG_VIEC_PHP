@@ -38,6 +38,26 @@ class TaskTemplate extends DomainModel
         ];
     }
 
+    /** Older flat templates stored estimates under "estimate" and had no row references. */
+    public function taskDefinition(): array
+    {
+        $definition = $this->definition;
+        foreach ($definition['tasks'] as $index => &$row) {
+            $row += [
+                'ref' => 'legacy-'.$index,
+                'parent_ref' => null,
+                'task_type' => 'WORK',
+                'estimate_minutes' => $row['estimate'] ?? null,
+                'assignee_id' => null,
+                'reviewer_id' => null,
+            ];
+            unset($row['estimate']);
+        }
+        unset($row);
+
+        return $definition + ['dependencies' => []];
+    }
+
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class, 'workspace_id');

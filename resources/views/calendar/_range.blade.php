@@ -23,9 +23,10 @@
 
     {{-- Right: View Switcher (Tuần mặc định, Tháng, Ngày, Danh sách) --}}
     <div class="calendar-view-tabs" style="display: inline-flex; border-radius: var(--radius-md, 8px); border: 1px solid var(--border); overflow: hidden; background: var(--surface);">
-        @foreach(['week' => '📅 Theo Tuần', 'month' => '🗓️ Theo Tháng', 'day' => '☀️ Theo Ngày', 'list' => '📋 Danh sách'] as $key => $label)
+        @foreach(['week' => 'Tuần', 'month' => 'Tháng', 'day' => 'Ngày', 'list' => 'Danh sách'] as $key => $label)
             @php($isActive = $range['mode'] === $key && !filled(request('from')))
             <a href="{{ request()->fullUrlWithQuery(['view' => $key, 'from' => null, 'to' => null]) }}"
+               @if($isActive) aria-current="page" @endif
                class="{{ $isActive ? 'active' : '' }}"
                style="padding: 0.5rem 0.85rem; font-size: 0.825rem; font-weight: 650; text-decoration: none; border-right: 1px solid var(--border); transition: all 0.15s; {{ $isActive ? 'background: var(--primary) !important; color: #ffffff !important;' : 'background: transparent; color: var(--text) !important;' }}">
                 {{ $label }}
@@ -37,7 +38,7 @@
 {{-- Custom Date Range & Filter Options --}}
 <details class="calendar-custom-range" @if(filled(request('from')) || filled(request('to')) || $range['includeCancelled']) open @endif style="margin-bottom: 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0.85rem 1rem; background: var(--bg-subtle);">
     <summary style="cursor: pointer; font-size: 0.875rem; font-weight: 650; color: var(--text);">
-        🔍 Tùy chọn xem theo khoảng thời gian tùy chỉnh & trạng thái
+        Lọc theo ngày và trạng thái
     </summary>
     <form method="GET" data-form="calendar-range" class="range-form" style="margin-top: 0.85rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
         @if(request('project_id'))

@@ -1,18 +1,11 @@
 <x-layout title="Timeline project — {{ $project->name }}">
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
     <div>
-        <div class="breadcrumb" style="font-size: 0.8125rem; color: var(--color-text-muted); margin-bottom: 0.375rem;">
-            <a href="{{ route('workspaces.show', $workspace) }}" style="color: var(--color-primary); font-weight: 500;">{{ $workspace->name }}</a>
-            <span style="margin: 0 0.375rem;">/</span>
-            <a href="{{ route('workspaces.projects.show', [$workspace, $project]) }}" style="color: var(--color-primary); font-weight: 500;">{{ $project->name }}</a>
-            <span style="margin: 0 0.375rem;">/</span>
-            <span>Timeline</span>
-        </div>
         <h1 style="font-size: 1.625rem; font-weight: 700; margin: 0; color: var(--color-text); letter-spacing: -0.02em;">
-            Dòng thời gian (Timeline) — {{ $project->name }}
+            Tiến độ — {{ $project->name }}
         </h1>
         <p style="margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--color-text-muted);">
-            Trực quan hóa các khối thời gian TASK_BLOCK dự kiến trên trục thời gian ngang
+            Các khoảng làm việc và thời hạn của công việc trong dự án.
         </p>
     </div>
     <div class="actions" style="display: flex; gap: 0.5rem;">
@@ -29,7 +22,7 @@
 <section class="card" data-page="project-timeline" style="margin-bottom: 1.5rem; padding: 1.25rem 1.5rem;">
     @include('calendar._range')
     <div style="margin-top: 1rem; padding: 0.75rem 1rem; background: rgba(99, 102, 241, 0.05); border-left: 3px solid var(--color-primary); border-radius: var(--radius-sm); font-size: 0.8125rem; color: var(--color-text-muted);">
-        💡 Thanh biểu thị là <strong>TASK_BLOCK</strong> thực tế được cắt tại biên phạm vi. Thời gian hiển thị theo <strong>{{ $range['timezone'] }}</strong> (đây là kế hoạch dự kiến, không đại diện cho giờ thực tế). Thanh có gạch chéo là sự kiện đã hủy.
+        Chọn một thanh để mở sự kiện hoặc công việc tương ứng. Múi giờ <strong>{{ $range['timezone'] }}</strong>. Thanh có gạch chéo là sự kiện đã hủy.
     </div>
 </section>
 
@@ -75,7 +68,7 @@
                         @foreach($group as $row)
                             <div class="timeline-slot-track">
                                 <a class="timeline-slot {{ $row['status'] === 'cancelled' ? 'event-cancelled' : '' }}"
-                                   href="{{ route('workspaces.calendar.show', [$workspace, $row['id']]) }}"
+                                   href="{{ $row['id'] ? route('workspaces.calendar.show', [$workspace, $row['id']]) : route('workspaces.projects.tasks.show', [$workspace, $project, $row['task']]) }}"
                                    style="left: {{ $row['offset_percent'] }}%; width: {{ $row['width_percent'] }}%;"
                                    title="{{ $row['title'] }} ({{ $row['starts_at']->format('d/m H:i') }} → {{ $row['ends_at']->format('d/m H:i') }})"
                                    aria-label="{{ $row['title'].' · '.$row['starts_at']->format('d/m H:i').' → '.$row['ends_at']->format('d/m H:i').' · '.\App\Support\UiLabels::text($row['status']) }}">

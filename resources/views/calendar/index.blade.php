@@ -2,20 +2,18 @@
 <div class="page-heading" style="margin-bottom: 1.25rem;">
     <div>
         <p class="eyebrow">{{ $project ? $project->name : $workspace->name }}</p>
-        <h1 style="margin: 0;">Lịch làm việc {{ $project ? '— '.$project->name : '' }}</h1>
-        <p class="muted" style="margin-top: 0.25rem;">
-            {{ $project ? 'Hiển thị các khung giờ và sự kiện thuộc project này theo quyền được cấp.' : 'Hiển thị toàn bộ lịch làm việc và khung giờ trong workspace bạn được phép xem.' }}
-        </p>
+        <h1 style="margin: 0;">Lịch làm việc</h1>
+
     </div>
     <div class="actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
         @if($project)
             <a class="button secondary" href="{{ route('workspaces.projects.timeline',[$workspace,$project]) }}">
-                📊 Xem Timeline
+                Tiến độ dự án
             </a>
         @endif
-        <button type="button" class="button secondary" onclick="document.getElementById('quick-meeting-box').toggleAttribute('hidden')">
-            🤝 + Mời họp nhanh
-        </button>
+        @if($canViewInvitations)
+            <a class="button secondary" href="{{ route('workspaces.calendar.team', [$workspace, 'project_id' => $project?->id]) }}">Lời mời lịch</a>
+        @endif
         @if($canCreate)
             <a class="button primary" href="{{ route('workspaces.calendar.create',[$workspace,'project_id'=>$project?->id]) }}">
                 <span>+</span> Tạo sự kiện mới
@@ -51,47 +49,6 @@
         </div>
     </div>
 @endif
-
-{{-- Hộp mời họp tích hợp ngay trên lịch --}}
-<div id="quick-meeting-box" hidden style="margin-bottom: 1.5rem; background: var(--surface); border: 2px solid var(--primary); border-radius: 8px; padding: 1.25rem;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h3 style="margin: 0; font-size: 1.1rem; font-weight: 750; color: var(--text);">
-            🤝 Tạo cuộc họp & Gửi lời mời trực tiếp
-        </h3>
-        <button type="button" class="button secondary compact" onclick="document.getElementById('quick-meeting-box').setAttribute('hidden', 'true')">✕ Đóng</button>
-    </div>
-    <form method="post" action="{{ route('workspaces.calendar.propose', $workspace) }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; align-items: flex-end;">
-        @csrf
-        @if($project)
-            <input type="hidden" name="project_id" value="{{ $project->id }}">
-        @endif
-        <div>
-            <label for="meet-title" style="display: block; font-size: 0.8125rem; font-weight: 650; margin-bottom: 4px;">Tiêu đề cuộc họp</label>
-            <input id="meet-title" name="title" required maxlength="160" placeholder="Ví dụ: Họp trao đổi tiến độ..." style="width: 100%; padding: 0.45rem 0.65rem; border-radius: 6px; border: 1px solid var(--border);">
-        </div>
-        <div>
-            <label for="meet-user" style="display: block; font-size: 0.8125rem; font-weight: 650; margin-bottom: 4px;">Mời thành viên</label>
-            <select id="meet-user" name="user_id" required style="width: 100%; padding: 0.45rem 0.65rem; border-radius: 6px; border: 1px solid var(--border);">
-                @foreach($eligibleMembers ?? [] as $m)
-                    @if($m->id !== auth()->id())
-                        <option value="{{ $m->id }}">{{ $m->name }} ({{ $m->email }})</option>
-                    @endif
-                @endforeach
-            </select>
-        </div>
-        <div>
-            <label for="meet-start" style="display: block; font-size: 0.8125rem; font-weight: 650; margin-bottom: 4px;">Bắt đầu ({{ $range['timezone'] }})</label>
-            <input id="meet-start" name="starts_at" type="datetime-local" required value="{{ now($range['timezone'])->addHour()->startOfHour()->format('Y-m-d\TH:i') }}" style="width: 100%; padding: 0.45rem 0.65rem; border-radius: 6px; border: 1px solid var(--border);">
-        </div>
-        <div>
-            <label for="meet-end" style="display: block; font-size: 0.8125rem; font-weight: 650; margin-bottom: 4px;">Kết thúc ({{ $range['timezone'] }})</label>
-            <input id="meet-end" name="ends_at" type="datetime-local" required value="{{ now($range['timezone'])->addHours(2)->startOfHour()->format('Y-m-d\TH:i') }}" style="width: 100%; padding: 0.45rem 0.65rem; border-radius: 6px; border: 1px solid var(--border);">
-        </div>
-        <div>
-            <button type="submit" class="button primary" style="height: 38px;">Gửi lời mời họp</button>
-        </div>
-    </form>
-</div>
 
 <section class="card" data-page="calendar-index" style="margin-bottom: 1.5rem; padding: 1.25rem;">
     @include('calendar._range')
@@ -255,9 +212,7 @@
                             + Tạo sự kiện cho ngày này
                         </a>
                     @endif
-                    <button type="button" class="button secondary" onclick="document.getElementById('quick-meeting-box').removeAttribute('hidden')" style="width: 100%; text-align: center;">
-                        🤝 Mời họp trực tiếp
-                    </button>
+
                 </div>
             </section>
         </aside>
@@ -290,7 +245,7 @@
         }
     @endphp
 
-    <div class="jira-calendar-board" role="region" aria-label="Lưới lịch làm việc Jira" style="border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden; margin-top: 1rem;">
+    <div class="jira-calendar-board" role="region" aria-label="Lịch làm việc" style="border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden; margin-top: 1rem;">
         {{-- Hàng tiêu đề 7 thứ trong tuần --}}
         <div class="jira-calendar-header" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--bg-subtle, #f8fafc); border-bottom: 1px solid var(--border); text-align: center;">
             @foreach(['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'] as $dayName)

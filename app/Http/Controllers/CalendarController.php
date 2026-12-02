@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Authorization\CalendarAccess;
 use App\Http\Requests\CalendarEventRequest;
 use App\Http\Requests\CalendarProposalRequest;
 use App\Models\CalendarEvent;
@@ -17,7 +18,7 @@ class CalendarController extends Controller
 {
     public function __construct(private CalendarService $service, private CalendarPageData $views, private TeamCalendarService $proposals) {}
 
-    public function index(Request $request, Workspace $workspace)
+    public function index(Request $request, Workspace $workspace, CalendarAccess $access)
     {
         $range = $this->range($request);
         $request->validate(['project_id' => 'nullable|uuid']);
@@ -25,10 +26,10 @@ class CalendarController extends Controller
         $rows = $this->views->rows($request->user(), $workspace, $range, $project);
         $navigation = $this->views->presentation($request->url(), $request->all(), $range);
 
-        $eligibleMembers = $workspace->members()->where('status', 'active')->with('user')->get()->map(fn ($m) => $m->user)->filter();
-        $pendingProposals = CalendarEvent::proposals()->where('workspace_id', $workspace->id)->where('user_id', $request->user()->id)->where('status', 'proposed')->with('proposer')->latest()->get();
+        $pendingProposals = CalendarEvent::proposals()->where('workspace_id', $workspace->id)->where('user_id', $request->user()->id)->when($project, fn ($q) => $q->where('project_id', $project->id))->where('status', 'proposed')->with('proposer')->latest()->get();
 
-        return view('calendar.index', compact('workspace', 'project', 'range', 'rows', 'navigation', 'eligibleMembers', 'pendingProposals') + [
+        return view('calendar.index', compact('workspace', 'project', 'range', 'rows', 'navigation', 'pendingProposals') + [
+            'canViewInvitations' => $access->scope($request->user(), $workspace, $project),
             'canCreate' => $this->views->canCreate($request->user(), $workspace, $project),
             'schedule' => config('work_schedule'),
         ]);
@@ -37,7 +38,7 @@ class CalendarController extends Controller
     public function create(Request $request, Workspace $workspace)
     {
         abort_unless($this->views->canCreate($request->user(), $workspace), 403);
-        $request->validate(['task_id' => 'nullable|uuid', 'project_id' => 'nullable|uuid']);
+        $request->validate(['date' => 'nullable|date_format:Y-m-d', 'task_id' => 'nullable|uuid', 'project_id' => 'nullable|uuid']);
         $context = $this->views->formContext($request->user(), $workspace);
         $prefill = [];
         if ($request->filled('project_id')) {
@@ -54,6 +55,11 @@ class CalendarController extends Controller
                 'title' => $task->title,
                 'event_type' => 'TASK_BLOCK',
             ];
+        }
+
+        if ($request->filled('date')) {
+            $prefill['starts_at'] = $request->query('date').'T09:00';
+            $prefill['ends_at'] = $request->query('date').'T10:00';
         }
 
         return view('calendar.form', $context + ['prefill' => $prefill]);

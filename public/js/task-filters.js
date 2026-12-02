@@ -34,8 +34,10 @@
   }
 
   async function load(url, { push = true, keepForm = true } = {}) {
+    clearTimeout(typingTimer);
     controller?.abort();
-    controller = new AbortController();
+    const request = new AbortController();
+    controller = request;
     const current = liveForm();
     main.setAttribute('aria-busy', 'true');
     main.classList.add('is-filtering');
@@ -44,7 +46,7 @@
         headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
         credentials: 'same-origin',
         cache: 'no-store',
-        signal: controller.signal,
+        signal: request.signal,
       });
       if (!response.ok || response.redirected) throw new Error('load');
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -76,8 +78,10 @@
       if (error.name === 'AbortError') return;
       location.assign(url); // fall back to a normal page load
     } finally {
-      main.removeAttribute('aria-busy');
-      main.classList.remove('is-filtering');
+      if (controller === request) {
+        main.removeAttribute('aria-busy');
+        main.classList.remove('is-filtering');
+      }
     }
   }
 

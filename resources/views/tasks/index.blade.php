@@ -3,7 +3,6 @@
     <div>
         <p class="eyebrow">{{ $project?->name ?? $workspace->name }}</p>
         <h1>Công việc</h1>
-        <p class="muted">Tổ chức phân tầng 3 cấp theo chuẩn Jira: Nhóm cha (Epic) › Công việc (Task) › Công việc con (Sub-task).</p>
     </div>
     @if($canCreate)
         <a class="button" data-task-panel href="{{ route($routePrefix.'.create', $routeParams) }}">+ Tạo công việc</a>
@@ -13,26 +12,27 @@
 @include('tasks._overview-note')
 @include('tasks._filters')
 @include('tasks._saved-filters')
-@include('tasks._epic-bar', ['currentView' => 'list'])
 
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin: 14px 0 10px;">
-    <p class="result-summary" style="margin: 0;">
+@php
+    $hierarchy = $displayMode === 'hierarchy';
+@endphp
+<div class="page-heading">
+    <div class="actions">
         <label class="bulk-select-all"><input type="checkbox" id="bulk-select-page"> Chọn tất cả</label>
-        <span role="status"><strong>{{ $tasks->total() }}</strong> công việc · {{ $tasks->firstItem() ?? 0 }}–{{ $tasks->lastItem() ?? 0 }} trên trang này</span>
-    </p>
-    <div class="jira-layout-toggle" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <div style="display: inline-flex; align-items: center; gap: 4px;">
-            <button type="button" id="btn-expand-all" class="button secondary compact" style="padding: 3px 8px; font-size: 11px; min-height: 26px;">▼ Mở rộng hết</button>
-            <button type="button" id="btn-collapse-all" class="button secondary compact" style="padding: 3px 8px; font-size: 11px; min-height: 26px;">▶ Thu gọn hết</button>
-        </div>
-        <div style="display: inline-flex; align-items: center; gap: 4px; background: var(--bg-subtle); padding: 3px; border-radius: 8px; border: 1px solid var(--border);">
-            <a href="{{ route($routePrefix.'.index', array_merge($routeParams, $filters, ['layout' => 'hierarchy'])) }}" class="button {{ ($displayMode ?? 'hierarchy') === 'hierarchy' ? 'primary' : 'secondary' }}" style="padding: 4px 10px; font-size: 12px; min-height: 28px; text-decoration: none;">
-                ⊞ Phân cụm 3 tầng (Jira)
-            </a>
-            <a href="{{ route($routePrefix.'.index', array_merge($routeParams, $filters, ['layout' => 'flat'])) }}" class="button {{ ($displayMode ?? 'hierarchy') === 'flat' ? 'primary' : 'secondary' }}" style="padding: 4px 10px; font-size: 12px; min-height: 28px; text-decoration: none;">
-                ☰ Bảng phẳng
-            </a>
-        </div>
+        <span role="status">{{ $hierarchy ? $scopeTasks->count() : $tasks->total() }} công việc</span>
+    </div>
+    <div class="actions">
+        @if($hierarchy && $scopeTasks->isNotEmpty())
+            <button type="button" id="btn-expand-all" class="button secondary compact">Mở rộng hết</button>
+            <button type="button" id="btn-collapse-all" class="button secondary compact">Thu gọn hết</button>
+        @endif
+        <nav class="actions" aria-label="Cách hiển thị công việc">
+            @foreach(['hierarchy' => 'Dạng cây', 'flat' => 'Dạng bảng'] as $mode => $label)
+                <a class="button compact {{ $displayMode === $mode ? 'primary' : 'secondary' }}"
+                   @if($displayMode === $mode) aria-current="page" @endif
+                   href="{{ route($routePrefix.'.index', array_merge($routeParams, $filters, ['layout' => $mode])) }}">{{ $label }}</a>
+            @endforeach
+        </nav>
     </div>
 </div>
 
@@ -77,7 +77,7 @@
                     </tr>
                 @else
                     {{-- 1. Hiển thị các cụm Group cha (Epics) --}}
-                    @foreach($groups as $group)
+                    @foreach($visibleGroups as $group)
                         @php
                             $groupRoutePrefix = $group->project_id ? 'workspaces.projects.tasks' : 'workspaces.tasks';
                             $groupRouteParams = $group->project_id ? [$group->workspace_id, $group->project_id] : [$group->workspace_id];
@@ -101,7 +101,7 @@
                                             <span class="jira-issue-code jira-issue-code--epic">{{ $group->code }}</span>
                                             <span>{{ $group->title }}</span>
                                         </a>
-                                        <span class="badge" style="background: rgba(99, 102, 241, 0.14); color: var(--primary); font-weight: 700;">NHÓM CHA (EPIC)</span>
+                                        <span class="badge" style="background: rgba(99, 102, 241, 0.14); color: var(--primary); font-weight: 700;">Nhóm</span>
                                         <x-status :value="$group->status" />
                                     </div>
                                     <div class="epic-cluster-right">
@@ -158,11 +158,11 @@
                         $standaloneTasks = ($nodes ?? collect())->get('root', collect())->where('task_type', '!=', \App\Enums\TaskType::GROUP);
                     @endphp
                     @if($standaloneTasks->isNotEmpty())
-                        @if($groups->isNotEmpty())
+                        @if($visibleGroups->isNotEmpty())
                             <tr class="jira-epic-cluster-header jira-epic-cluster-header--standalone">
                                 <td></td>
                                 <td colspan="6" style="font-weight: 700; color: var(--text);">
-                                    📋 Công việc độc lập / Chưa phân nhóm ({{ $standaloneTasks->count() }})
+                                    Công việc chưa phân nhóm ({{ $standaloneTasks->count() }})
                                 </td>
                             </tr>
                         @endif
@@ -208,5 +208,7 @@
     </table>
 </section>
 
-<div class="task-pagination">{{ $tasks->links() }}</div>
+@unless($hierarchy)
+    <div class="task-pagination">{{ $tasks->links() }}</div>
+@endunless
 </x-layout>

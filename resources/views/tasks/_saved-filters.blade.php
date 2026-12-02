@@ -1,8 +1,10 @@
 @php($utilityPrefix=$project?'workspaces.projects':'workspaces')
 {{-- Saved filters as chips; saving the current filter is one short inline form. --}}
 <div class="saved-filters" data-saved-filters>
-    <span class="saved-filters-label">⭐ Đã lưu:</span>
-    @forelse($savedFilters as $saved)
+    @if($savedFilters->isNotEmpty())
+        <span class="saved-filters-label">Bộ lọc đã lưu</span>
+    @endif
+    @foreach($savedFilters as $saved)
         <span class="saved-filter-chip">
             <a href="{{ route($utilityPrefix.'.task-filters.open',[...$routeParams,$saved]) }}">{{ $saved->name }}</a>
             <form method="post" action="{{ route($utilityPrefix.'.task-filters.destroy',[...$routeParams,$saved]) }}" data-form="filter-delete" data-confirm="Xóa bộ lọc “{{ $saved->name }}”?">
@@ -11,9 +13,7 @@
                 <button type="submit" class="saved-filter-remove" title="Xóa bộ lọc" aria-label="Xóa bộ lọc {{ $saved->name }}">✕</button>
             </form>
         </span>
-    @empty
-        <span class="muted">chưa có</span>
-    @endforelse
+    @endforeach
     <details class="saved-filter-new" @if($errors->has('name') || $errors->has('query')) open @endif>
         <summary>+ Lưu bộ lọc hiện tại</summary>
         <form method="post" action="{{ route($utilityPrefix.'.task-filters.store',$routeParams) }}" data-form="filter-save">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Authorization\TaskAccess;
 use App\Http\Requests\WorkHoursRequest;
 use App\Models\Task;
 use App\Models\TimeEntry;
@@ -14,14 +15,20 @@ class TimeTrackingController extends Controller
 {
     public function __construct(private TimeTrackingService $service) {}
 
-    public function index(Request $request)
+    public function index(Request $request, TaskAccess $access)
     {
         $validated = $request->validate([
             'per_page' => ['nullable', Rule::in([10, 50, 100, 500])],
         ]);
         $perPage = (int) ($validated['per_page'] ?? 10);
 
-        return view('timers.index', ['entries' => $this->service->entries($request->user(), $perPage)]);
+        $actor = $request->user();
+        $personal = $actor->ownedWorkspaces()->where('kind', 'personal')->first();
+        $tasksUrl = $personal && $access->scope($actor, $personal, null, 'task.view')
+            ? route('workspaces.tasks.index', [$personal, 'preset' => 'mine', 'status' => 'IN_PROGRESS', 'layout' => 'flat'])
+            : null;
+
+        return view('timers.index', ['entries' => $this->service->entries($actor, $perPage), 'tasksUrl' => $tasksUrl]);
     }
 
     public function start(Request $request, Workspace $workspace, Task $task)

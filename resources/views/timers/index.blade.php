@@ -1,20 +1,12 @@
 <x-layout title="Giờ làm thực tế">
 <div class="page-heading" style="margin-bottom: 1.25rem;">
-    <div>
-        <p class="eyebrow">TIME TRACKING</p>
-        <h1 style="margin: 0;">Giờ làm thực tế của tôi</h1>
-        <p class="muted" style="margin-top: 0.25rem;">
-            Theo dõi nhật ký thời gian làm việc, đối chiếu kế hoạch và điều chỉnh phiên ghi giờ khi cần thiết
-        </p>
-    </div>
+    <h1>Giờ làm thực tế của tôi</h1>
+    @if($tasksUrl)
+        <a class="button secondary" href="{{ $tasksUrl }}">Mở việc đang thực hiện</a>
+    @endif
 </div>
 
-<section class="card" data-page="timers" style="border-top: 4px solid var(--primary);">
-    <div class="notice" style="margin-bottom: 1.5rem;">
-        <span>⏱️</span>
-        <div>Timer ghi nhận thời gian thực tế cho các công việc WORK đang ở trạng thái Đang thực hiện (IN_PROGRESS) được giao cho bạn. Dừng timer vẫn luôn được phép ngay cả khi thay đổi quyền truy cập task.</div>
-    </div>
-
+<section class="card" data-page="timers">
     <div style="display: flex; flex-direction: column; gap: 1rem;">
         @forelse($entries as $entry)
             <article class="card" style="margin: 0; padding: 1.25rem; background: var(--bg-subtle) !important; border-left: 4px solid {{ !$entry->ended_at ? '#ef4444' : 'var(--primary)' }};">
@@ -37,7 +29,11 @@
 
                         <h3 style="margin: 0; font-size: 1.05rem;">
                             @if(\Illuminate\Support\Facades\Gate::allows('view',$entry->task))
-                                <span style="font-family: var(--font-mono); color: var(--primary); font-weight: 700;">{{ $entry->task->code }}</span> — {{ $entry->task->title }}
+                                <a href="{{ $entry->task->project_id
+                                    ? route('workspaces.projects.tasks.show', [$entry->task->workspace_id, $entry->task->project_id, $entry->task])
+                                    : route('workspaces.tasks.show', [$entry->task->workspace_id, $entry->task]) }}">
+                                    {{ $entry->task->code }} — {{ $entry->task->title }}
+                                </a>
                             @else
                                 <span class="muted" style="font-style: italic;">Công việc không còn quyền xem</span>
                             @endif
@@ -59,7 +55,7 @@
                                 </div>
                                 @can('adjust', $entry)
                                     <a href="{{ route('timers.adjust',$entry) }}" class="button secondary" style="min-height: 34px; padding: 0.35rem 0.75rem; font-size: 0.8rem;">
-                                        ✏️ Điều chỉnh
+                                        Điều chỉnh
                                     </a>
                                 @endcan
                             </div>
@@ -71,7 +67,7 @@
             <div style="text-align: center; padding: 3rem 1.5rem;">
                 <p style="font-size: 2rem; margin-bottom: 0.5rem;">⏱️</p>
                 <h3>Chưa có phiên ghi giờ nào</h3>
-                <p class="muted">Bắt đầu công việc ở trạng thái Đang thực hiện và kích hoạt Timer để theo dõi thời gian thực tế.</p>
+                <p class="muted">Mở một công việc đang thực hiện được giao cho bạn, rồi chọn “Bắt đầu bấm giờ”.</p>
             </div>
         @endforelse
     </div>

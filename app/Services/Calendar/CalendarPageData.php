@@ -285,6 +285,6 @@ class CalendarPageData
             ->get()
             ->filter(fn ($task) => Gate::forUser($actor)->allows('view', $task));
 
-        return compact('workspace', 'project', 'proposals', 'versions', 'people', 'tasks') + ['canPropose' => $this->calendars->scope($actor, $workspace, $project, 'calendar.create')];
+        return compact('workspace', 'project', 'proposals', 'versions', 'people', 'tasks') + ['canPropose' => $this->tasks->projectWritable($project) && $this->calendars->scope($actor, $workspace, $project, 'calendar.create')];
     }
 }

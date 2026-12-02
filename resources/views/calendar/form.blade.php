@@ -94,9 +94,9 @@
                     </select>
                 </div>
 
-                <x-input name="starts_at" label="Thời gian bắt đầu" :type="$allDay ? 'date' : 'datetime-local'" :value="$event?->starts_at->setTimezone($zone)->format($allDay ? 'Y-m-d' : 'Y-m-d\TH:i') ?? ''" required />
+                <x-input name="starts_at" label="Thời gian bắt đầu" :type="$allDay ? 'date' : 'datetime-local'" :value="$event?->starts_at->setTimezone($zone)->format($allDay ? 'Y-m-d' : 'Y-m-d\TH:i') ?? ($prefill['starts_at'] ?? '')" required />
 
-                <x-input name="ends_at" label="Thời gian kết thúc" :type="$allDay ? 'date' : 'datetime-local'" :value="$event?->ends_at->setTimezone($zone)->format($allDay ? 'Y-m-d' : 'Y-m-d\TH:i') ?? ''" required />
+                <x-input name="ends_at" label="Thời gian kết thúc" :type="$allDay ? 'date' : 'datetime-local'" :value="$event?->ends_at->setTimezone($zone)->format($allDay ? 'Y-m-d' : 'Y-m-d\TH:i') ?? ($prefill['ends_at'] ?? '')" required />
             </div>
 
             <div style="background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.875rem 1rem;">

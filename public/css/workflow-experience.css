@@ -31,7 +31,7 @@
 .task-panel .eyebrow{color:var(--text-muted);font-size:.75rem;overflow-wrap:anywhere}
 @media(max-width:640px){.task-panel button.preset-chip{min-height:44px}.task-panel .panel-form-actions button{flex:1}}
 /* Task list: live filters, saved-filter chips, bulk bar (2026-11-16) */
-.task-filter-panel .filter-primary{grid-template-columns:minmax(200px,2fr) repeat(3,minmax(140px,1fr)) auto}
+.task-filter-panel .filter-primary{grid-template-columns:minmax(0,2fr) minmax(140px,1fr) auto}
 @media(max-width:1100px){.task-filter-panel .filter-primary{grid-template-columns:repeat(2,minmax(0,1fr))}.task-filter-panel .filter-search{grid-column:1/-1}}
 @media(max-width:680px){.task-filter-panel .filter-primary{grid-template-columns:minmax(0,1fr)}}
 #main-content.is-filtering .task-list,#main-content.is-filtering .jira-columns,#main-content.is-filtering .result-summary{opacity:.55;transition:opacity .15s}

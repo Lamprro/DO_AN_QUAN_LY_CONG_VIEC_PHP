@@ -79,9 +79,9 @@ class TaskPageData
         $visibleIds = $scopeTasks->modelKeys();
         $nodes = $scopeTasks->groupBy(fn ($task) => $task->parent_task_id && in_array($task->parent_task_id, $visibleIds, true) ? $task->parent_task_id : 'root');
 
-        $groups = $scopeTasks->where('task_type', TaskType::GROUP);
+        $visibleGroups = $scopeTasks->where('task_type', TaskType::GROUP);
         $groupsProgress = [];
-        foreach ($groups as $group) {
+        foreach ($visibleGroups as $group) {
             $descendants = $this->tree->descendants($group, $scopeTasks);
             $groupsProgress[$group->id] = $this->tree->progress($descendants);
         }
@@ -90,7 +90,7 @@ class TaskPageData
             'tasks',
             'scopeTasks',
             'nodes',
-            'groups',
+            'visibleGroups',
             'groupsProgress',
             'filters',
             'displayMode',

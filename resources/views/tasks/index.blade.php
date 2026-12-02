@@ -5,7 +5,7 @@
         <h1>Công việc</h1>
     </div>
     @if($canCreate)
-        <a class="button" data-task-panel href="{{ route($routePrefix.'.create', $routeParams) }}">+ Tạo công việc</a>
+        <a class="button" data-create-shortcut data-task-panel href="{{ route($routePrefix.'.create', $routeParams) }}">+ Tạo công việc</a>
     @endif
 </div>
 @include('tasks._view-nav')

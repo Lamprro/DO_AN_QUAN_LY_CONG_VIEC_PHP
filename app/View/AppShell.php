@@ -57,6 +57,14 @@ class AppShell
         }
         $shell['workspace'] = $workspace;
         $shell['project'] = $project;
+        $shell['quickCreateUrl'] = null;
+        if ($workspace && $this->tasks->projectWritable($project)
+            && $this->tasks->scope($actor, $workspace, $project, 'task.create')
+            && ! $request->routeIs('*.tasks.index', '*.tasks.create', 'workspaces.projects.show')) {
+            $shell['quickCreateUrl'] = $project
+                ? route('workspaces.projects.tasks.create', [$workspace, $project])
+                : route('workspaces.tasks.create', $workspace);
+        }
         $menu = [];
         $currentRoute = $request->route()?->getName() ?? '';
         $add = function ($label, $route, $params = []) use (&$menu, $currentRoute, $project, $workspace) {

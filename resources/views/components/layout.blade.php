@@ -9,9 +9,8 @@
 @forelse($shell['workspaces'] as $item)<a href="{{ route('workspaces.show',$item) }}">{{ $item->name }} <small>{{ \App\Support\UiLabels::text($item->kind) }}</small></a>
 @empty<p>Chưa có workspace truy cập được.</p>
 @endforelse<a href="{{ route('workspaces.index') }}">Tất cả workspace</a></nav></details>
-<?php $quickCreateWorkspace = $shell['workspace'] ?? $shell['workspaces']->first(); ?>
-@if($quickCreateWorkspace)
-<a href="{{ ($shell['project'] && $quickCreateWorkspace->id === $shell['workspace']?->id) ? route('workspaces.projects.tasks.create', [$quickCreateWorkspace, $shell['project']]) : route('workspaces.tasks.create', $quickCreateWorkspace) }}" class="jira-quick-create-btn" data-task-panel title="Tạo công việc mới (Phím tắt: c)">+ Tạo việc</a>
+@if($shell['quickCreateUrl'])
+<a href="{{ $shell['quickCreateUrl'] }}" data-create-shortcut class="jira-quick-create-btn" data-task-panel title="Tạo công việc mới (Phím tắt: c)">+ Tạo việc</a>
 @endif
 <form method="get" action="{{ route('search.index') }}" class="global-search" role="search"><label class="sr-only" for="global-query">Tìm công việc và dự án</label><div class="search-input-wrap"><input type="search" id="global-query" name="q" maxlength="200" required placeholder="Tìm công việc, dự án…"><kbd class="global-search-kbd" title="Nhấn / hoặc Ctrl+K để tìm">/</kbd></div><button class="secondary">Tìm</button></form>
 <nav aria-label="Tài khoản" class="account-nav">

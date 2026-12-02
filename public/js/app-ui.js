@@ -415,7 +415,7 @@
     const isEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
 
     if ((e.key === 'c' || e.key === 'C') && !isEditable && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      const createBtn = document.querySelector('.jira-quick-create-btn');
+      const createBtn = document.querySelector('[data-create-shortcut]');
       if (createBtn) {
         e.preventDefault();
         createBtn.click();

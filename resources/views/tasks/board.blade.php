@@ -13,7 +13,7 @@
             <p class="muted">Theo dõi tiến độ, tập trung ưu tiên và kéo thả thẻ để chuyển trạng thái nhanh.</p>
         </div>
         @if($canCreate)
-            <a class="button" data-task-panel href="{{ route($routePrefix.'.create', $routeParams) }}">+ Tạo công việc</a>
+            <a class="button" data-create-shortcut data-task-panel href="{{ route($routePrefix.'.create', $routeParams) }}">+ Tạo công việc</a>
         @endif
     </div>
     @include('tasks._view-nav')

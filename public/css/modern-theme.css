@@ -271,19 +271,6 @@ h3 { font-size: 1.15rem !important; line-height: 1.4; margin-bottom: 0.35rem; }
   transition: var(--transition);
 }
 
-.brand::before {
-  content: '⚡';
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  background: var(--primary-gradient);
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  box-shadow: var(--primary-glow);
-}
-
 .brand:hover {
   background: rgba(255, 255, 255, 0.1);
   transform: translateY(-1px);

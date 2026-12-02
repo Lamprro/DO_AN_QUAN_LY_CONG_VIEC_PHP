@@ -31,21 +31,21 @@
 
     <div class="kpi-grid" style="margin: 1.25rem 0;">
         <article class="kpi">
-            <span>📋 Công việc</span>
+            <span>Công việc</span>
             <strong>{{ $project->tasks_count ?? 'N/A' }}</strong>
         </article>
         <article class="kpi">
-            <span>👥 Thành viên</span>
+            <span>Thành viên</span>
             <strong>{{ $project->members_count }}</strong>
         </article>
         <article class="kpi">
-            <span>📅 Bắt đầu</span>
+            <span>Bắt đầu</span>
             <div style="font-size: 1.25rem; font-weight: 700; margin-top: 0.35rem; color: var(--text);">
                 {{ $project->start_date?->format('d/m/Y') ?? 'Chưa có' }}
             </div>
         </article>
         <article class="kpi">
-            <span>⏰ Hạn chót</span>
+            <span>Hạn chót</span>
             <div style="font-size: 1.25rem; font-weight: 700; margin-top: 0.35rem; color: {{ $project->deadline && $project->deadline->isPast() ? 'var(--danger)' : 'var(--text)' }};">
                 {{ $project->deadline?->format('d/m/Y') ?? 'Chưa có' }}
             </div>
@@ -56,50 +56,46 @@
         Người tạo dự án: <strong>{{ $project->creator->name }}</strong>
     </p>
 
-    <div class="notice warning" style="margin: 1rem 0;">
-        <span>ℹ️</span>
-        <div>Quyền project con độc lập với project cha. Khi project bị lưu trữ hoặc đã Hoàn thành/Đã hủy, các thao tác ghi task/lịch/kế hoạch sẽ được tự động bảo vệ để bảo toàn dữ liệu.</div>
-    </div>
+    @if($project->archived_at || in_array($project->status->value, ['completed', 'cancelled'], true))
+        <p class="notice warning">Dự án đã đóng. Bạn có thể xem lại công việc, lịch và kế hoạch.</p>
+    @endif
 
     <div style="padding-top: 1rem; border-top: 1px solid var(--border);">
-        <h3 style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.75rem;">Hành động Dự án</h3>
+        <h3 style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.75rem;">Công cụ dự án</h3>
         <div class="actions">
             @if($canViewTasks)
                 <a class="button" href="{{ route('workspaces.projects.tasks.index',[$workspace,$project,'view'=>'board']) }}">
-                    📊 Bảng Kanban (Jira Board)
-                </a>
-                <a class="button secondary" href="{{ route('workspaces.projects.tasks.index',[$workspace,$project]) }}">
-                    📋 Xem Danh sách Công việc
+                    Bảng Kanban
                 </a>
             @endif
             @if($canViewCalendar)
                 <a class="button secondary" href="{{ route('workspaces.projects.timeline',[$workspace,$project]) }}">
-                    📊 Timeline Tiến độ
+                    Tiến độ
                 </a>
             @endif
             @if($canViewPlans)
                 <a class="button secondary" href="{{ route('workspaces.plans.index',[$workspace,'project_id'=>($project ?? null)?->id]) }}">
-                    📑 Kế hoạch Dự án
+                    Kế hoạch
                 </a>
             @endif
             @if($canViewReport)
                 <a class="button secondary" href="{{ route('workspaces.dashboard',[$workspace,'project_id'=>$project->id]) }}">
-                    📈 Dashboard / Báo cáo
+                    Báo cáo
                 </a>
             @endif
             @can('manageMembers',$project)
                 <a class="button secondary" href="{{ route('workspaces.projects.members.index',[$workspace,$project]) }}">
-                    👥 Thành viên Dự án
+                    Thành viên
                 </a>
             @endcan
             @can('update',$project)
                 <a class="button secondary" href="{{ route('workspaces.projects.edit',[$workspace,$project]) }}">
-                    ⚙️ Sửa thông tin
+                    Sửa dự án
                 </a>
             @endcan
             @if($canViewIntegration)
                 <a class="button secondary" href="{{ route('workspaces.projects.github.show',[$workspace,$project]) }}">
-                    🐙 GitHub Logs
+                    Nhật ký GitHub
                 </a>
             @endif
         </div>
@@ -113,12 +109,11 @@
 <section class="card" style="margin-top: 1.5rem;">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
         <div>
-            <h2 style="margin: 0; font-size: 1.25rem;">Công việc trong Dự án</h2>
-            <p class="muted" style="margin: 0.2rem 0 0; font-size: 0.85rem;">Các công việc gần đây, có thể sửa nhanh trực tiếp ngay tại đây</p>
+            <h2 style="margin: 0; font-size: 1.25rem;">Công việc gần đây</h2>
         </div>
         <div style="display: flex; gap: 0.5rem; align-items: center;">
             @if($canCreateTask)
-                <a class="button" data-task-panel href="{{ route('workspaces.projects.tasks.create',[$workspace,$project]) }}">+ Tạo công việc</a>
+                <a class="button" data-create-shortcut data-task-panel href="{{ route('workspaces.projects.tasks.create',[$workspace,$project]) }}">+ Tạo công việc</a>
             @endif
             <a href="{{ route('workspaces.projects.tasks.index',[$workspace,$project]) }}" class="button secondary" style="font-size: 0.825rem; padding: 0.35rem 0.75rem;">
                 Xem tất cả ({{ $project->tasks_count ?? count($recentTasks) }}) ›

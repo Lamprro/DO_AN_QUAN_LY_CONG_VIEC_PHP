@@ -20,19 +20,19 @@
     <!-- KPI Quick Stats Grid -->
     <div class="kpi-grid" style="margin: 1.5rem 0;">
         <article class="kpi">
-            <span>👥 Thành viên</span>
+            <span>Thành viên</span>
             <strong>{{ $workspace->members_count }}</strong>
         </article>
         <article class="kpi">
-            <span>🛡️ Vai trò</span>
+            <span>Vai trò</span>
             <strong>{{ $workspace->roles_count }}</strong>
         </article>
         <article class="kpi">
-            <span>📁 Projects</span>
+            <span>Dự án</span>
             <strong>{{ $workspace->projects_count }}</strong>
         </article>
         <article class="kpi">
-            <span>📋 {{ ($isPersonalOverview ?? false) ? 'Việc riêng và được giao' : 'Công việc' }}</span>
+            <span>{{ ($isPersonalOverview ?? false) ? 'Việc riêng và được giao' : 'Công việc' }}</span>
             <strong>{{ $workspace->tasks_count }}</strong>
         </article>
     </div>
@@ -42,44 +42,44 @@
         <h3 style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.75rem;">Điều hướng chức năng</h3>
         <div class="actions">
             <a class="button" href="{{ route('workspaces.projects.index',$workspace) }}">
-                📁 Quản lý Projects
+                Danh sách dự án
             </a>
             @if($canViewPlans)
                 <a class="button secondary" href="{{ route('workspaces.plans.index',[$workspace,'project_id'=>($project ?? null)?->id]) }}">
-                    📊 Kế hoạch
+                    Kế hoạch
                 </a>
             @endif
             @if($canViewCalendar)
                 <a class="button secondary" href="{{ route('workspaces.calendar.index',$workspace) }}">
-                    📅 Lịch & Timeline
+                    Lịch làm việc
                 </a>
             @endif
             @if($canViewReport)
                 <a class="button secondary" href="{{ route('workspaces.dashboard',$workspace) }}">
-                    📈 Dashboard / Báo cáo
+                    Tổng quan báo cáo
                 </a>
             @endif
             @if($workspace->kind->value==='personal')
                 <a class="button" href="{{ route('workspaces.tasks.index',[$workspace,'view'=>'board']) }}">
-                    📊 Bảng Kanban
+                    Bảng Kanban
                 </a>
                 <a class="button secondary" href="{{ route('workspaces.tasks.index',$workspace) }}">
-                    👤 Công việc cá nhân
+                    Công việc cá nhân
                 </a>
             @endif
             @can('manageMembers',$workspace)
                 <a class="button secondary" href="{{ route('workspaces.members.index',$workspace) }}">
-                    👥 Thành viên
+                    Thành viên
                 </a>
             @endcan
             @can('manageRoles',$workspace)
                 <a class="button secondary" href="{{ route('workspaces.roles.index',$workspace) }}">
-                    🛡️ Phân vai trò
+                    Quản lý vai trò
                 </a>
             @endcan
             @can('update',$workspace)
                 <a class="button secondary" href="{{ route('workspaces.edit',$workspace) }}">
-                    ⚙️ Sửa workspace
+                    Sửa không gian làm việc
                 </a>
             @endcan
         </div>
@@ -89,7 +89,7 @@
 <!-- Administrative & Ownership Sections -->
 @if($workspace->owner_id === auth()->id() && $workspace->kind->value === 'team')
     <details class="card" style="border-left: 4px solid var(--warning);">
-        <summary style="font-weight: 700; cursor: pointer; font-size: 1.05rem;">Chuyển quyền chủ sở hữu (Owner Transfer)</summary>
+        <summary style="font-weight: 700; cursor: pointer; font-size: 1.05rem;">Chuyển quyền sở hữu</summary>
         <p class="muted" style="margin-top: 0.75rem;">Chủ cũ sẽ chuyển thành Manager. Quyền quản trị từng project con vẫn được giữ độc lập theo phân công.</p>
         <form action="{{ route('workspaces.transfer',$workspace) }}" method="POST" data-form="owner-transfer" data-confirm="Chuyển chủ sở hữu? Chủ cũ sẽ thành Quản lý; quyền từng project vẫn độc lập.">
             @csrf

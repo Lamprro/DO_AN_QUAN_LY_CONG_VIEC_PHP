@@ -1,0 +1,1 @@
+<label for="project_id">Dự án</label><select id="project_id" name="project_id"><option value="">Tất cả dự án được xem</option>@foreach($projects as $project)<option value="{{ $project->id }}" @selected(old('project_id',$filters['project_id']??null)===$project->id)>{{ $project->name }}</option>@endforeach</select>

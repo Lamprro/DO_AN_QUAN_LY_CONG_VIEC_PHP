@@ -2,12 +2,11 @@
 <div class="page-heading" style="margin-bottom: 1.25rem;">
     <div>
         <p class="eyebrow">{{ $workspace->name }}</p>
-        <h1 style="margin: 0;">Dashboard & Báo cáo Điều hành</h1>
-        <p class="muted" style="margin-top: 0.25rem;">Tổng quan số liệu hiện trạng, tiến độ công việc và phân tích khối lượng thực tế</p>
+        <h1 style="margin: 0;">Tổng quan báo cáo</h1>
     </div>
     <div class="actions">
         <a class="button secondary" href="{{ route('workspaces.show',$workspace) }}">
-            ‹ Về Workspace
+            Về không gian làm việc
         </a>
     </div>
 </div>
@@ -23,11 +22,11 @@
 
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border);">
         <div class="actions" style="margin: 0;">
-            <a href="{{ route('workspaces.reports.index',$workspace) }}" class="button secondary">
-                📁 Danh sách bản báo cáo đã lưu
+            <a href="{{ route('workspaces.reports.index', [$workspace, 'project_id' => $filters['project_id'] ?? null]) }}" class="button secondary">
+                Báo cáo đã lưu
             </a>
             <a href="{{ route('workspaces.ai-runs.index',$workspace) }}" class="button secondary">
-                🤖 Lịch sử yêu cầu AI
+                Lịch sử yêu cầu AI
             </a>
         </div>
 
@@ -37,11 +36,11 @@
                     @csrf
                     @include('reports._hidden')
                     <button type="submit" style="background: var(--success) !important;">
-                        💾 Lưu snapshot bản báo cáo này
+                        Lưu bản báo cáo
                     </button>
                 </form>
                 <a class="button secondary" href="{{ route('workspaces.ai-runs.create',array_merge([$workspace],$filters)) }}">
-                    ✨ Yêu cầu AI nhận xét số liệu
+                    Yêu cầu AI nhận xét
                 </a>
             </div>
         @endif

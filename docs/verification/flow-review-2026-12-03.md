@@ -20,3 +20,19 @@ Dùng phiên đăng nhập, CSRF, route và cơ sở dữ liệu thật của b�
 | Ghi giờ | Tạo phiên đang chạy. Quy tắc thời lượng từ chối dừng trong cùng giây. Dừng sau đó lưu được thời điểm kết thúc |
 
 Giới hạn: rà theo quyền và dữ liệu sẵn có của hai tài khoản. Không bao gồm dịch vụ gửi thư, nhà cung cấp AI, webhook GitHub, liên kết dùng một lần hoặc toàn bộ tổ hợp vai trò, dữ liệu và thao tác thay đổi.
+
+## Vòng kiểm tra chi tiết quy trình công việc
+
+Dùng ba phiên đăng nhập riêng cho chủ dự án, người làm và người duyệt trên bản Laravel kết nối SQLite mới. Tạo nhóm, việc A thuộc nhóm và việc B phụ thuộc A bằng form HTTP. Mốc mã nguồn de8075b.
+
+| Thao tác | Kết quả đọc lại |
+| --- | --- |
+| Lưu chỉnh sửa, gửi lại biểu mẫu cũ | Lần đầu đổi tiêu đề. Lần sau nhận HTTP 409. Tiêu đề và phiên bản mới được giữ. |
+| Đặt A làm tiền nhiệm B, thử bắt đầu B | Có một quan hệ phụ thuộc. B vẫn ở TODO. |
+| Bắt đầu A, ghi vướng mắc, nộp duyệt | A và nhóm chuyển sang IN_PROGRESS. Vướng mắc mở giữ A ở IN_PROGRESS. |
+| Giải quyết vướng mắc rồi nộp lại | Bản ghi lưu người giải quyết. A chuyển sang REVIEW. |
+| Người duyệt trả lại để sửa | Thiếu lý do thì A vẫn ở REVIEW. Có lý do thì A về IN_PROGRESS. |
+| Nộp lại, duyệt hoàn thành rồi bắt đầu B | A có thời điểm hoàn thành, nhóm chuyển DONE, B bắt đầu được. Lịch sử A ghi đúng 5 lần chuyển trạng thái. |
+| Hủy và mở lại B | Thiếu lý do thì B tiếp tục chạy. Có lý do thì B chuyển CANCELLED. Mở lại đưa B về TODO và xóa thời điểm bắt đầu, hoàn thành. |
+
+Kiểm tra khóa ngoại SQLite không phát hiện bản ghi sai liên kết. Trên trình duyệt, tìm công việc thử NENT-24 và mở chi tiết thấy trạng thái Hoàn thành, nội dung vướng mắc và lý do yêu cầu sửa. Thử xung đột bằng hai lần gửi cùng phiên bản ban đầu theo thứ tự. Chưa đo tải ghi song song trên MySQL.

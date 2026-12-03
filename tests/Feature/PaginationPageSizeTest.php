@@ -85,14 +85,14 @@ class PaginationPageSizeTest extends TestCase
 
     public function test_pagination_native_renders_page_size_selector(): void
     {
-        $url = route('workspaces.projects.tasks.index', [$this->task->workspace_id, $this->task->project_id]);
+        $url = route('workspaces.projects.tasks.index', [$this->task->workspace_id, $this->task->project_id, 'layout' => 'flat']);
         $response = $this->actingAs($this->user)->get($url);
 
         $response->assertOk();
         $response->assertSee('Bản ghi / trang:', false);
-        $response->assertSee('value="10"', false);
-        $response->assertSee('value="50"', false);
-        $response->assertSee('value="100"', false);
-        $response->assertSee('value="500"', false);
+        $response->assertSee('per_page=10&amp;', false);
+        $response->assertSee('per_page=50&amp;', false);
+        $response->assertSee('per_page=100&amp;', false);
+        $response->assertSee('per_page=500&amp;', false);
     }
 }

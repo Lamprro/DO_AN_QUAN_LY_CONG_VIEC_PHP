@@ -99,7 +99,7 @@ class TaskHierarchyJiraTest extends TestCase
         ]));
 
         $listResponse->assertOk()
-            ->assertSee('NHÓM CHA (EPIC)')
+            ->assertSee('jira-issue-code--epic')
             ->assertSee('PAY-EPIC')
             ->assertSee('PAY-1')
             ->assertSee('PAY-2')

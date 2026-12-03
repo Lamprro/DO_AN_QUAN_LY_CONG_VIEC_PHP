@@ -34,9 +34,9 @@ class CalendarViewTest extends TestCase
         $this->assertEquals('week', $range['mode']);
         $this->assertCount(7, $range['days']);
 
-        $response->assertSee('📅 Theo Tuần', false);
-        $response->assertSee('🗓️ Theo Tháng', false);
-        $response->assertSee('☀️ Theo Ngày', false);
+        $response->assertSee('?view=week"', false);
+        $response->assertSee('?view=month"', false);
+        $response->assertSee('?view=day"', false);
         $response->assertSee('Thứ 2', false);
         $response->assertSee('Chủ nhật', false);
     }

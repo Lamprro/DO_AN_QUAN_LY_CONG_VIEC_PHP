@@ -70,10 +70,10 @@ class JiraBoardTest extends TestCase
         }
     }
 
-    public function test_global_quick_create_and_view_switcher_are_rendered(): void
+    public function test_personal_workspace_offers_quick_create(): void
     {
         $user = User::where('email', 'demo1@example.test')->first();
-        $workspace = Workspace::first();
+        $workspace = Workspace::where('owner_id', $user->id)->where('kind', 'personal')->firstOrFail();
 
         $response = $this->actingAs($user)->get("/workspaces/{$workspace->id}");
 

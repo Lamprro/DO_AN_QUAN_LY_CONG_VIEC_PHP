@@ -52,7 +52,7 @@ Route::middleware(['auth', 'active.user', RequireVerifiedAccount::class])->group
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/password', [ProfileController::class, 'password'])->name('password.update');
-    Route::post('/invitations/{token}/accept', [InvitationController::class, 'accept'])->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:10,1')->name('invitations.accept');
+    Route::post('/invitations/{token}/accept', [InvitationController::class, 'accept'])->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:10,1,invite-accept')->name('invitations.accept');
     Route::get('/workspaces', [WorkspaceController::class, 'index'])->name('workspaces.index');
     Route::get('/workspaces/create', [WorkspaceController::class, 'create'])->name('workspaces.create');
     Route::post('/workspaces', [WorkspaceController::class, 'store'])->name('workspaces.store');
@@ -67,4 +67,4 @@ Route::middleware(['auth', 'active.user', RequireVerifiedAccount::class])->group
     });
 });
 
-Route::post('/hooks/github/{project}', [GithubIntegrationController::class, 'receive'])->whereUuid('project')->middleware('throttle:60,1')->name('github.webhook');
+Route::post('/hooks/github/{project}', [GithubIntegrationController::class, 'receive'])->whereUuid('project')->middleware('throttle:60,1,github-hook')->name('github.webhook');

@@ -17,7 +17,7 @@ Route::post('/transfer-owner', [WorkspaceController::class, 'transfer'])->name('
 Route::get('/members', [WorkspaceController::class, 'members'])->name('members.index');
 Route::patch('/members/{member}', [WorkspaceController::class, 'updateMember'])->name('members.update');
 Route::delete('/members/{member}', [WorkspaceController::class, 'removeMember'])->name('members.destroy');
-Route::post('/invitations', [InvitationController::class, 'store'])->middleware('throttle:10,1')->name('invitations.store');
+Route::post('/invitations', [InvitationController::class, 'store'])->middleware('throttle:10,1,invite-issue')->name('invitations.store');
 Route::delete('/invitations/{invitation}', [InvitationController::class, 'destroy'])->whereUuid('invitation')->name('invitations.destroy');
 Route::get('/roles', [WorkspaceController::class, 'roles'])->name('roles.index');
 Route::get('/roles/create', [WorkspaceController::class, 'createRole'])->name('roles.create');

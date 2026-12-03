@@ -16,4 +16,4 @@ Route::post('/plans/{plan}/schedule', [PlanController::class, 'schedule'])->with
 Route::post('/plans/{plan}/{action}', [PlanController::class, 'action'])->withoutScopedBindings()->whereUuid('plan')->where('action', 'propose|approve|reject|apply')->name('plans.action');
 
 Route::get('/planning-ai/create', [AiRunController::class, 'createPlanning'])->name('planning-ai.create');
-Route::post('/planning-ai', [AiRunController::class, 'storePlanning'])->middleware('throttle:10,1')->name('planning-ai.store');
+Route::post('/planning-ai', [AiRunController::class, 'storePlanning'])->middleware('throttle:10,1,ai-requests')->name('planning-ai.store');

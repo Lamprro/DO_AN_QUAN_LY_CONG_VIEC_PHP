@@ -184,7 +184,7 @@
             <kbd class="kbd-shortcut">Ctrl + ↵</kbd>
         </div>
         <div style="display: flex; gap: 0.75rem; align-items: center;">
-            <a class="button secondary" href="{{ route($routePrefix.'.index', $routeParams) }}" style="padding: 0.55rem 1rem;">
+            <a class="button secondary" data-editor-cancel href="{{ route($routePrefix.'.index', $routeParams) }}" style="padding: 0.55rem 1rem;">
                 Hủy bỏ
             </a>
             <button type="submit" class="button" style="padding: 0.55rem 1.5rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;">

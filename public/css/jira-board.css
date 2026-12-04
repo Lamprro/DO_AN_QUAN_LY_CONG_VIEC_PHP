@@ -21,7 +21,7 @@
 .jira-board .jira-search input { width: 100%; min-height: 38px; padding: 8px 12px 8px 35px; border-radius: 8px; font-size: 12px; margin: 0; background: var(--surface); }
 .jira-board-summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin: 0 0 14px; }
 .jira-board-summary p { margin: 0; font-size: 12px; }
-.jira-scroll { overflow-x: auto; overflow-y: hidden; padding: 2px 2px 18px; scrollbar-width: thin; }
+.jira-scroll { position: relative; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 18px; scrollbar-width: thin; }
 .jira-columns { display: grid; grid-template-columns: repeat(5, minmax(230px, 1fr)); gap: 16px; align-items: stretch; min-width: 1200px; }
 .jira-column { --column-color: #64748b; min-width: 0; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; height: calc(100vh - 220px); max-height: calc(100dvh - 220px); min-height: 480px; overflow: hidden; }
 .jira-column[data-status='IN_PROGRESS'] { --column-color: #2563eb; }

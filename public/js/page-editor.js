@@ -19,7 +19,7 @@
     document.addEventListener('click', event => {
       if (event.target.closest('a[data-editor-cancel]')) {
         event.preventDefault();
-        notify('close');
+        notify('cancel');
         return;
       }
       const link = event.target.closest('a[href]');
@@ -145,6 +145,7 @@
     heading.textContent = session.title;
     status.textContent = session.pending ? 'Đang lưu…' : session.dirty
       ? 'Chưa lưu · Đóng để giữ bản nhập trong trang này' : 'Đóng bằng ×, phím Esc hoặc vùng bên ngoài';
+    save.textContent = session.form?.dataset.form === 'task-create' ? 'Tạo công việc' : 'Lưu thay đổi';
     save.hidden = !session.form;
     save.disabled = session.pending;
   }
@@ -199,7 +200,7 @@
       !form.dataset.confirm && !/delete|cancel|logout|status|comment|attachment/.test(form.dataset.form || ''));
     const hasIndependentSave = Boolean(main.querySelector('[data-profile-independent-save]'));
     session.form = (hasIndependentSave || focusForm?.dataset.form === 'task-status') ? null : focusForm || (editable.length === 1 ? editable[0] : null);
-    session.hasErrors = hasValidationErrors(doc, main);
+    if (hasValidationErrors(doc, main)) session.dirty = true;
     const resolvedTitle = session.selection?.title || resolveTitle(main);
     if (resolvedTitle) {
       session.initialTitle = session.initialTitle || resolvedTitle;
@@ -277,13 +278,10 @@
     trigger = source;
     for (const session of sessions.values()) session.frame.hidden = true;
     active = sessions.get(key);
-    if (active?.hasErrors) {
-      discardSession(active);
-    }
     if (active) {
       try {
         const frameLoc = active.frame.contentWindow?.location;
-        if (frameLoc && frameLoc.pathname !== target.pathname) {
+        if (!active.dirty && frameLoc && frameLoc.pathname !== target.pathname) {
           active.frame.src = target.href;
         }
       } catch {
@@ -293,7 +291,7 @@
       const frame = document.createElement('iframe');
       frame.setAttribute('data-editor-frame', '');
       frame.title = selection?.title || 'Biểu mẫu chỉnh sửa';
-      active = { key, frame, selection, title: frame.title, dirty: false, pending: false, hasErrors: false, form: null };
+      active = { key, frame, selection, title: frame.title, dirty: false, pending: false, form: null };
       const session = active;
       frame.addEventListener('load', () => {
         loaded(session).then(() => {
@@ -334,9 +332,6 @@
   });
   dialog.addEventListener('close', () => {
     document.body.classList.remove('page-editor-open');
-    if (active?.hasErrors) {
-      discardSession(active);
-    }
     if (trigger?.isConnected) trigger.focus();
     else document.querySelector('#main-content')?.focus();
   });
@@ -360,12 +355,16 @@
     }
     const session = [...sessions.values()].find(item => item.frame.contentWindow === event.source);
     if (!session) return;
+    if (event.data?.workEditor === 'cancel' && active === session && !session.pending) {
+      close();
+      discardSession(session);
+      return;
+    }
     if (event.data?.workEditor === 'close' && active === session) close();
     if (event.data?.workEditor === 'dirty') session.dirty = true;
     if (event.data?.workEditor === 'clean') session.dirty = false;
     if (event.data?.workEditor === 'profile-saved') {
       session.dirty = false;
-      session.hasErrors = false;
       if (event.data?.name) {
         document.querySelectorAll('[data-account-name]').forEach(el => { el.textContent = event.data.name; });
       }

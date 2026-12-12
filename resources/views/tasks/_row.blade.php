@@ -16,7 +16,7 @@
     data-update-url="{{ route($itemRoutePrefix.'.update', [...$itemRouteParams, $task]) }}"
     data-can-update="{{ auth()->user()->can('update', $task) ? '1' : '0' }}"
     data-can-status="{{ ($task->task_type->value !== 'GROUP' && (auth()->user()->can('execute', $task) || auth()->user()->can('review', $task))) ? '1' : '0' }}"
-    data-can-assign="{{ (auth()->user()->can('update', $task) && ($canAssign ?? true)) ? '1' : '0' }}"
+    data-can-assign="{{ ($task->task_type->value !== 'GROUP' && auth()->user()->can('update', $task) && auth()->user()->can('link', $task) && $task->workspace_id === $workspace->id && $task->project_id === $project?->id) ? '1' : '0' }}"
     @if(!empty($groupOwnerId)) data-group-owner="{{ $groupOwnerId }}" @endif
     @if(!empty($subtaskOwnerId)) data-subtask-owner="{{ $subtaskOwnerId }}" @endif
     @class(['jira-subtask-row' => $isSubtask])>
@@ -30,7 +30,7 @@
     <td data-label="Công việc" class="task-col-title">
         <div @class(['task-row-inner', 'task-row-inner--subtask' => $isSubtask])>
             @if($hasSubtasks)
-                <button type="button" class="btn-toggle-subtasks" data-toggle-task="{{ $task->id }}" aria-expanded="true" data-collapsed="false" title="Mở rộng / Thu gọn công việc con">▼</button>
+                <button type="button" class="{{ ($rootToggle ?? false) ? 'btn-toggle-group' : 'btn-toggle-subtasks' }}" {{ ($rootToggle ?? false) ? 'data-toggle-group' : 'data-toggle-task' }}="{{ $task->id }}" aria-expanded="true" data-collapsed="false" title="Mở rộng / Thu gọn công việc con">▼</button>
             @endif
             <span class="task-type-glyph" aria-hidden="true">{{ $isSubtask ? '↳' : '📋' }}</span>
             <div class="task-title-wrap">
@@ -42,7 +42,7 @@
                 </div>
                 <div class="task-meta-pills task-meta-line">
                     <span class="jira-issue-code">{{ strlen($task->code) > 15 ? \Illuminate\Support\Str::limit($task->code, 12) : $task->code }}</span>
-                    <span class="badge task-tier-badge">{{ $isSubtask ? 'SUB-TASK (CẤP 3)' : 'TASK (CẤP 2)' }}</span>
+                    <span class="badge task-tier-badge">{{ \App\Support\UiLabels::text($task->task_type) }} · Cấp {{ $task->parent_task_id ? ($task->parent?->parent_task_id ? 3 : 2) : 1 }}</span>
                     @include('tasks._source', ['sourceTask' => $task])
                     @can('update', $task)
                         <button type="button" class="inline-edit-trigger inline-priority-trigger priority-pill priority-{{ strtolower($task->priority->value) }}" data-inline-field="priority" title="Nhấp để đổi nhanh độ ưu tiên">
@@ -101,7 +101,7 @@
         @endif
     </td>
     <td data-label="Người thực hiện" class="task-assignee-cell task-col-assignee">
-        @if(auth()->user()->can('update', $task) && ($canAssign ?? true))
+        @if($task->task_type->value !== 'GROUP' && auth()->user()->can('update', $task) && auth()->user()->can('link', $task) && $task->workspace_id === $workspace->id && $task->project_id === $project?->id)
             <button type="button" class="inline-edit-trigger inline-assignee-trigger" data-inline-field="assignee" title="Nhấp để phân công người thực hiện">
                 <span class="inline-assignee-avatar {{ !$task->assignee ? 'is-empty' : '' }}" aria-hidden="true">
                     @if($task->assignee)

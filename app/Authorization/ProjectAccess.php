@@ -106,6 +106,13 @@ class ProjectAccess
             ->values();
     }
 
+    /** Filter the already authorized task viewers for form options only. */
+    public function reviewers(Workspace $workspace, ?Project $project, Collection $viewers): Collection
+    {
+        return $viewers->filter(fn ($member) => $member->user_id === $workspace->owner_id
+            || ($project && $this->allows($member->user, $project, 'task.review')))->values();
+    }
+
     public function flush(): void
     {
         $this->permissions = [];

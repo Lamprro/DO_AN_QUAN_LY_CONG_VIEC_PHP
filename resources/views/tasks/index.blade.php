@@ -1,5 +1,8 @@
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/task-workspace.css') }}?v={{ filemtime(public_path('css/task-workspace.css')) }}">
+@endpush
 <x-layout title="Công việc">
-<div class="page-heading">
+<div class="page-heading task-heading">
     <div>
         <p class="eyebrow">{{ $project?->name ?? $workspace->name }}</p>
         <h1>Công việc</h1>
@@ -9,25 +12,34 @@
     @endif
 </div>
 @include('tasks._view-nav')
-@include('tasks._overview-note')
+
+@php
+    $activeCount = collect($filters)->only(['q','status','priority','group_id','assignee_id','tier'])->filter()->count() + (int)(($filters['preset'] ?? 'all') !== 'all');
+@endphp
+<details class="task-tools">
+<summary>Tìm kiếm và bộ lọc{{ $activeCount ? ' ('.$activeCount.')' : '' }}</summary>
 @include('tasks._filters')
-@include('tasks._saved-filters')
+<details class="task-help"><summary>Bộ lọc đã lưu và phạm vi công việc</summary>
+    @include('tasks._saved-filters')
+    @include('tasks._overview-note')
+</details>
+</details>
 
 @php
     $hierarchy = $displayMode === 'hierarchy';
 @endphp
-<div class="page-heading">
+<div class="task-controls">
     <div class="actions">
         <label class="bulk-select-all"><input type="checkbox" id="bulk-select-page"> Chọn tất cả</label>
         <span role="status">{{ $hierarchy ? $scopeTasks->count() : $tasks->total() }} công việc</span>
     </div>
     <div class="actions">
         @if($hierarchy && $scopeTasks->isNotEmpty())
-            <button type="button" id="btn-expand-all" class="button secondary compact">Mở rộng hết</button>
-            <button type="button" id="btn-collapse-all" class="button secondary compact">Thu gọn hết</button>
+            <button type="button" id="btn-expand-all" class="button secondary compact">Mở hết</button>
+            <button type="button" id="btn-collapse-all" class="button secondary compact">Thu gọn</button>
         @endif
         <nav class="actions" aria-label="Cách hiển thị công việc">
-            @foreach(['hierarchy' => 'Dạng cây', 'flat' => 'Dạng bảng'] as $mode => $label)
+            @foreach(['hierarchy' => 'Cây', 'flat' => 'Bảng'] as $mode => $label)
                 <a class="button compact {{ $displayMode === $mode ? 'primary' : 'secondary' }}"
                    @if($displayMode === $mode) aria-current="page" @endif
                    href="{{ route($routePrefix.'.index', array_merge($routeParams, $filters, ['layout' => $mode])) }}">{{ $label }}</a>
@@ -129,27 +141,7 @@
                                 <td colspan="6" class="epic-empty-cell">Chưa có task nào trong nhóm này. Nhấn "+ Thêm Task vào nhóm" để tạo.</td>
                             </tr>
                         @else
-                            @foreach($groupTasks as $childTask)
-                                @php
-                                    $subtasks = ($nodes ?? collect())->get($childTask->id, collect());
-                                @endphp
-                                @include('tasks._row', [
-                                    'task' => $childTask,
-                                    'tier' => 2,
-                                    'parentTitle' => $group->title,
-                                    'groupOwnerId' => $group->id,
-                                    'hasSubtasks' => $subtasks->isNotEmpty(),
-                                ])
-                                @foreach($subtasks as $subtask)
-                                    @include('tasks._row', [
-                                        'task' => $subtask,
-                                        'tier' => 3,
-                                        'parentTitle' => $childTask->title,
-                                        'groupOwnerId' => $group->id,
-                                        'subtaskOwnerId' => $childTask->id,
-                                    ])
-                                @endforeach
-                            @endforeach
+                            @include('tasks._branch', ['branchRoot' => $group, 'branchChildren' => $groupTasks])
                         @endif
                     @endforeach
 
@@ -172,17 +164,11 @@
                             @endphp
                             @include('tasks._row', [
                                 'task' => $standaloneTask,
+                                'rootToggle' => true,
                                 'tier' => 2,
                                 'hasSubtasks' => $subtasks->isNotEmpty(),
                             ])
-                            @foreach($subtasks as $subtask)
-                                @include('tasks._row', [
-                                    'task' => $subtask,
-                                    'tier' => 3,
-                                    'parentTitle' => $standaloneTask->title,
-                                    'subtaskOwnerId' => $standaloneTask->id,
-                                ])
-                            @endforeach
+                            @include('tasks._branch', ['branchRoot' => $standaloneTask, 'branchChildren' => $subtasks])
                         @endforeach
                     @endif
                 @endif

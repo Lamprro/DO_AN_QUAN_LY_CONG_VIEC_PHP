@@ -1,4 +1,7 @@
 @push('styles')
+<link rel="stylesheet" href="{{ asset('css/task-workspace.css') }}?v={{ filemtime(public_path('css/task-workspace.css')) }}">
+@endpush
+@push('styles')
     <link rel="stylesheet" href="{{ asset('css/jira-board.css') }}?v={{ filemtime(public_path('css/jira-board.css')) }}">
 @endpush
 @push('scripts')
@@ -6,18 +9,18 @@
 @endpush
 
 <x-layout title="Bảng công việc">
-    <div class="page-heading">
+    <div class="page-heading task-heading">
         <div>
             <p class="eyebrow">{{ $project?->name ?? $workspace->name }}</p>
-            <h1>Bảng công việc</h1>
-            <p class="muted">Theo dõi tiến độ, tập trung ưu tiên và kéo thả thẻ để chuyển trạng thái nhanh.</p>
+            <h1>Kanban</h1>
+
         </div>
         @if($canCreate)
             <a class="button" data-create-shortcut data-task-panel href="{{ route($routePrefix.'.create', $routeParams) }}">+ Tạo công việc</a>
         @endif
     </div>
     @include('tasks._view-nav')
-@include('tasks._overview-note')
+
 
 @php
     $hasActiveFilters = collect($filters)->only(['q', 'status', 'priority', 'assignee_id', 'group_id', 'tier'])->filter(fn ($v) => !empty($v))->isNotEmpty();
@@ -25,7 +28,7 @@
     <section class="jira-board" data-jira-board data-user-id="{{ auth()->id() }}" aria-label="Bảng Kanban">
         <div class="jira-toolbar">
             <div class="jira-chips" role="group" aria-label="Lọc nhanh các thẻ đã tải">
-                @foreach(['all' => 'Tất cả', 'mine' => 'Chỉ việc của tôi', 'high' => 'Ưu tiên cao', 'overdue' => 'Quá hạn', 'unassigned' => 'Chưa phân công'] as $key => $label)
+                @foreach(['all' => 'Tất cả', 'mine' => 'Giao cho tôi', 'high' => 'Ưu tiên cao', 'overdue' => 'Quá hạn', 'unassigned' => 'Chưa phân công'] as $key => $label)
                     <button type="button" class="jira-chip" data-quick-filter="{{ $key }}" aria-pressed="{{ $key === 'all' ? 'true' : 'false' }}">{{ $label }}</button>
                 @endforeach
             </div>
@@ -46,11 +49,14 @@
         </div>
         <div id="jira-advanced-filters" data-advanced-filters data-has-filters="{{ $hasActiveFilters ? 'true' : 'false' }}" @if(!$hasActiveFilters) hidden @endif>
             @include('tasks._filters')
+            @include('tasks._epic-bar', ['currentView' => 'board'])
         </div>
-        @include('tasks._epic-bar', ['currentView' => 'board'])
         <div class="jira-board-summary">
             <p class="result-summary" role="status" data-board-summary><strong>{{ collect($board)->sum(fn ($column) => $column->count()) }}</strong> công việc và cột mốc</p>
-            <p id="jira-filter-help" class="muted">Hiển thị 10 việc mới nhất mỗi cột. Kéo xuống đáy cột để tự động tải thêm việc cũ hơn.</p>
+            <details class="task-help"><summary>Phạm vi bảng</summary>
+                <p id="jira-filter-help">Lọc nhanh trên các thẻ đã tải. Dùng bộ lọc nâng cao để tìm trong toàn bộ danh sách.</p>
+                @include('tasks._overview-note')
+            </details>
         </div>
         <noscript><p class="notice">Bật JavaScript để kéo thả và lọc tức thì. Bạn vẫn có thể dùng bộ lọc nâng cao và nút đổi trạng thái.</p></noscript>
         <div class="board-scroll jira-scroll" tabindex="0" role="region" aria-label="Các cột công việc; cuộn ngang để xem">

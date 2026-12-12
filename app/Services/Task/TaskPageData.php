@@ -31,8 +31,10 @@ class TaskPageData
     }
 
     /** Data shared by every task screen of a scope (form options, route names). */
-    public function context(User $actor, Workspace $workspace, ?Project $project): array
+    public function context(User $actor, Workspace $workspace, ?Project $project, bool $formOptions = true): array
     {
+        $people = $this->projects->eligibleMembers($workspace, $project);
+
         return [
             'deadlinePresets' => $this->service->presets($workspace),
             'workspace' => $workspace,
@@ -40,10 +42,10 @@ class TaskPageData
             'routePrefix' => $project ? 'workspaces.projects.tasks' : 'workspaces.tasks',
             'routeParams' => $project ? [$workspace, $project] : [$workspace],
             'canCreate' => $this->canCreate($actor, $workspace, $project),
-            'parents' => $workspace->tasks()->where('project_id', $project?->id)->whereNull('archived_at')->orderBy('sort_order')->get()->filter(fn ($parent) => \Illuminate\Support\Facades\Gate::forUser($actor)->allows('addChild', $parent)),
+            'parents' => ! $formOptions ? collect() : $workspace->tasks()->where('project_id', $project?->id)->whereNull('archived_at')->orderBy('sort_order')->get()->filter(fn ($parent) => \Illuminate\Support\Facades\Gate::forUser($actor)->allows('addChild', $parent)),
             'groups' => $workspace->tasks()->where('project_id', $project?->id)->where('task_type', TaskType::GROUP)->whereNull('archived_at')->orderBy('sort_order')->orderBy('id')->get(),
-            'people' => $this->projects->eligibleMembers($workspace, $project),
-            'reviewers' => $this->projects->eligibleMembers($workspace, $project, 'task.review'),
+            'people' => $people,
+            'reviewers' => $formOptions ? $this->projects->reviewers($workspace, $project, $people) : collect(),
             'canAssign' => $this->tasks->scope($actor, $workspace, $project, 'task.assign'),
         ];
     }
@@ -56,12 +58,14 @@ class TaskPageData
     public function list(User $actor, Workspace $workspace, ?Project $project, array $filters): array
     {
         $displayMode = $filters['layout'] ?? 'hierarchy';
-        $tasks = $this->filtered($actor, $workspace, $project, $filters)
+        $query = $this->filtered($actor, $workspace, $project, $filters)
             ->with(['parent', 'assignee', 'reviewer', 'blockers' => fn ($b) => $b->where('status', 'open'), 'incomingDependencies.predecessor'])
             ->withCount(['children', 'children as completed_children_count' => fn ($c) => $c->where('status', 'DONE')])
-            ->orderBy('id')
-            ->paginate((int) ($filters['per_page'] ?? 10))
-            ->withQueryString();
+            ->when($displayMode === 'hierarchy', fn ($q) => $q->orderBy('sort_order'))
+            ->orderBy('id');
+
+        $tasks = $displayMode === 'flat' ? $query->paginate((int) ($filters['per_page'] ?? 10))->withQueryString() : null;
+        $scopeTasks = $displayMode === 'hierarchy' ? $query->get() : new \Illuminate\Database\Eloquent\Collection();
 
         $savedFilters = SavedTaskFilter::where('user_id', $actor->id)
             ->where('workspace_id', $workspace->id)
@@ -69,24 +73,17 @@ class TaskPageData
             ->orderBy('name')
             ->get();
 
-        $scopeTasks = $this->filtered($actor, $workspace, $project, collect($filters)->except(['page', 'per_page', 'layout'])->all())
-            ->with(['parent', 'assignee', 'reviewer', 'blockers' => fn ($b) => $b->where('status', 'open'), 'incomingDependencies.predecessor'])
-            ->withCount(['children', 'children as completed_children_count' => fn ($c) => $c->where('status', 'DONE')])
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
+        $visibleIds = array_fill_keys($scopeTasks->modelKeys(), true);
+        $nodes = $scopeTasks->groupBy(fn ($task) => $task->parent_task_id && isset($visibleIds[$task->parent_task_id]) ? $task->parent_task_id : 'root');
 
-        $visibleIds = $scopeTasks->modelKeys();
-        $nodes = $scopeTasks->groupBy(fn ($task) => $task->parent_task_id && in_array($task->parent_task_id, $visibleIds, true) ? $task->parent_task_id : 'root');
-
-        $visibleGroups = $scopeTasks->where('task_type', TaskType::GROUP);
+        $visibleGroups = $nodes->get('root', collect())->where('task_type', TaskType::GROUP);
         $groupsProgress = [];
         foreach ($visibleGroups as $group) {
             $descendants = $this->tree->descendants($group, $scopeTasks);
             $groupsProgress[$group->id] = $this->tree->progress($descendants);
         }
 
-        return $this->context($actor, $workspace, $project) + compact(
+        return $this->context($actor, $workspace, $project, formOptions: false) + compact(
             'tasks',
             'scopeTasks',
             'nodes',
@@ -104,14 +101,6 @@ class TaskPageData
             ->with(['parent', 'assignee', 'reviewer', 'blockers' => fn ($b) => $b->where('status', 'open'), 'incomingDependencies.predecessor'])
             ->withCount(['children', 'children as completed_children_count' => fn ($children) => $children->where('status', 'DONE')]);
 
-        if (! empty($filters['group_id'])) {
-            $groupId = $filters['group_id'];
-            $baseQuery->where(function ($q) use ($groupId) {
-                $q->where('parent_task_id', $groupId)
-                    ->orWhereHas('parent', fn ($p) => $p->where('parent_task_id', $groupId));
-            });
-        }
-
         $board = [];
         foreach (TaskStatus::cases() as $status) {
             $board[$status->value] = (clone $baseQuery)
@@ -122,15 +111,7 @@ class TaskPageData
                 ->get();
         }
 
-        $groups = $workspace->tasks()
-            ->where('project_id', $project?->id)
-            ->where('task_type', TaskType::GROUP)
-            ->whereNull('archived_at')
-            ->orderBy('sort_order')
-            ->orderBy('title')
-            ->get();
-
-        return $this->context($actor, $workspace, $project) + compact('board', 'filters', 'groups') + ['isPersonalOverview' => $this->listing->isPersonalOverview($actor, $workspace, $project)];
+        return $this->context($actor, $workspace, $project, formOptions: false) + compact('board', 'filters') + ['isPersonalOverview' => $this->listing->isPersonalOverview($actor, $workspace, $project)];
     }
 
     public function createForm(User $actor, Workspace $workspace, ?Project $project): array

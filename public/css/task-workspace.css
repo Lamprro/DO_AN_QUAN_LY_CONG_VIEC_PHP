@@ -1,0 +1,88 @@
+#main-content:has(.task-heading) {
+    --task-gap: .6rem;
+    gap: var(--task-gap);
+}
+#main-content .task-heading,
+#main-content .task-controls,
+#main-content .jira-view-switcher,
+#main-content .preset-bar,
+#main-content .task-filter-panel,
+#main-content .task-help {
+    margin-block: var(--task-gap);
+}
+.task-help summary { cursor: pointer; font-weight: 600; }
+#main-content .task-filter-panel { padding: .6rem .8rem; }
+#main-content .task-filter-panel .advanced-filters { margin-top: .35rem; padding-top: .35rem; }
+#main-content .task-controls { font-size: .875rem; }
+#main-content .task-controls .actions { gap: .35rem; }
+#main-content .task-heading h1 { margin: 0; }
+#main-content .task-heading .eyebrow { margin: 0; }
+@media (max-width: 768px) {
+    #main-content:has(.task-heading) { --task-gap: .375rem; }
+    #main-content .task-heading, #main-content .task-controls,
+    #main-content .task-controls .actions, #main-content .jira-view-switcher,
+    #main-content .preset-bar { display: flex; flex-direction: row; align-items: center; gap: .35rem; }
+    #main-content .task-heading { justify-content: space-between; }
+    #main-content .task-heading h1 { font-size: 1.15rem; }
+    #main-content .task-heading .button, #main-content .task-controls .button,
+    #main-content .task-filter-panel .button { width: auto; min-height: 36px; padding: .4rem .55rem; font-size: .8rem; }
+    #main-content .jira-view-switcher, #main-content .preset-bar,
+    #main-content .task-controls .actions { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+    #main-content .jira-view-switcher a, #main-content .preset-bar a,
+    #main-content .task-controls .actions > * { flex: none; white-space: nowrap; font-size: .8rem; }
+    #main-content .jira-view-switcher a, #main-content .preset-bar a { padding: .4rem .55rem; }
+    #main-content .filter-primary { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .4rem; align-items: end; }
+    #main-content .filter-primary .filter-search { grid-column: 1 / -1; }
+    #main-content .filter-primary label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #main-content .filter-primary :is(input,select) { min-height: 38px; height: 38px; margin: 0; }
+    #main-content .task-controls { flex-wrap: wrap; }
+    #main-content .task-help, #main-content .advanced-filters { font-size: .85rem; }
+    #main-content .jira-board .jira-toolbar { gap: .4rem; padding-block: .35rem; }
+    #main-content .jira-board .jira-board-summary { margin-block: .25rem; padding-block: .25rem; }
+}
+
+#main-content .task-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    justify-content: space-between;
+}
+#main-content .task-controls .actions { margin: 0; padding: 0; }
+.task-tools > summary {
+    cursor: pointer;
+    padding: .55rem .8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: .6rem;
+    font-weight: 600;
+}
+@media (max-width: 768px) {
+    #main-content:has(.task-heading) .breadcrumbs { display: none; }
+    #main-content .task-controls .actions { display: flex; flex-direction: row; align-items: center; }
+    #main-content .task-controls .actions nav { display: flex; flex-direction: row; width: auto; }
+    #main-content .task-list .jira-epic-cluster-header td[colspan] { display: block; }
+    #main-content .task-list .jira-epic-cluster-header td[colspan]::before { display: none; }
+    #main-content .task-list .epic-cluster-left { flex-flow: row wrap; gap: .35rem; }
+    #main-content .task-list .epic-cluster-link { flex: 1 1 65%; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+    #main-content .jira-board .jira-tools { display: flex; flex-flow: row nowrap; }
+    #main-content .jira-board .jira-search { flex: 1; min-width: 0; }
+    #main-content .jira-board .jira-filter-toggle { width: auto; }
+}
+@media (max-width: 768px) {
+    #main-content .task-list .jira-task-table tbody tr > td {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: .5rem .65rem !important;
+    }
+    #main-content .task-list .jira-task-table td.task-col-select {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+    }
+    #main-content .task-list .jira-task-table td.task-col-select::before { margin: 0; }
+    #main-content .task-list .epic-cluster-bar { width: 100%; }
+    #main-content .task-list .epic-cluster-left { width: 100%; }
+}

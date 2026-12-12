@@ -179,6 +179,14 @@
                     </span>
                 </div>
             @endif
+            @if($task->task_type->value === 'WORK')
+                @if($canAssign && auth()->user()->can('update', $task))
+                    <a class="button secondary compact" href="{{ route($routePrefix.'.edit', [...$routeParams, $task]) }}#assignee_id">Giao việc</a>
+                @else
+                    <p class="muted">{{ $task->status->value === 'DONE' ? 'Việc đã hoàn thành nên đã khóa phân công.' : 'Bạn không có quyền đổi phân công cho việc này.' }}</p>
+                @endif
+                <p class="muted">Bắt đầu dự kiến · {{ $task->planned_start_at?->setTimezone($workspace->timezone)->format('d/m/Y H:i') ?? 'Chưa đặt' }}<br>Bắt đầu thực tế · {{ $task->started_at?->setTimezone($workspace->timezone)->format('d/m/Y H:i') ?? 'Chưa ghi nhận' }}</p>
+            @endif
             @foreach(['Người thực hiện' => $task->assignee, 'Người kiểm duyệt' => $task->reviewer, 'Người tạo' => $task->creator] as $label => $person)
                 <div class="jira-detail-row">
                     <span class="jira-detail-label">{{ $label }}</span>

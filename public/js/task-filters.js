@@ -56,9 +56,13 @@
       // Keep the form the user is working in; take everything else from the server.
       const active = document.activeElement;
       const caret = active && 'selectionStart' in active ? [active.selectionStart, active.selectionEnd] : null;
+      const tools = next.querySelector('.task-tools');
+      if (tools && main.querySelector('.task-tools[open]')) tools.open = true;
       const nextForm = next.querySelector('form[data-live-filter]');
       if (keepForm && current && nextForm) {
         current.querySelector('.filter-active')?.remove();
+        const summary = current.querySelector('.advanced-filters summary');
+        if (summary) summary.textContent = nextForm.querySelector('.advanced-filters summary').textContent;
         nextForm.replaceWith(current);
       }
       // Moving (not cloning) the parsed nodes keeps the live form and its listeners,

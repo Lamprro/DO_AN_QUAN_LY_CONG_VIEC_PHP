@@ -23,22 +23,17 @@ class TaskRequest extends FormRequest
 
     public function rules(): array
     {
-        $rules = self::fieldRules($this->route('workspace'), $this->route('task')) + ['edit_surface' => 'sometimes|in:quick,full,inline'];
-
-        if ($this->input('edit_surface') === 'inline') {
-            $rules['title'] = ['sometimes', 'string', 'max:200'];
-            $rules['priority'] = ['sometimes', Rule::enum(TaskPriority::class)];
-            $rules['expected_revision'] = ['sometimes', 'integer', 'min:1'];
-        }
-
-        return $rules;
+        return self::fieldRules($this->route('workspace'), $this->route('task'), $this->input('edit_surface') === 'inline')
+            + ['edit_surface' => 'sometimes|in:quick,full,inline'];
     }
 
-    public static function fieldRules(Workspace $workspace, ?Task $task): array
+    public static function fieldRules(Workspace $workspace, ?Task $task, bool $inline = false): array
     {
+        $presence = $inline && $task ? 'sometimes' : 'required';
+
         return ['expected_revision' => [$task ? 'required' : 'prohibited', 'integer', 'min:1'], 'code' => ['nullable', 'string', 'max:40', 'regex:/^[A-Z0-9][A-Z0-9_-]*$/', Rule::unique('tasks', 'code')->where('workspace_id', $workspace->id)->ignore($task?->id)],
-            'title' => ['required', 'string', 'max:200'], 'description' => ['nullable', 'string', 'max:20000'],
-            'priority' => ['required', Rule::enum(TaskPriority::class)], 'estimate_minutes' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+            'title' => [$presence, 'string', 'max:200'], 'description' => ['nullable', 'string', 'max:20000'],
+            'priority' => [$presence, Rule::enum(TaskPriority::class)], 'estimate_minutes' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'deadline_reason' => ['nullable', 'string', 'max:2000'], 'deadline_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'started_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'assignee_id' => ['nullable', 'uuid'], 'reviewer_id' => ['nullable', 'uuid'],

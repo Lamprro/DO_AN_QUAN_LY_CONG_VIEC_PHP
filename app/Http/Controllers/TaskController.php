@@ -130,7 +130,7 @@ class TaskController extends Controller
             return response()->view('tasks.conflict-unavailable', $this->pages->context($request->user(), $workspace, $project) + ['task' => $task, 'messages' => $e->errors()], 422);
         }
         try {
-            $data = Validator::make($resolved['data'], TaskRequest::fieldRules($workspace, $task))->validate();
+            $data = Validator::make($resolved['data'], TaskRequest::fieldRules($workspace, $task, $resolved['surface'] === 'inline'))->validate();
         } catch (ValidationException $e) {
             if ($request->wantsJson()) {
                 return response()->json(['message' => 'Kiểm tra lại lựa chọn.', 'errors' => $e->errors()], 422);

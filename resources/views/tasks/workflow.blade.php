@@ -431,7 +431,7 @@
                 @if(isset($activity->data['after']))
                     <dl class="diff-fields" style="margin-top: 0.5rem; font-size: 0.8rem;">
                         @foreach($activity->data['after'] as $field=>$value)
-                            <dt style="font-weight: 600;">{{ ['started_at'=>'Bắt đầu (UTC)','ended_at'=>'Kết thúc (UTC)','note'=>'Ghi chú','title'=>'Tiêu đề','description'=>'Mô tả','code'=>'Mã','task_type'=>'Loại','status'=>'Trạng thái','priority'=>'Ưu tiên','assignee_id'=>'Người thực hiện','reviewer_id'=>'Người duyệt','parent_task_id'=>'Nhóm cha','estimate_minutes'=>'Ước lượng (phút)','deadline_at'=>'Hạn','sort_order'=>'Thứ tự','group_label'=>'Nhãn nhóm','revision'=>'Bản dữ liệu'][$field] ?? $field }}:</dt>
+                            <dt style="font-weight: 600;">{{ ['planned_start_at'=>'Bắt đầu dự kiến (UTC)','started_at'=>'Bắt đầu (UTC)','ended_at'=>'Kết thúc (UTC)','note'=>'Ghi chú','title'=>'Tiêu đề','description'=>'Mô tả','code'=>'Mã','task_type'=>'Loại','status'=>'Trạng thái','priority'=>'Ưu tiên','assignee_id'=>'Người thực hiện','reviewer_id'=>'Người duyệt','parent_task_id'=>'Nhóm cha','estimate_minutes'=>'Ước lượng (phút)','deadline_at'=>'Hạn','sort_order'=>'Thứ tự','group_label'=>'Nhãn nhóm','revision'=>'Bản dữ liệu'][$field] ?? $field }}:</dt>
                             <dd style="margin: 0;">{{ $activityHuman($field,$activity->data['before'][$field]??null) }} → <strong>{{ $activityHuman($field,$value) }}</strong></dd>
                         @endforeach
                     </dl>

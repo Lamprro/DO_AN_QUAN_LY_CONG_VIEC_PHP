@@ -38,29 +38,19 @@ class TaskService
                 } else {
                     abort_unless($this->tasks->projectWritable($project) && $this->tasks->scope($actor, $workspace, $project, 'task.create'), 403);
                 }
-                $values = array_intersect_key($data, array_flip([
-                    'code',
-                    'title',
-                    'description',
-                    'priority',
-                    'estimate_minutes',
-                    'started_at',
-                    'deadline_at',
-                    'assignee_id',
-                    'reviewer_id',
-                    'task_type',
-                    'parent_task_id',
-                    'group_label',
-                    'sort_order',
-                ]));
+                $values = array_intersect_key($data, TaskEditConflict::LABELS);
                 if (empty($values['code'])) {
                     $values['code'] = $task?->code ?? $this->generateNextCode($workspace, $project, $values['task_type'] ?? 'WORK');
                 }
                 if ($workspace->tasks()->where('code', $values['code'])->when($task, fn ($q) => $q->whereKeyNot($task->id))->exists()) {
                     throw ValidationException::withMessages(['code' => 'Mã task đã có trong workspace.']);
                 }
-                if (array_key_exists('started_at', $values) && $values['started_at']) {
-                    $values['started_at'] = CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $values['started_at'], $workspace->timezone)->utc();
+                // The existing form key started_at denotes the planned date only.
+                if (array_key_exists('started_at', $values)) {
+                    if (TaskDeadline::hasChanged($task?->planned_start_at, $values['started_at'], $workspace->timezone)) {
+                        $values['planned_start_at'] = TaskDeadline::parse($values['started_at'], $workspace->timezone);
+                    }
+                    unset($values['started_at']);
                 }
                 $hasDeadlineInput = array_key_exists('deadline_at', $values);
                 if ($hasDeadlineInput) {

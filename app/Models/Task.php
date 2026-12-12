@@ -14,7 +14,7 @@ class Task extends DomainModel
 {
     use HasEditRevision;
 
-    protected $fillable = ['workspace_id', 'project_id', 'parent_task_id', 'task_type', 'group_label', 'sort_order', 'code', 'title', 'description', 'assignee_id', 'reviewer_id', 'created_by', 'status', 'priority', 'estimate_minutes', 'deadline_at', 'started_at', 'completed_at', 'archived_at'];
+    protected $fillable = ['workspace_id', 'project_id', 'parent_task_id', 'task_type', 'group_label', 'sort_order', 'code', 'title', 'description', 'assignee_id', 'reviewer_id', 'created_by', 'status', 'priority', 'estimate_minutes', 'deadline_at', 'planned_start_at', 'started_at', 'completed_at', 'archived_at'];
 
     protected $hidden = [];
 
@@ -31,6 +31,7 @@ class Task extends DomainModel
             'sort_order' => 'integer',
             'estimate_minutes' => 'integer',
             'deadline_at' => 'immutable_datetime',
+            'planned_start_at' => 'immutable_datetime',
             'started_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
             'archived_at' => 'immutable_datetime',

@@ -2,7 +2,7 @@
     @if(!empty($selectedParent) && !$task)
         <div class="notice" style="background: rgba(99, 102, 241, 0.1); border-left: 4px solid var(--color-primary); padding: 0.85rem 1.25rem; border-radius: var(--radius-sm); font-size: 0.875rem;">
             Đang tạo công việc con cho: <strong style="color: var(--color-primary);">{{ $selectedParent->code }} — {{ $selectedParent->title }}</strong>
-            <span class="badge" style="margin-left: 8px;">{{ $selectedParent->task_type->value === 'GROUP' ? 'Cấp 2 (Task)' : 'Cấp 3 (Sub-task)' }}</span>
+            <span class="badge" style="margin-left: 8px;">{{ $selectedParent->parent_task_id ? 'Cấp 3' : 'Cấp 2' }}</span>
         </div>
     @endif
     @if($task)
@@ -23,7 +23,7 @@
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; margin-bottom: 1rem;">
             <div class="field" style="margin: 0;">
-                <label for="task_type" style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.375rem; color: var(--color-text);">Loại công việc</label>
+                <label for="task_type" style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.375rem; color: var(--color-text);">Loại công việc</label><small>Chọn nhóm để tổng hợp tiến độ, chọn việc thực thi để giao cho người làm.</small>
                 <select id="task_type" name="task_type" style="width: 100%; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text);">
                     @foreach(['GROUP' => 'Nhóm công việc (Group)', 'WORK' => 'Công việc thực thi (Work)', 'MILESTONE' => 'Cột mốc (Milestone)'] as $value => $label)
                         <option value="{{ $value }}" @selected(old('task_type', $task?->task_type->value ?? 'WORK') === $value)>
@@ -104,8 +104,8 @@
 
             {{-- Cột 2: Ngày bắt đầu --}}
             <div data-edit-field class="field" style="margin: 0;">
-                <label for="started_at">Ngày bắt đầu — {{ $workspace->timezone }}</label>
-                <input id="started_at" name="started_at" type="datetime-local" value="{{ old('started_at', $task?->started_at?->setTimezone($workspace->timezone)->format('Y-m-d\TH:i') ?? '') }}">
+                <label for="started_at">Bắt đầu dự kiến — {{ $workspace->timezone }}</label>
+                <input id="started_at" name="started_at" type="datetime-local" value="{{ old('started_at', $task?->planned_start_at?->setTimezone($workspace->timezone)->format('Y-m-d\TH:i') ?? '') }}">
                 <span class="muted" style="font-size: 0.75rem; display: block; margin-top: 4px;">Thời điểm bắt đầu triển khai</span>
             </div>
 

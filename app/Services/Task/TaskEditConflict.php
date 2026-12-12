@@ -12,27 +12,13 @@ use Illuminate\Validation\ValidationException;
 
 class TaskEditConflict
 {
-    public const FIELDS = [
-        'code',
-        'title',
-        'description',
-        'priority',
-        'estimate_minutes',
-        'deadline_at',
-        'assignee_id',
-        'reviewer_id',
-        'task_type',
-        'parent_task_id',
-        'group_label',
-        'sort_order',
-    ];
-
     public const LABELS = [
         'code' => 'Mã',
         'title' => 'Tiêu đề',
         'description' => 'Mô tả',
         'priority' => 'Ưu tiên',
         'estimate_minutes' => 'Ước lượng (phút)',
+        'started_at' => 'Bắt đầu dự kiến',
         'deadline_at' => 'Hạn chót',
         'assignee_id' => 'Người thực hiện',
         'reviewer_id' => 'Người duyệt',
@@ -45,25 +31,24 @@ class TaskEditConflict
     public function values(Task $task): array
     {
         $v = [];
-        foreach (self::FIELDS as $field) {
+        foreach (self::LABELS as $field => $label) {
             $value = $task->getAttribute($field);
             $v[$field] = $value instanceof \BackedEnum ? $value->value : $value;
         }
-        $formattedDeadline = TaskDeadline::formatForInput($task->deadline_at, $task->workspace->timezone);
-        $v['deadline_at'] = $formattedDeadline !== '' ? $formattedDeadline : null;
+        $timezone = $task->workspace->timezone;
+        $v['started_at'] = TaskDeadline::formatForInput($task->planned_start_at, $timezone) ?: null;
+        $v['deadline_at'] = TaskDeadline::formatForInput($task->deadline_at, $timezone) ?: null;
 
         return $v;
     }
 
     public function prepare(Request $request, Task $task, array $input, string $surface): array
     {
-        $mine = array_intersect_key($input, array_flip(self::FIELDS));
+        $mine = array_intersect_key($input, self::LABELS);
         $current = $this->values($task);
         $rows = [];
         foreach ($mine as $field => $value) {
-            $changed = $field === 'deadline_at'
-                ? TaskDeadline::hasChanged($task->deadline_at, $value, $task->workspace->timezone)
-                : (string) $value !== (string) ($current[$field] ?? null);
+            $changed = (string) $value !== (string) ($current[$field] ?? null);
             if ($changed) {
                 $rows[] = [
                     'field' => $field,
@@ -146,7 +131,7 @@ class TaskEditConflict
             }
         }
         $data['expected_revision'] = $p['revision'];
-        $data['deadline_reason'] = $input['deadline_reason'] ?? $p['deadline_reason'];
+        $data['deadline_reason'] = array_key_exists('deadline_reason', $input) ? $input['deadline_reason'] : $p['deadline_reason'];
 
         return ['data' => $data, 'surface' => $p['surface']];
     }

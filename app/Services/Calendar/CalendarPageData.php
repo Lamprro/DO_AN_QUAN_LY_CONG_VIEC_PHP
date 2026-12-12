@@ -168,22 +168,28 @@ class CalendarPageData
             ->where('task_type', '!=', 'GROUP')
             ->whereNull('archived_at')
             ->when(! $range['includeCancelled'], fn ($q) => $q->where('status', '!=', 'CANCELLED'))
-            ->where('deadline_at', '>=', $range['start']->utc())
+            ->where('deadline_at', '>', $range['start']->utc())
             ->where(function ($q) use ($range) {
-                $q->whereNull('started_at')->orWhere('started_at', '<=', $range['end']->utc());
+                // A missing or invalid start is displayed as two hours before the deadline.
+                $q->whereRaw('COALESCE(planned_start_at, started_at) < ?', [$range['end']->utc()])
+                    ->orWhere('deadline_at', '<', $range['end']->utc()->addHours(2));
             })
             ->with(['assignee', 'project', 'parent'])
-            ->limit(100)
-            ->get();
+            ->orderBy('deadline_at')->orderBy('id')
+            ->lazy(200);
 
         foreach ($taskQuery as $t) {
             if (! Gate::forUser($actor)->allows('view', $t)) {
                 continue;
             }
             $taskDeadline = $t->deadline_at->setTimezone($range['timezone']);
-            $taskStart = $t->started_at ? $t->started_at->setTimezone($range['timezone']) : $taskDeadline->subHours(2);
+            $taskStart = ($t->planned_start_at ?? $t->started_at)?->setTimezone($range['timezone']) ?? $taskDeadline->subHours(2);
             if ($taskStart->gte($taskDeadline)) {
                 $taskStart = $taskDeadline->subHours(2);
+            }
+
+            if ($taskStart->gte($range['end'])) {
+                continue;
             }
 
             $rows[] = [

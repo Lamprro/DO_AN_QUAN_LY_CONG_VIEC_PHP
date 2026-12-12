@@ -3,6 +3,10 @@
     <div>
         <p class="eyebrow">{{ $project ? $project->name : $workspace->name }}</p>
         <h1 style="margin: 0;">Lịch làm việc</h1>
+        <details><summary>Cách đọc lịch</summary>
+            <p>Dải công việc kết thúc ở hạn chót và không chiếm giờ bận. Nếu thiếu mốc bắt đầu hợp lệ, dải này hiển thị hai giờ trước hạn.</p>
+            <p>Khung làm việc và cuộc họp là sự kiện đã đặt. Xem các đề xuất đang chờ phản hồi trong Lịch nhóm và lời mời.</p>
+        </details>
 
     </div>
     <div class="actions" style="display: flex; gap: 8px; flex-wrap: wrap;">

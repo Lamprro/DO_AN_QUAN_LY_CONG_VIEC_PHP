@@ -3,7 +3,7 @@
 <section class="card" data-page="task-conflict">
  <h1>Chưa lưu: công việc đã được cập nhật</h1>
  <p>Bản nhập dựa trên phiên bản #{{ $conflict['submitted_revision'] }}. Dữ liệu đang đối chiếu là phiên bản #{{ $conflict['revision'] }}. Chọn giá trị cho từng trường; mặc định giữ dữ liệu trên máy chủ. Các trường bạn không gửi được giữ nguyên.</p>
- <p class="muted">Hạn chót theo {{ $workspace->timezone }}. Bản đối chiếu có hiệu lực 20 phút, chỉ dùng trong phiên đăng nhập này. Quyền và phiên bản được kiểm tra lại khi lưu.</p>
+ <p class="muted">Ngày bắt đầu dự kiến và hạn chót theo {{ $workspace->timezone }}. Bản đối chiếu có hiệu lực 20 phút, chỉ dùng trong phiên đăng nhập này. Quyền và phiên bản được kiểm tra lại khi lưu.</p>
  <form method="post" action="{{ route($routePrefix.'.resolve-edit',[...$routeParams,$task]) }}" data-form="task-conflict" data-panel-form data-dirty-form>
  @csrf<input type="hidden" name="conflict_token" value="{{ $conflict['token'] }}"><input type="hidden" name="expected_revision" value="{{ $conflict['revision'] }}">
  <div class="conflict-rows">@forelse($conflict['rows'] as $row)

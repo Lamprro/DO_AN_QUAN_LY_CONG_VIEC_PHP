@@ -46,12 +46,19 @@ class PlanPageData
         ];
     }
 
+    public function canRevise(User $actor, Workspace $workspace, ?Project $project): bool
+    {
+        return $this->tasks->projectWritable($project)
+            && $this->plans->allows($actor, $workspace, $project, 'plan.create')
+            && $this->plans->allows($actor, $workspace, $project, 'plan.update');
+    }
+
     public function show(User $actor, Workspace $workspace, Plan $plan): array
     {
         $project = $plan->project;
         $writable = $this->tasks->projectWritable($project);
         $canPreview = $this->plans->allows($actor, $workspace, $project, 'plan.apply') && $this->plans->allows($actor, $workspace, $project, 'plan.approve');
-        $canRevise = $this->plans->allows($actor, $workspace, $project, 'plan.create') && $this->plans->allows($actor, $workspace, $project, 'plan.update') && $writable;
+        $canRevise = $this->canRevise($actor, $workspace, $project);
         $actions = [];
         foreach ([
             'propose' => ['draft', 'plan.update', 'Đề xuất duyệt'],
@@ -124,7 +131,7 @@ class PlanPageData
             ];
         }
         $members = $this->projects->eligibleMembers($workspace, $project);
-        $reviewers = $this->projects->eligibleMembers($workspace, $project, 'task.review');
+        $reviewers = $this->projects->reviewers($workspace, $project, $members);
         $query = $workspace->tasks()->where('project_id', $project?->id)->whereNull('archived_at');
         if (! $this->tasks->scope($actor, $workspace, $project, 'task.view')) {
             $query->whereRaw('1 = 0');

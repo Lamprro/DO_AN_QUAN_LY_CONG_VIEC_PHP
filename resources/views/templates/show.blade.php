@@ -1,4 +1,5 @@
 <x-layout :title="$template->name"><section class="card"><h1>{{ $template->name }}</h1><a href="{{ route('workspaces.templates.index',[$workspace,'project_id'=>$template->project_id]) }}">Danh sách mẫu</a><p>Trạng thái: {{ ['active'=>'Đang chạy lịch lặp','paused'=>'Tạm dừng / tạo thủ công','archived'=>'Đã lưu trữ'][$template->status->value] }} · Múi giờ: {{ $template->timezone }} · Kỳ tới: {{ $template->next_run_at?->setTimezone($template->timezone)->format('d/m/Y H:i')??'Không tự chạy' }}</p>@if($template->last_error)<p class="notice warning">{{ $template->last_error }}</p>@endif
+<p>Lần tạo thành công gần nhất · {{ $lastSuccess?->created_at?->setTimezone($template->timezone)->format('d/m/Y H:i') ?? 'Chưa có' }}</p>
 <h2>Cấu trúc phân tầng mẫu (Group → Task → Sub-task)</h2>
 <div style="border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin: 1rem 0; background: var(--surface);">
     @php
@@ -8,6 +9,7 @@
         $groupRows = $tasksInDef->where('task_type', 'GROUP');
         $standaloneRows = $tasksByParent->get('root', collect())->where('task_type', '!=', 'GROUP');
     @endphp
+    <p>{{ $groupRows->count() }} nhóm · {{ $tasksInDef->count() - $groupRows->count() }} việc thực thi mỗi lần tạo. Mỗi lần chạy tạo bộ việc mới và giữ lịch sử các kỳ trước.</p>
 
     @forelse($groupRows as $gRow)
         <div style="margin-bottom: 1rem; padding: 10px 14px; border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 8px; background: rgba(99, 102, 241, 0.04);">

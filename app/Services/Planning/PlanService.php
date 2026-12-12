@@ -39,7 +39,15 @@ class PlanService
         $tasks = $workspace->tasks()->where('project_id', $project?->id)->orderBy('id')->get();
         $ids = $tasks->pluck('id');
         $data = [
-            $tasks->map(fn ($t) => $t->getRawOriginal())->all(),
+            $tasks->map(function ($task) {
+                $row = $task->getRawOriginal();
+                // Keep pre-migration snapshots valid for tasks without a planned date.
+                if ($row['planned_start_at'] === null) {
+                    unset($row['planned_start_at']);
+                }
+
+                return $row;
+            })->all(),
             DB::table('task_dependencies')->whereIn('successor_task_id', $ids)->orderBy('id')->get()->toArray(),
             DB::table('task_blockers')->whereIn('task_id', $ids)->orderBy('id')->get()->toArray(),
             DB::table('time_entries')->whereIn('task_id', $ids)->orderBy('id')->get()->toArray(),
@@ -111,34 +119,7 @@ class PlanService
                 $this->fail('Không phân công trực tiếp GROUP.');
             }
         }
-        $graph = [];
-        $edges = [];
-        foreach ($data['dependencies'] as $edge) {
-            $a = $edge['predecessor'];
-            $b = $edge['successor'];
-            if (! isset($refs[$a], $refs[$b]) || $a === $b || $refs[$a]['task_type'] === 'GROUP' || $refs[$b]['task_type'] === 'GROUP' || isset($edges[$a.':'.$b])) {
-                $this->fail('Dependency không hợp lệ hoặc trùng.');
-            }
-            $graph[$a][] = $b;
-            $edges[$a.':'.$b] = true;
-        }
-        $colors = [];
-        $visit = function ($node) use (&$visit, $graph, &$colors) {
-            if (($colors[$node] ?? 0) === 1) {
-                $this->fail('Dependency có vòng lặp.');
-            }
-            if (($colors[$node] ?? 0) === 2) {
-                return;
-            }
-            $colors[$node] = 1;
-            foreach ($graph[$node] ?? [] as $next) {
-                $visit($next);
-            }
-            $colors[$node] = 2;
-        };
-        foreach (array_keys($refs) as $ref) {
-            $visit($ref);
-        }
+        $this->validateDependencies($refs, $data['dependencies']);
         foreach ($data['slots'] as $slot) {
             if (! isset($refs[$slot['task_ref']]) || $refs[$slot['task_ref']]['task_type'] !== 'WORK') {
                 $this->fail('Slot chỉ tham chiếu WORK trong bản nháp.');
@@ -166,6 +147,38 @@ class PlanService
         }
 
         return $data;
+    }
+
+    private function validateDependencies(array $refs, array $dependencies): void
+    {
+        $graph = [];
+        $edges = [];
+        foreach ($dependencies as $edge) {
+            $a = $edge['predecessor'];
+            $b = $edge['successor'];
+            if (! isset($refs[$a], $refs[$b]) || $a === $b || $refs[$a]['task_type'] === 'GROUP' || $refs[$b]['task_type'] === 'GROUP' || isset($edges[$a.':'.$b])) {
+                $this->fail('Dependency không hợp lệ hoặc trùng.');
+            }
+            $graph[$a][] = $b;
+            $edges[$a.':'.$b] = true;
+        }
+        $colors = [];
+        $visit = function ($node) use (&$visit, $graph, &$colors) {
+            if (($colors[$node] ?? 0) === 1) {
+                $this->fail('Dependency có vòng lặp.');
+            }
+            if (($colors[$node] ?? 0) === 2) {
+                return;
+            }
+            $colors[$node] = 1;
+            foreach ($graph[$node] ?? [] as $next) {
+                $visit($next);
+            }
+            $colors[$node] = 2;
+        };
+        foreach (array_keys($refs) as $ref) {
+            $visit($ref);
+        }
     }
 
     public function create(User $actor, Workspace $workspace, ?Project $project, string $name, array $input, ?Plan $base = null, ?string $aiRunId = null): Plan

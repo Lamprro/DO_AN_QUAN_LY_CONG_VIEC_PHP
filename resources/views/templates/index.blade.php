@@ -24,6 +24,7 @@
                     </p>
 
                     @php
+                        $predecessors = $sources->mapWithKeys(fn ($source) => [$source->id => $source->incomingDependencies->pluck('predecessor_task_id')]);
                         $sourceNodes = $sources->groupBy(fn($t) => $t->parent_task_id ?? 'root');
                         $groups = $sources->where('task_type', \App\Enums\TaskType::GROUP);
                         $standaloneTasks = $sourceNodes->get('root', collect())->where('task_type', '!=', \App\Enums\TaskType::GROUP);
@@ -134,6 +135,25 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const boxes = [...document.querySelectorAll('input[name="task_ids[]"]')];
+    if (!boxes.length) return;
+    const predecessors = @json($predecessors ?? []);
+    const summary = document.createElement('p');
+    summary.setAttribute('role', 'status');
+    boxes[0].form.append(summary);
+    const preview = () => {
+        const selected = new Set(boxes.filter(box => box.checked).map(box => box.value));
+        for (const box of boxes) {
+            if (box.dataset.parentGroup && selected.has(box.dataset.parentGroup)) {
+                box.checked = true;
+                selected.add(box.value);
+            }
+        }
+        const omitted = [...selected].flatMap(id => predecessors[id] || []).filter(id => !selected.has(id));
+        summary.textContent = 'Đã chọn ' + selected.size + ' mục. Có ' + omitted.length + ' quan hệ tiền nhiệm ngoài mẫu sẽ bị bỏ qua.';
+    };
+    boxes[0].form.addEventListener('change', preview);
+    preview();
     // Tự động tick con khi tick Group
     document.querySelectorAll('.group-master-cb').forEach(function (gcb) {
         gcb.addEventListener('change', function () {

@@ -28,6 +28,9 @@
             </div>
         </div>
         <p class="muted">Vui lòng kiểm tra lại quyền và dữ liệu nguồn; nếu nguồn đã thay đổi, hãy tạo một phiên bản kế hoạch mới để rà soát.</p>
+        @if($canRevise)
+            <a class="button" href="{{ route('workspaces.plans.create', [$workspace, 'project_id'=>$project?->id, 'base_id'=>$plan->id]) }}">Rà soát bằng phiên bản mới</a>
+        @endif
     @else
         <div class="notice success" style="margin: 1.5rem 0;">
             <span>✓</span>
@@ -40,7 +43,8 @@
             </div>
         @endif
 
-        <!-- Tasks Impact -->
+        @php($changes = collect($preview['tasks'])->countBy('action'))
+        <p><strong>{{ $changes->get('create', 0) }} việc mới · {{ $changes->get('update', 0) }} việc cập nhật</strong>. Các việc ngoài danh sách được giữ nguyên.</p>
         <h2 style="font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.5rem;">📋 Công việc sẽ tạo mới hoặc cập nhật</h2>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.5rem;">
             @foreach($preview['tasks'] as $row)

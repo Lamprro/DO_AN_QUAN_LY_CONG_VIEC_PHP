@@ -29,7 +29,7 @@
 
     <div class="notice" style="margin: 1.25rem 0;">
         <span>ℹ️</span>
-        <div>Phê duyệt kế hoạch chưa thay đổi công việc thực tế. Việc áp dụng (Apply) chỉ cập nhật các công việc chưa bắt đầu (TODO); việc loại bỏ dòng khỏi đề xuất sẽ không tự động xóa task hoặc dependency đã tồn tại.</div>
+        <div><strong>Soạn nháp → Duyệt → Xem trước → Áp dụng</strong><br>Chỉ khi áp dụng, hệ thống mới tạo việc mới và cập nhật việc chưa bắt đầu. Bỏ một dòng khỏi đề xuất vẫn giữ nguyên công việc và quan hệ phụ thuộc đã có.</div>
     </div>
 
     <div class="actions" style="margin-bottom: 1rem;">

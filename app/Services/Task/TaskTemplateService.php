@@ -43,7 +43,20 @@ class TaskTemplateService
         return $v;
     }
 
-    /** @param array $data validated by TaskTemplateRequest (store) */
+    private function expandGroups(Workspace $workspace, ?Project $project, \Illuminate\Database\Eloquent\Collection $selected): array
+    {
+        $ids = $selected->modelKeys();
+        $level = $selected->where('task_type', \App\Enums\TaskType::GROUP)->modelKeys();
+        for ($depth = 1; $depth < 3 && $level; $depth++) {
+            $level = $workspace->tasks()->where('project_id', $project?->id)
+                ->whereIn('parent_task_id', $level)->whereNull('archived_at')
+                ->lockForUpdate()->pluck('id')->all();
+            $ids = array_merge($ids, $level);
+        }
+
+        return array_values(array_unique($ids));
+    }
+
     public function create(User $actor, Workspace $workspace, ?Project $project, array $data): TaskTemplate
     {
         $settings = $this->settings($data);
@@ -59,21 +72,7 @@ class TaskTemplateService
                 throw ValidationException::withMessages(['task_ids' => 'Chọn task còn hoạt động trong cùng phạm vi.']);
             }
 
-            $expandedIds = collect($ids);
-            foreach ($initialTasks as $it) {
-                if ($it->task_type === \App\Enums\TaskType::GROUP) {
-                    $children = $workspace->tasks()->where('project_id', $project?->id)->where('parent_task_id', $it->id)->whereNull('archived_at')->get();
-                    foreach ($children as $child) {
-                        $expandedIds->push($child->id);
-                        $subtasks = $workspace->tasks()->where('project_id', $project?->id)->where('parent_task_id', $child->id)->whereNull('archived_at')->get();
-                        foreach ($subtasks as $sub) {
-                            $expandedIds->push($sub->id);
-                        }
-                    }
-                }
-            }
-            $finalIds = $expandedIds->unique()->values()->all();
-
+            $finalIds = $this->expandGroups($workspace, $project, $initialTasks);
             $tasks = $workspace->tasks()->where('project_id', $project?->id)->whereIn('id', $finalIds)->whereNull('archived_at')->lockForUpdate()->get();
 
             $definition = [
@@ -344,7 +343,7 @@ class TaskTemplateService
             'workspace' => $workspace,
             'project' => $project,
             'templates' => TaskTemplate::where('workspace_id', $workspace->id)->where('project_id', $project?->id)->latest()->paginate($perPage)->withQueryString(),
-            'sources' => $workspace->tasks()->where('project_id', $project?->id)->whereNull('archived_at')->orderBy('sort_order')->get(),
+            'sources' => $workspace->tasks()->with('incomingDependencies')->where('project_id', $project?->id)->whereNull('archived_at')->orderBy('sort_order')->get(),
             'canManage' => $this->tasks->templates($actor, $workspace, $project, true),
         ];
     }
@@ -359,6 +358,7 @@ class TaskTemplateService
             'workspace' => $workspace,
             'template' => $template,
             'runs' => $runs,
+            'lastSuccess' => TaskTemplateRun::where('task_template_id', $template->id)->where('status', 'succeeded')->latest()->first(),
             'generatedTasks' => Task::where('workspace_id', $workspace->id)
                 ->where('project_id', $template->project_id)
                 ->whereIn('id', $taskIds)

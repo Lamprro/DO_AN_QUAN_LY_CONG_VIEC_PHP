@@ -107,7 +107,14 @@ class ReportService
             $ids = $tasks->pluck('id');
             $active = $tasks->filter(fn ($t) => $t->status->value !== 'CANCELLED');
             $activeIds = $active->pluck('id');
-            $leaves = $this->trees->leaves($tasks);
+            // The whole tree decides which WORK has children, whoever they are assigned to.
+            $tree = Task::query()
+                ->where(fn ($q) => $q
+                    ->whereIn('project_id', $tasks->pluck('project_id')->filter()->unique()->values())
+                    ->orWhere(fn ($own) => $own->where('workspace_id', $workspace->id)->whereNull('project_id')))
+                ->when(! $filters['include_archived'], fn ($q) => $q->whereNull('archived_at'))
+                ->get(['id', 'parent_task_id', 'task_type', 'status']);
+            $leaves = $this->trees->leaves($tasks, $tree);
             $statuses = array_fill_keys(['TODO', 'IN_PROGRESS', 'REVIEW', 'DONE', 'CANCELLED'], 0);
             foreach ($tasks as $task) {
                 $statuses[$task->status->value]++;
@@ -216,7 +223,7 @@ class ReportService
                     'blocked_tasks' => $blockerRows->pluck('task_id')->unique()->count(),
                     'estimate_minutes' => $leaves->sum('estimate_minutes'),
                     'estimate_unknown' => $leaves->whereNull('estimate_minutes')->count(),
-                    'progress' => $this->trees->progress($tasks),
+                    'progress' => $this->trees->progress($tasks, $tree),
                 ],
                 'period_metrics' => [
                     'completed_work' => $active->filter(fn ($t) => $t->status->value === 'DONE' && $t->completed_at && $t->completed_at->gte($start) && $t->completed_at->lt($end))->count(),

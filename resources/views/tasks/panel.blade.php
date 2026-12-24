@@ -35,7 +35,7 @@
 
             <div class="field">
                 <label for="panel-description">Mô tả chi tiết</label>
-                <textarea id="panel-description" name="description" rows="3" maxlength="20000" placeholder="Mục tiêu, tiêu chí nghiệm thu, kết quả mong đợi…">{{ $task?->description }}</textarea>
+                <textarea id="panel-description" name="description" rows="3" maxlength="16000" placeholder="Mục tiêu, tiêu chí nghiệm thu, kết quả mong đợi…">{{ $task?->description }}</textarea>
             </div>
 
             <div class="quick-edit-grid">
@@ -250,12 +250,10 @@
             @if(count($taskAttachments ?? []) > 0)
                 <div style="display: flex; flex-direction: column; gap: 6px;">
                     @foreach($taskAttachments as $attachment)
-                        @php
-                            $attData = $attachment->data ?? [];
-                            $isImg = str_starts_with($attData['mime'] ?? '', 'image/');
-                            $downloadUrl = route($routePrefix.'.attachments.download', [...$routeParams, $task, $attachment->id]);
-                            $fileSizeKb = isset($attData['size']) ? round($attData['size'] / 1024, 1) : null;
-                        @endphp
+                        @php($attData = $attachment->data ?? [])
+                        @php($isImg = str_starts_with($attData['mime'] ?? '', 'image/'))
+                        @php($downloadUrl = route($routePrefix.'.attachments.download', [...$routeParams, $task, $attachment->id]))
+                        @php($fileSizeKb = isset($attData['size']) ? round($attData['size'] / 1024, 1) : null)
                         <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--bg); border-radius: 6px; border: 1px solid var(--border-light); font-size: 0.85rem;">
                             <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
                                 <span>{{ $isImg ? '🖼️' : '📄' }}</span>

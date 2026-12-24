@@ -3,6 +3,7 @@
 namespace App\Services\Task;
 
 use App\Models\Task;
+use App\Models\TaskDependency;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -55,6 +56,9 @@ class TaskTreeService
             $seen[] = $cursor;
             $depth++;
             $cursor = $parent->parent_task_id;
+        }
+        if ($task->exists && $parentId && $parentId !== $task->parent_task_id && TaskDependency::whereIn('successor_task_id', $this->descendants($task, $all)->modelKeys())->whereIn('predecessor_task_id', array_slice($seen, 1))->exists()) {
+            $this->fail('parent_task_id', 'Việc này hoặc việc con của nó đang chờ việc cha mới hoàn thành; hãy gỡ phụ thuộc trước.');
         }
         $height = function ($id, $visited = []) use (&$height, $all): int {
             if (in_array($id, $visited, true)) {
@@ -110,17 +114,29 @@ class TaskTreeService
         }
     }
 
-    /** Non-cancelled WORK without WORK children in the set: a parent and its children are never counted twice. */
-    public function leaves(Collection $tasks): Collection
+    /**
+     * Non-cancelled WORK without WORK below it (also through a GROUP): a parent and its children are never counted twice.
+     * Pass the whole tree as $all when $tasks is filtered.
+     */
+    public function leaves(Collection $tasks, ?Collection $all = null): Collection
     {
-        $work = $tasks->filter(fn ($t) => $t->task_type->value === 'WORK' && $t->status->value !== 'CANCELLED');
+        $isWork = fn ($t) => $t->task_type->value === 'WORK' && $t->status->value !== 'CANCELLED';
+        $byId = ($all ?? $tasks)->keyBy('id');
+        $parents = [];
+        foreach ($byId->filter($isWork) as $task) {
+            $id = $task->parent_task_id;
+            while ($id && ! isset($parents[$id])) {
+                $parents[$id] = true;
+                $id = $byId->get($id)?->parent_task_id;
+            }
+        }
 
-        return $work->whereNotIn('id', $work->pluck('parent_task_id')->filter());
+        return $tasks->filter(fn ($t) => $isWork($t) && ! isset($parents[$t->id]));
     }
 
-    public function progress(Collection $tasks): array
+    public function progress(Collection $tasks, ?Collection $all = null): array
     {
-        $leaves = $this->leaves($tasks);
+        $leaves = $this->leaves($tasks, $all);
         $weighted = $leaves->isNotEmpty() && $leaves->every(fn ($t) => $t->estimate_minutes > 0);
         $total = $weighted ? $leaves->sum('estimate_minutes') : $leaves->count();
         $done = $weighted ? $leaves->filter(fn ($t) => $t->status->value === 'DONE')->sum('estimate_minutes') : $leaves->filter(fn ($t) => $t->status->value === 'DONE')->count();
@@ -132,6 +148,37 @@ class TaskTreeService
             'percent' => $total ? round(100 * $done / $total, 1) : 0,
             'work_count' => $leaves->count(),
         ];
+    }
+
+    /** Parents from the nearest up to the root. */
+    public function ancestors(Task $task): Collection
+    {
+        $found = collect();
+        for ($parent = $task->parent; $parent && ! $found->has($parent->id); $parent = $parent->parent) {
+            $found->put($parent->id, $parent);
+        }
+
+        return $found;
+    }
+
+    /** A finished WORK above this task: it must be reopened before anything below it is unfinished again. */
+    public function doneAncestor(Task $task): ?Task
+    {
+        return $this->ancestors($task)->first(fn ($t) => $t->task_type->value === 'WORK' && $t->status->value === 'DONE');
+    }
+
+    public function hasOpenDescendant(Task $task): bool
+    {
+        $ids = [$task->id];
+        for ($level = 1; $ids && $level < config('tasks.max_depth'); $level++) {
+            $children = Task::whereIn('parent_task_id', $ids)->whereNull('archived_at')->get(['id', 'status']);
+            if ($children->contains(fn ($t) => ! in_array($t->status->value, ['DONE', 'CANCELLED'], true))) {
+                return true;
+            }
+            $ids = $children->modelKeys();
+        }
+
+        return false;
     }
 
     public function descendants(Task $task, Collection $all): Collection

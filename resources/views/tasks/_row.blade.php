@@ -22,7 +22,7 @@
     @class(['jira-subtask-row' => $isSubtask])>
     <td data-label="Chọn" class="task-col-select">
         @if(auth()->user()->can('update', $task) || auth()->user()->can('archive', $task))
-            <input type="checkbox" form="bulk-tasks" name="items[{{ $task->id }}]" value="{{ $task->revision }}" aria-label="Chọn {{ $task->title }}">
+            <input type="checkbox" form="bulk-tasks" name="items[{{ $task->id }}]" value="{{ $task->revision }}" @checked(isset(((array) old('items'))[$task->id])) aria-label="Chọn {{ $task->title }}">
         @else
             <span class="muted">—</span>
         @endif

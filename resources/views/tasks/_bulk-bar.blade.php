@@ -23,5 +23,6 @@
     </div>
     <button type="submit" class="compact">Áp dụng</button>
     <button type="button" class="secondary compact" data-bulk-clear>Bỏ chọn</button>
+    @error('items')<p class="error" role="alert" style="flex-basis: 100%; margin: 0;">{{ $message }}</p>@enderror
     <small class="muted">Tối đa 50 việc · một việc lỗi sẽ hủy cả nhóm</small>
 </form>

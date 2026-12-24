@@ -95,11 +95,11 @@ class TaskWorkflowService
                 }
             }
         }
-        if ($to === 'DONE' && $task->children()->whereNull('archived_at')->whereNotIn('status', ['DONE', 'CANCELLED'])->exists()) {
+        if ($to === 'DONE' && $this->tree->hasOpenDescendant($task)) {
             return 'Cần hoàn thành hoặc hủy các việc con trước.';
         }
-        if ($to === 'TODO' && $task->parent?->task_type->value === 'WORK' && $task->parent->status->value === 'DONE') {
-            return 'Cần mở lại việc cha '.$task->parent->code.' trước.';
+        if ($to === 'TODO' && $done = $this->tree->doneAncestor($task)) {
+            return 'Cần mở lại việc cha '.$done->code.' trước.';
         }
         if ($to === 'REVIEW' && ! $task->reviewer_id && $task->workspace->owner_id !== $actor->id) {
             return 'Cần phân công người duyệt trước khi nộp duyệt.';
@@ -170,6 +170,9 @@ class TaskWorkflowService
             $pre = $this->tree->scope($task)->find($data['predecessor_task_id']);
             if (! $pre || $pre->archived_at || $pre->task_type->value === 'GROUP') {
                 $this->fail('predecessor_task_id', 'Chọn WORK/MILESTONE chưa lưu trữ cùng phạm vi.');
+            }
+            if ($this->tree->ancestors($task)->has($pre->id) || $this->tree->ancestors($pre)->has($task->id)) {
+                $this->fail('predecessor_task_id', 'Không đặt phụ thuộc giữa việc cha và việc con của nó.');
             }
             if ($task->incomingDependencies()->where('predecessor_task_id', $pre->id)->exists()) {
                 $this->fail('predecessor_task_id', 'Dependency đã tồn tại.');

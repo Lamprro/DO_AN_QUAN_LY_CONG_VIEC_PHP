@@ -132,8 +132,8 @@ class TaskService
             if ((bool) $task->archived_at === ! $restore) {
                 return;
             }
-            if ($restore && $task->parent?->task_type->value === 'WORK' && $task->parent->status->value === 'DONE' && ! in_array($task->status->value, ['DONE', 'CANCELLED'], true)) {
-                throw ValidationException::withMessages(['task' => 'Cần mở lại việc cha '.$task->parent->code.' trước khi khôi phục việc con chưa xong.']);
+            if ($restore && ! in_array($task->status->value, ['DONE', 'CANCELLED'], true) && $done = $this->tree->doneAncestor($task)) {
+                throw ValidationException::withMessages(['task' => 'Cần mở lại việc cha '.$done->code.' trước khi khôi phục việc con chưa xong.']);
             }
             $task->update(['archived_at' => $restore ? null : now()]);
             $this->history->record($actor, $task, $restore ? 'task.restored' : 'task.archived');
@@ -254,23 +254,33 @@ class TaskService
 
     public function bulk(User $actor, Workspace $workspace, ?Project $project, array $data): int
     {
-        return DB::transaction(function () use ($actor, $workspace, $project, $data) {
+        $items = $data['items'];
+        $sources = Task::whereIn('id', array_keys($items))->distinct()->pluck('workspace_id');
+
+        return DB::transaction(function () use ($actor, $workspace, $project, $data, $items, $sources) {
+            // Lock before the first read, so children added by a concurrent request are seen.
+            Workspace::whereIn('id', $sources)->orderBy('id')->lockForUpdate()->get();
             $this->assertScope($actor, $workspace, $project);
-            $items = $data['items'];
             // Only rows the list itself shows can be selected. In a project or team list that is
             // the one scope; in the personal overview it also covers project tasks assigned to
             // the actor. Every task is then checked and written in its own source scope.
             $ids = $this->listing->query($actor, $workspace, $project)->whereIn('id', array_keys($items))->pluck('id');
             abort_unless($ids->count() === count($items), 404);
-            $sources = Task::whereIn('id', $ids)->distinct()->pluck('workspace_id')->sort()->values();
-            Workspace::whereIn('id', $sources)->orderBy('id')->lockForUpdate()->get();
             $tasks = Task::whereIn('id', $ids)->with('workspace', 'project')->orderBy('id')->lockForUpdate()->get();
+            $done = $tasks->filter(fn ($task) => $task->status->value === 'DONE');
+            if ($data['action'] !== 'archive' && $done->isNotEmpty()) {
+                throw ValidationException::withMessages(['items' => 'Công việc đã hoàn thành không sửa được: '.$done->pluck('code')->implode(', ').'. Hãy bỏ chọn rồi thử lại.']);
+            }
             foreach ($tasks as $task) {
                 if ($data['action'] === 'assign') {
                     abort_unless($this->tasks->scope($actor, $task->workspace, $task->project, 'task.assign'), 403);
                 }
                 Gate::forUser($actor)->authorize($data['action'] === 'archive' ? 'archive' : 'update', $task);
                 EditRevision::check($task, ['expected_revision' => $items[$task->id]]);
+            }
+            if ($data['action'] === 'archive') {
+                // Children first: a parent can only be archived once its children are.
+                $tasks = $tasks->sortByDesc(fn ($task) => $this->tree->ancestors($task)->count());
             }
             foreach ($tasks as $task) {
                 if ($data['action'] === 'archive') {

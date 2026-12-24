@@ -57,11 +57,11 @@
         'email' => $p->user->email ?? '',
     ])->values();
 @endphp
-<script id="workspace-members-data" type="application/json">{!! json_encode($membersList) !!}</script>
-<script id="deadline-presets-data" type="application/json">{!! json_encode($deadlinePresets ?? []) !!}</script>
+<script id="workspace-members-data" type="application/json">@json($membersList)</script>
+<script id="deadline-presets-data" type="application/json">@json($deadlinePresets ?? [])</script>
 
 <section class="card table-wrap mobile-data-table task-list" data-page="tasks-index">
-    <table class="jira-task-table">
+    <table @class(['jira-task-table', 'is-tree' => ($displayMode ?? 'hierarchy') === 'hierarchy'])>
         <thead>
             <tr>
                 <th class="task-col-select">Chọn</th>
@@ -99,7 +99,7 @@
                         <tr class="jira-epic-cluster-header" data-epic-id="{{ $group->id }}">
                             <td data-label="Chọn" class="task-col-select">
                                 @if(auth()->user()->can('update', $group) || auth()->user()->can('archive', $group))
-                                    <input type="checkbox" form="bulk-tasks" name="items[{{ $group->id }}]" value="{{ $group->revision }}" aria-label="Chọn {{ $group->title }}">
+                                    <input type="checkbox" form="bulk-tasks" name="items[{{ $group->id }}]" value="{{ $group->revision }}" @checked(isset(((array) old('items'))[$group->id])) aria-label="Chọn {{ $group->title }}">
                                 @else
                                     <span class="muted">—</span>
                                 @endif
@@ -118,7 +118,7 @@
                                     </div>
                                     <div class="epic-cluster-right">
                                         <div class="group-progress-wrapper" data-group-progress="{{ $group->id }}" style="font-size: 0.8125rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 8px;">
-                                            <span>Tiến độ: <strong class="done-count">{{ $p['done'] }}</strong>/<span class="total-count">{{ $p['total'] }}</span> việc (<span class="percent-val">{{ $p['percent'] }}</span>%)</span>
+                                            <span>Tiến độ: <strong class="done-count">{{ $p['done'] }}</strong>/<span class="total-count">{{ $p['total'] }}</span> {{ ($p['method'] ?? 'count') === 'estimate' ? 'phút' : 'việc' }} (<span class="percent-val">{{ $p['percent'] }}</span>%)</span>
                                             <div class="epic-progress-track">
                                                 <div class="progress-bar-fill epic-progress-fill" style="width: {{ $p['percent'] }}%;"></div>
                                             </div>

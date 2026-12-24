@@ -6,7 +6,7 @@ use App\Authorization\WorkspaceAccess;
 use App\Enums\MembershipStatus;
 use App\Enums\UserStatus;
 use App\Enums\WorkspaceKind;
-use App\Mail\WorkspaceInvitationMail;
+use App\Mail\LinkMail;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceMember;
@@ -116,7 +116,15 @@ class InvitationService
         $result['mail_sent'] = false;
         if (config('workspace.send_invitation_mail')) {
             try {
-                Mail::to($data['email'])->send(new WorkspaceInvitationMail($result['record'], $result['url']));
+                Mail::to($data['email'])->send(new LinkMail(
+                    'Lời mời tham gia workspace',
+                    [
+                        'Bạn được mời vào '.$result['record']['workspace_name'].' với vai trò '.$result['record']['role_name'].'.',
+                        'Hãy đăng nhập bằng '.$result['record']['email'].'. Liên kết có thời hạn và chỉ dùng một lần.',
+                    ],
+                    $result['url'],
+                    'Xem và chấp nhận lời mời',
+                ));
                 $result['mail_sent'] = true;
             } catch (Throwable $error) {
                 Log::warning('Invitation mail failed', ['invitation_id' => $result['record']['id'], 'exception' => $error::class]);

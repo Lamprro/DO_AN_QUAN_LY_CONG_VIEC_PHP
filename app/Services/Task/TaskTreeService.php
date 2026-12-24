@@ -110,9 +110,17 @@ class TaskTreeService
         }
     }
 
+    /** Non-cancelled WORK without WORK children in the set: a parent and its children are never counted twice. */
+    public function leaves(Collection $tasks): Collection
+    {
+        $work = $tasks->filter(fn ($t) => $t->task_type->value === 'WORK' && $t->status->value !== 'CANCELLED');
+
+        return $work->whereNotIn('id', $work->pluck('parent_task_id')->filter());
+    }
+
     public function progress(Collection $tasks): array
     {
-        $leaves = $tasks->filter(fn ($t) => $t->task_type->value === 'WORK' && $t->status->value !== 'CANCELLED');
+        $leaves = $this->leaves($tasks);
         $weighted = $leaves->isNotEmpty() && $leaves->every(fn ($t) => $t->estimate_minutes > 0);
         $total = $weighted ? $leaves->sum('estimate_minutes') : $leaves->count();
         $done = $weighted ? $leaves->filter(fn ($t) => $t->status->value === 'DONE')->sum('estimate_minutes') : $leaves->filter(fn ($t) => $t->status->value === 'DONE')->count();

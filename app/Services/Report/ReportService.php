@@ -107,6 +107,7 @@ class ReportService
             $ids = $tasks->pluck('id');
             $active = $tasks->filter(fn ($t) => $t->status->value !== 'CANCELLED');
             $activeIds = $active->pluck('id');
+            $leaves = $this->trees->leaves($tasks);
             $statuses = array_fill_keys(['TODO', 'IN_PROGRESS', 'REVIEW', 'DONE', 'CANCELLED'], 0);
             foreach ($tasks as $task) {
                 $statuses[$task->status->value]++;
@@ -161,8 +162,8 @@ class ReportService
                     'user_id' => $userId === 'unassigned' ? null : $userId,
                     'name' => $group->first()->assignee?->name ?? 'Chưa phân công',
                     'tasks' => $group->count(),
-                    'estimate_minutes' => $group->sum('estimate_minutes'),
-                    'estimate_unknown' => $group->whereNull('estimate_minutes')->count(),
+                    'estimate_minutes' => $group->whereIn('id', $leaves->pluck('id'))->sum('estimate_minutes'),
+                    'estimate_unknown' => $group->whereIn('id', $leaves->pluck('id'))->whereNull('estimate_minutes')->count(),
                     'planned_minutes' => $this->minutes($planned[$userId] ?? []),
                     'actual_minutes' => isset($actual[$userId]) ? $this->minutes($actual[$userId]) : null,
                 ];
@@ -213,8 +214,8 @@ class ReportService
                     'overdue' => $active->filter(fn ($t) => $t->status->value !== 'DONE' && $t->deadline_at && $t->deadline_at->lt($asOf))->count(),
                     'open_blockers' => $blockerRows->count(),
                     'blocked_tasks' => $blockerRows->pluck('task_id')->unique()->count(),
-                    'estimate_minutes' => $active->sum('estimate_minutes'),
-                    'estimate_unknown' => $active->whereNull('estimate_minutes')->count(),
+                    'estimate_minutes' => $leaves->sum('estimate_minutes'),
+                    'estimate_unknown' => $leaves->whereNull('estimate_minutes')->count(),
                     'progress' => $this->trees->progress($tasks),
                 ],
                 'period_metrics' => [
@@ -231,7 +232,7 @@ class ReportService
                     'blocker_ids' => $blockerRows->pluck('id')->all(),
                 ],
                 'definitions' => [
-                    'inventory' => 'Trạng thái hiện tại lúc tạo/xem; kỳ không tái dựng trạng thái quá khứ. Chỉ WORK, mặc định loại archived; CANCELLED có bộ đếm riêng, không cộng estimate/progress/planned; phiên thực tế đã ghi vẫn được giữ.',
+                    'inventory' => 'Trạng thái hiện tại lúc tạo/xem; kỳ không tái dựng trạng thái quá khứ. Chỉ WORK, mặc định loại archived; CANCELLED có bộ đếm riêng, không cộng estimate/progress/planned; ước lượng và tiến độ chỉ tính WORK không còn việc con; phiên thực tế đã ghi vẫn được giữ.',
                     'period' => 'Khoảng UTC [start,end) từ ngày/múi giờ người tạo. Completed dùng completed_at; lịch/phiên cắt theo giao với kỳ, gộp khoảng chồng theo từng người.',
                     'member_filter' => 'Bộ lọc thành viên dùng người đang được giao WORK; thời lượng còn lọc chủ lịch/phiên. Không tái dựng phân công quá khứ.',
                     'actual' => 'Chỉ time_entries đã kết thúc; null nghĩa chưa có dữ liệu trong kỳ. Không suy từ status/estimate. Planned chỉ gồm TASK_BLOCK người xem được quyền đọc.',

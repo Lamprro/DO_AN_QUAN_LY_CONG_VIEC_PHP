@@ -95,6 +95,9 @@ class TaskWorkflowService
                 }
             }
         }
+        if ($to === 'DONE' && $task->children()->whereNull('archived_at')->whereNotIn('status', ['DONE', 'CANCELLED'])->exists()) {
+            return 'Cần hoàn thành hoặc hủy các việc con trước.';
+        }
         if ($to === 'REVIEW' && ! $task->reviewer_id && $task->workspace->owner_id !== $actor->id) {
             return 'Cần phân công người duyệt trước khi nộp duyệt.';
         }

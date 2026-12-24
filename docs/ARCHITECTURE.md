@@ -1,6 +1,6 @@
 # Kiến trúc backend — mỗi lớp một việc
 
-Cập nhật: 12/11/2026. Tài liệu này là chuẩn hiện hành cho cấu trúc code. Các tài liệu STAGE_xx và báo cáo cũ ghi lại kiến trúc tại thời điểm đó; khi tên class/file khác với tài liệu này thì tài liệu này đúng.
+Cập nhật: 24/12/2026. Tài liệu này là chuẩn hiện hành cho cấu trúc code. Các tài liệu STAGE_xx và báo cáo cũ ghi lại kiến trúc tại thời điểm đó; khi tên class/file khác với tài liệu này thì tài liệu này đúng.
 
 Dự án vẫn là Laravel MVC + Blade (không đổi sang REST/SPA). Mục tiêu của đợt tái cấu trúc 06/11: **mỗi request chỉ kiểm quyền một lần, ở một chỗ đoán trước được; mỗi lớp chỉ làm đúng việc của nó; không lớp nào gọi ngược lên lớp trên.**
 
@@ -31,8 +31,8 @@ View (Blade)  chỉ hiển thị biến được truyền vào + @can(ability, m
 | Authorization | `app/Authorization` | Tính quyền của user trong workspace/project, các quy tắc phạm vi (task, lịch, kế hoạch, báo cáo). Cache theo request | Ghi DB, phụ thuộc Service |
 | Policy | `app/Policies` | Ability trên **một model** (`view`, `update`, `review`…), dùng chung cho Service, Controller và `@can` trong Blade | Hàm helper public để lớp khác gọi trực tiếp |
 | View composer | `app/View` | Dữ liệu dùng chung cho layout (menu, breadcrumbs, timer) và cờ hiển thị link module | Ghi DB |
-| Model + Observer | `app/Models`, `app/Observers` | Quan hệ, cast; `IntegrityObserver` + `ReferenceIntegrity` chặn dữ liệu sai cấu trúc ở mọi lần lưu | Phân quyền |
-| Support | `app/Support` | Hàm thuần không phụ thuộc DB/request: `LocalTime`, `SearchTerm`, `UiLabels`, `MetricDisplay`, `EditRevision`, `TaskFilters` | Gọi Service, Policy, DB |
+| Model + Observer | `app/Models`, `app/Observers` | Quan hệ, cast; `IntegrityObserver` chặn dữ liệu sai cấu trúc ở mọi lần lưu | Phân quyền |
+| Support | `app/Support` | Hàm thuần không phụ thuộc DB/request: `LocalTime`, `SearchTerm`, `UiLabels`, `UiDate`, `EditRevision`, `TaskFilters` | Gọi Service, Policy, DB |
 
 Dependency chỉ đi xuống: Controller → Service/Query → Authorization → Model. Service khai báo dependency qua constructor (không `app()`), nên đọc constructor là biết lớp đó dùng gì.
 
@@ -67,13 +67,13 @@ app/
     Middleware/    EnsureUserIsActive EnsureWorkspaceMembership RequireVerifiedAccount RequireFullFeatureSchema SecurityHeaders …
     Requests/      *Request (validate) ; Task/ (TaskRequest, TaskStatusRequest, TaskCommentRequest, TaskBlockerRequest,
                    TaskDependencyRequest, TaskAttachmentRequest, BulkTaskRequest, SavedFilterRequest)
-  Jobs/  Mail/  Models/  Observers/ (IntegrityObserver, ReferenceIntegrity)  Policies/
+  Jobs/  Mail/  Models/  Observers/ (IntegrityObserver)  Policies/
   Services/
     Account/       AccountService (đăng ký, hồ sơ, mật khẩu, reset) · AccountMailService
     Ai/            AiRunService · PlanningContext · Providers/
     Calendar/      CalendarService nghiệp vụ · CalendarPageData (đọc) · TeamCalendarService nghiệp vụ
-    Integration/   GithubSettingsService · GithubWebhookService
-    Notification/  NotificationService
+    Integration/   GithubService (cấu hình + webhook) · GoogleCalendarService (OAuth + đẩy lịch một chiều)
+    Notification/  NotificationService (`direct()` là lối ra duy nhất: hộp thư trong app + email)
     Planning/      PlanService · PlanPageData (màn hình) · PlanReviewService · PlanScheduleService
     Project/       ProjectService (nghiệp vụ và dữ liệu màn hình)
     Queue/         QueueObservation
@@ -81,19 +81,19 @@ app/
     Search/        SearchService
     Setting/       SettingService
     Task/          TaskService · TaskWorkflowService · TaskTemplateService
-                   TaskPageData · TaskListingQuery (đọc và phạm vi tổng hợp cá nhân) · TaskParticipants · TaskTreeService · TaskHistory
+                   TaskPageData · TaskListingQuery (đọc và phạm vi tổng hợp cá nhân) · TaskTreeService · TaskHistory
                    TaskReminderService · TaskEditConflict
     TimeTracking/  TimeTrackingService
     Workspace/     WorkspaceService (nghiệp vụ và màn hình) · InvitationService
-  Support/         LocalTime SearchTerm UiLabels MetricDisplay EditRevision TaskFilters
-  View/            AppShell · Composers/LayoutComposer · Composers/ScopeLinksComposer
+  Support/         LocalTime SearchTerm UiLabels UiDate EditRevision TaskFilters
+  View/            Composers/LayoutComposer (menu, breadcrumbs, timer) · Composers/ScopeLinksComposer
 routes/
   web.php          công khai, đăng nhập, trang cấp tài khoản, nhóm /workspaces/{workspace}
   auth.php         quên/đặt lại mật khẩu, xác minh email
   workspace/       workspace.php tasks.php projects.php calendar.php planning.php reports.php
 ```
 
-Quy ước tên: `XxxService` là điểm vào nghiệp vụ, được chứa cả đọc và ghi theo nhóm phương thức rõ ràng. Chỉ giữ `Query`/`PageData` riêng khi truy vấn dùng lại nhiều nơi hoặc việc chuẩn bị màn hình đủ phức tạp. Không tạo lớp mới chỉ vì thêm một form. Controller cùng thực thể có thể chứa các phương thức thành viên/vai trò với tên rõ nghĩa.
+Quy ước tên: `XxxService` là điểm vào nghiệp vụ, được chứa cả đọc và ghi theo nhóm phương thức rõ ràng. Chỉ giữ `Query`/`PageData` riêng khi truy vấn dùng lại nhiều nơi hoặc việc chuẩn bị màn hình đủ phức tạp. Không tạo lớp mới chỉ vì thêm một form; lớp chỉ có một nơi dùng thì gộp vào nơi dùng đó, trừ khi khác tầng trách nhiệm. Controller cùng thực thể có thể chứa các phương thức thành viên/vai trò với tên rõ nghĩa.
 
 ## 5. Ví dụ luồng
 
@@ -143,14 +143,14 @@ Kiểm quyền: **1 lần** (bước 4). Trước đây: middleware + `TaskReque
 | `authorize()` trong 16 FormRequest | bỏ; quyền nằm ở Service/Query |
 | `TaskActionRequest` (rẽ nhánh theo tên route) | `Task\TaskStatusRequest`, `TaskDependencyRequest`, `TaskBlockerRequest`, `TaskCommentRequest`, `TaskAttachmentRequest` |
 | Query trong Controller (Task, Project, Workspace, Report, AiRun, Plan, Calendar, Template, Search, Notification, Reminder, Time) | `TaskPageData`, `ProjectQuery`, `WorkspaceQuery`, `ReportQuery`, `PlanQuery`, `CalendarViewService`, `TaskTemplateQuery`, `SearchService`, `NotificationService::inbox`, `TaskReminderService::visibleFor`, `TimeTrackingService::entries/adjustments` |
-| Transaction trong `ProfileController`, `PasswordRecoveryController`, `GithubIntegrationController` | `AccountService`, `GithubSettingsService` |
-| `TaskUtilityService::people/mentions` ↔ `TaskWorkflowService` (gọi vòng qua `app()`) | `TaskParticipants` |
+| Transaction trong `ProfileController`, `PasswordRecoveryController`, `GithubIntegrationController` | `AccountService`, `GithubService` |
+| `TaskUtilityService::people/mentions` ↔ `TaskWorkflowService` (gọi vòng qua `app()`) | private trong `TaskWorkflowService` |
 | `CalendarService::localTime` (6 Service phụ thuộc CalendarService chỉ vì hàm này) | `App\Support\LocalTime::parse` |
 | `TaskFilters::applyPreset` (Support gọi Policy) | `TaskPageData` (private) |
 | `ReportService::defaults` gọi từ `ReportRequest` | tính ngay trong `ReportRequest` |
 | `PlanEditorData` đọc `request()` toàn cục | nhận `$sourceQuery`, `$sourceSelected` |
-| `App\Support\AppShell`, composer trong `AppServiceProvider` | `App\View\AppShell`, `App\View\Composers\*` |
-| `App\Services\Observers`, `App\Services\Mail`, `App\Support\ReferenceIntegrity` | `App\Observers`, `App\Mail`, `App\Observers\ReferenceIntegrity` |
+| `App\Support\AppShell`, composer trong `AppServiceProvider` | `App\View\Composers\*` |
+| `App\Services\Observers`, `App\Services\Mail`, `App\Support\ReferenceIntegrity` | `App\Observers\IntegrityObserver`, `App\Mail` |
 | Blade gọi `app(PlanService)`, `app(TaskPolicy)`, `app(ProjectAccess)`, `app(TimeTrackingService)` | biến `$canViewPlans`, `$canCreatePlan`, `$canCreateTask`, `$canReviewTasks`, `$canScheduleTask`, `$canViewIntegration`, `$canManage`, `@can('adjust')` |
 | `routes/stage05.php`, `stage06.php`, `remaining.php`, `full_features.php`, `task_utilities.php`, `task_workflow.php`, `calendar.php`, `account_security.php` | `routes/auth.php`, `routes/workspace/{workspace,tasks,projects,calendar,planning,reports}.php` |
 | `account_security.php` bị require hai lần → 7 route rác `workspaces.password.*`, `workspaces.verification.*` | require một lần; 7 route rác bị loại |

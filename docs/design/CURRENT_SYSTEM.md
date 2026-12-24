@@ -101,8 +101,8 @@ sequenceDiagram
 
 ## Giới hạn thiết kế
 
-SQLite đã kiểm local; chưa đánh giá nhiều instance hoặc tải lớn. Tree/plan/search còn tải tập dữ liệu phạm vi để tính quyền/cấu trúc, cần profiling trước khi vận hành hàng chục nghìn task. Không có Google Calendar/Telegram hay email digest; SMTP, Redis production, AI bridge và webhook công khai là các mục cấu hình/kiểm chứng sau.
+SQLite đã kiểm local; chưa đánh giá nhiều instance hoặc tải lớn. Tree/plan/search còn tải tập dữ liệu phạm vi để tính quyền/cấu trúc, cần profiling trước khi vận hành hàng chục nghìn task. Đã có email thông báo và đồng bộ một chiều sang Google Calendar (24/12/2026), chưa kiểm với dịch vụ thật; SMTP, Redis production, AI bridge và webhook công khai là các mục cấu hình/kiểm chứng sau.
 
 ## Bổ sung kiến trúc tài khoản/vận hành
 
-Không đổi31 bảng. Password broker dùng password_reset_tokens có sẵn; email_verified_at của users dùng xác minh email. User implements MustVerifyEmail, dùng AccountMailService thay vì đổi quan hệ notifications hiện hành. Recovery xóa session cũ; middleware RequireVerifiedAccount mặc định chặn nghiệp vụ ở production khi chưa xác minh. Lịch Laravel đã có recover-stale, clear-resets và heartbeat; preflight kiểm DB/cache/session/host/config. SQLite backup bao gồm private task-files và đối chiếu hash. Chi tiết flow ở báo cáo readiness23/10/2026.
+Không đổi31 bảng. Password broker dùng password_reset_tokens có sẵn; email_verified_at của users dùng xác minh email. User implements MustVerifyEmail, dùng AccountMailService thay vì đổi quan hệ notifications hiện hành. Recovery xóa session cũ; middleware RequireVerifiedAccount luôn chặn nghiệp vụ khi chưa xác minh. Lịch Laravel đã có recover-stale, clear-resets và heartbeat. Cách sao lưu SQLite/MySQL kèm private task-files nằm trong PRODUCTION_RUNBOOK.md. Chi tiết flow ở báo cáo readiness23/10/2026.

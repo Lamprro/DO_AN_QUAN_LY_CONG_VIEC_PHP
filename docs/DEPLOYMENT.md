@@ -14,7 +14,7 @@ php scripts/serve-local.php
 
 Nếu php/composer chưa có PATH, dùng `C:\xampp\php\php.exe` và `C:\xampp\php\php.exe D:\Composer\composer.phar install`. Terminal hai chạy queue: `php artisan queue:work database --queue=work-management-ai --sleep=1 --tries=3 --timeout=45`; Windows có scripts/work-ai.ps1 [-Drain]. Worker phải chạy để xử lý AiRun; AI tắt sẽ ghi failed có lý do thay vì sinh giả.
 
-Local tại http://127.0.0.1:8123. .env.example dùng SQLite, database sessions/cache/queue, file TTL invitations và mail log. Helper tạo file SQLite nếu chưa có. DB_DATABASE cần đúng đường dẫn tuyệt đối nếu đổi chỗ dự án. Không public toàn bộ thư mục gốc; web root chỉ public/. Attachment lưu private, tải qua controller kiểm quyền, không tạo symlink public cho task_files.
+Local tại http://127.0.0.1:8123. .env.example cấu hình sẵn MySQL; helper đổi sang SQLite khi tự tạo .env. Muốn chạy MySQL: tự copy .env.example thành .env và điền DB_* trước khi chạy helper. Mặc định dùng database sessions/cache/queue, file TTL invitations và mail log. Helper tạo file SQLite nếu chưa có. DB_DATABASE cần đúng đường dẫn tuyệt đối nếu đổi chỗ dự án. Không public toàn bộ thư mục gốc; web root chỉ public/. Attachment lưu private, tải qua controller kiểm quyền, không tạo symlink public cho task_files.
 
 ## Cập nhật cài đặt đang có
 
@@ -30,6 +30,10 @@ Dùng dịch vụ quản lý worker (Supervisor/systemd hoặc Windows service),
 
 GitHub: bật INTEGRATIONS_ENABLED chỉ sau cấu hình thật; Owner vào project → GitHub logs nhập repository ID và secret entropy cao ≥32 ký tự, bật connection, khai webhook URL trên GitHub trỏ HTTPS. Chọn JSON content type, push (ping khi tạo). Không bỏ kiểm chữ ký hoặc mở CSRF toàn ứng dụng: chỉ /hooks/github/* dùng HMAC thay CSRF. Secret mã hóa bằng APP_KEY. Nhận trùng delivery không thêm log/activity. Kiểm request signed local trong final/github-flow.json không đồng nghĩa GitHub public đã nối thành công. Quy tắc chữ ký theo [GitHub Docs](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries).
 
+Google Calendar: tạo OAuth client loại Web trong Google Cloud, bật Google Calendar API, khai redirect URI đúng bằng `APP_URL/settings/google/callback`, điền GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET rồi `php artisan config:clear`. Khi app Google còn ở chế độ Testing, phải thêm email người dùng vào Test users. Mỗi người tự kết nối ở trang Cài đặt; lịch được đẩy một chiều từ ứng dụng sang Google qua worker `work-management-reminders`.
+
+Email thông báo: điền MAIL_* thật (MAIL_MAILER=smtp); người dùng bật/tắt ở trang Cài đặt, mặc định bật. Thư đi qua cùng worker trên.
+
 AI: xem AI_PROVIDER_CONTRACT.md; mặc định tắt, không tự chọn dịch vụ trả phí. Các khóa đặt server-side sau; không đưa vào input/Blade. Chưa có key thì dùng plan manual/local scheduling để kiểm trọn luồng.
 
 ## Sao lưu/khôi phục
@@ -43,4 +47,4 @@ Chạy migration bổ sung, không reset DB. Nhắc việc in-app cần schedule
 
 ## Runbook production hiện hành
 
-Trước khi đưa public, đọc [PRODUCTION_RUNBOOK.md](PRODUCTION_RUNBOOK.md) và [báo cáo readiness](PRODUCTION_READINESS_REVIEW_2026-10-23.md). Đã có mẫu env/Nginx/Supervisor/scheduler trong deploy/, lệnh app:preflight và app:backup-sqlite. Recovery AI đã được đăng ký trong Laravel Scheduler; **không thêm cron recover riêng chạy trùng**. Chỉ dùng một scheduler. REQUIRE_VERIFIED_EMAIL bật mặc định ở production, cần SMTP nhận thư thật; session revocation yêu cầu database driver trên database chính. Không chạy helper setup-local ở production.
+Trước khi đưa public, đọc [PRODUCTION_RUNBOOK.md](PRODUCTION_RUNBOOK.md) và [báo cáo readiness](PRODUCTION_READINESS_REVIEW_2026-10-23.md). Đã có mẫu env/Nginx/Supervisor/scheduler trong deploy/. Recovery AI đã được đăng ký trong Laravel Scheduler; **không thêm cron recover riêng chạy trùng**. Chỉ dùng một scheduler. Xác minh email luôn bắt buộc, cần SMTP nhận thư thật; session revocation yêu cầu database driver trên database chính. Không chạy helper setup-local ở production.

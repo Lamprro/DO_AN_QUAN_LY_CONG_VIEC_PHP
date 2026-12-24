@@ -8,6 +8,7 @@ Quản lý công việc cá nhân và nhóm: workspace/role/member, project, câ
 
 ## Tài liệu cần đọc
 
+- [**Tổng quan cho AI/người mới**](docs/AI_PROJECT_GUIDE.md)
 - [Báo cáo toàn dự án và điều kiện còn thiếu](docs/PRODUCTION_READINESS_REVIEW_2026-10-23.md)
 - [Runbook production, vận hành, backup/restore](docs/PRODUCTION_RUNBOOK.md)
 - [Luồng sử dụng](docs/USER_WORKFLOW_GUIDE.md)
@@ -38,20 +39,15 @@ Chạy ở các terminal riêng:
 php artisan queue:work database --queue=work-management-ai --tries=3
 php artisan queue:work database --queue=work-management-reminders --tries=3
 php artisan schedule:work
-php artisan app:preflight --runtime
 ```
 
-AI và tích hợp ngoài mặc định tắt; ứng dụng không tạo kết quả provider giả. SMTP log chỉ phục vụ local. Muốn thử flow xác minh local, đặt REQUIRE_VERIFIED_EMAIL=true; liên kết thư nằm trong log riêng, không chia sẻ hoặc commit log.
+AI và tích hợp ngoài mặc định tắt; ứng dụng không tạo kết quả provider giả. MAIL_MAILER=log chỉ phục vụ local. Xác minh email luôn bắt buộc; khi chưa có SMTP, lấy liên kết trong `storage/logs/laravel.log`, không chia sẻ hoặc commit log.
+
+Queue `work-management-reminders` xử lý nhắc việc, email thông báo và đồng bộ Google Calendar; không chạy worker này thì thư và lịch chưa được gửi đi.
 
 ## Production
 
-Dùng `deploy/production.env.example` như danh sách cấu hình, thay toàn bộ placeholder. Cài worker/scheduler có giám sát và SMTP/Redis thật; chạy:
-
-```bash
-php artisan app:preflight --production --runtime
-```
-
-Mã0 chỉ xác nhận các check hiện có, không thay nghiệm thu HTTPS/mail/load/restore trên host đích. `/up` là liveness đơn giản. Runbook ghi rõ quy trình backup, cập nhật và rollback. Các mẫu `deploy/*.example` chưa được cài lên máy chủ nào.
+Dùng `deploy/production.env.example` như danh sách cấu hình, thay toàn bộ placeholder. Cài worker/scheduler có giám sát và SMTP/Redis thật. Runbook ghi rõ quy trình backup, cập nhật và rollback. Các mẫu `deploy/*.example` chưa được cài lên máy chủ nào.
 
 ## Gói nguồn và dữ liệu
 
@@ -59,6 +55,6 @@ Mã0 chỉ xác nhận các check hiện có, không thay nghiệm thu HTTPS/mai
 python scripts/package-source.py
 ```
 
-Gói `dist/work-management-mvc-source.zip` có manifest, source/docs/templates; không gồm vendor, .env, key, database hoặc private uploads. Cần composer install ở đích. Gói nguồn không phải backup dữ liệu. Dùng `app:backup-sqlite` theo runbook cho SQLite; MySQL/MariaDB cần backup/restore theo engine thực.
+Gói `dist/work-management-mvc-source.zip` có manifest, source/docs/templates; không gồm vendor, .env, key, database hoặc private uploads. Cần composer install ở đích. Gói nguồn không phải backup dữ liệu. Cách sao lưu SQLite và MySQL/MariaDB nằm trong runbook.
 
 Không thêm TestCase theo yêu cầu dự án. Các walkthrough trong docs/verification thực hiện form HTTP/cookie/CSRF, đọc DB, file và worker trên môi trường riêng; không chạy chúng trên production.

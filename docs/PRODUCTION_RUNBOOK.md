@@ -25,7 +25,7 @@ composer check-platform-reqs --no-dev
 composer audit --locked
 ```
 
-2. Tạo `.env` riêng từ `deploy/production.env.example`; thay toàn bộ placeholder. Template không chứa key/secret và không được dùng nguyên trạng. APP_ENV=production, APP_DEBUG=false, APP_URL=https://domain-thật, REQUIRE_VERIFIED_EMAIL=true, SESSION_DRIVER=database, SESSION_ENCRYPT=true, SESSION_SECURE_COOKIE=true.
+2. Tạo `.env` riêng từ `deploy/production.env.example`; thay toàn bộ placeholder. Template không chứa key/secret và không được dùng nguyên trạng. APP_ENV=production, APP_DEBUG=false, APP_URL=https://domain-thật, SESSION_DRIVER=database, SESSION_ENCRYPT=true, SESSION_SECURE_COOKIE=true.
 3. APP_KEY: chỉ tạo khi cài hệ thống mới hoàn toàn chưa có dữ liệu mã hóa. Nếu cập nhật/khôi phục, lấy đúng key cũ từ secret store. Mất key sẽ mất khả năng đọc credentials mã hóa; backup database không thay thế key.
 4. Bản cập nhật: vào maintenance, dừng scheduler và worker của chính ứng dụng, chờ request đang xử lý kết thúc; tạo backup đã kiểm chứng. Không để release cũ và mới ghi cùng lúc khi migration không tương thích.
 
@@ -37,10 +37,9 @@ php artisan migrate --force
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-php artisan app:preflight --production
 ```
 
-5. Nếu preflight báo lỗi, sửa cấu hình/adapter/quyền trên máy chủ và chạy lại. Không đổi check thành PASS để vượt chặn. Check không in secret, không xóa cache toàn cục, chỉ đặt/xóa các cache probe ngẫu nhiên và lock của chính nó.
+5. Nếu một lệnh báo lỗi, sửa cấu hình/quyền trên máy chủ và chạy lại trước khi mở ứng dụng.
 6. Cấu hình Nginx từ mẫu: đổi domain/chứng chỉ/socket PHP/path; kiểm tra `nginx -t` trước reload. `deploy/nginx.conf.example` cần được include ở http context vì có map/log_format. Access log đã loại query string và che path token reset/invitation/verification; kiểm tra thêm log reverse proxy/WAF/error log, phân quyền và retention.
 7. Mẫu service chỉ là file `.example`; phải cài đúng vị trí, tên và quyền bằng cơ chế quản trị host. Mỗi queue có worker riêng để AI không làm chậm nhắc việc.
 
@@ -63,12 +62,11 @@ Sau chuyển release, khởi động lại worker/scheduler, mở ứng dụng v
 
 ```bash
 php artisan up
-php artisan app:preflight --production --runtime --json
 php artisan schedule:list
 php artisan queue:failed
 ```
 
-Theo dõi preflight định kỳ từ hệ thống giám sát, cảnh báo khi exit code khác0. `/up` chỉ là liveness Laravel; không thay thế preflight runtime, kiểm tra DB, SMTP hay backup. Cần giám sát HTTP5xx, queue chờ lâu/thất bại, dung lượng đĩa, lỗi mail và độ tuổi backup. Không có tích hợp cảnh báo ngoài được tuyên bố là đã kết nối.
+Cần giám sát HTTP5xx, queue chờ lâu/thất bại, dung lượng đĩa, lỗi mail và độ tuổi backup. Không có tích hợp cảnh báo ngoài được tuyên bố là đã kết nối.
 
 ## 4. Nghiệm thu trên môi trường đích trước khi mở rộng người dùng
 
@@ -95,10 +93,14 @@ Một bộ phục hồi cần: database, private task files, đúng source/compo
 Dừng ghi như mục2. Chọn thư mục mới ngoài source, ngoài web root và ngoài vùng private task files; thư mục cha phải tồn tại và chỉ operator truy cập:
 
 ```bash
-php artisan app:backup-sqlite /srv/backups/work-management/snapshot-YYYYMMDD-HHMM --workers-stopped
+mkdir /srv/backups/work-management/snapshot-YYYYMMDD-HHMM && cd "$_"
+sqlite3 /đường/dẫn/work_management.sqlite "VACUUM INTO 'database.sqlite'"
+cp -a /srv/work-management/current/storage/app/private/task-files .
+sqlite3 database.sqlite 'PRAGMA integrity_check; PRAGMA foreign_key_check;'
+find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS
 ```
 
-`--workers-stopped` là xác nhận trách nhiệm operator, lệnh không tự phát hiện hết tiến trình trên các máy khác. Lệnh yêu cầu maintenance, không ghi đè backup cũ, dùng VACUUM INTO, copy task-files, kiểm tra SQLite integrity/FK, đối chiếu file đính kèm theo hash và ghi manifest khi hoàn tất. Một thư mục không có manifest hoàn tất không được dùng làm backup đạt.
+`integrity_check` phải in `ok` và `foreign_key_check` không in dòng nào; nếu khác, không dùng bản này làm backup.
 
 Khôi phục vào vị trí mới: đối chiếu mọi SHA256 trong manifest, copy database và task-files, cấp quyền dịch vụ, đặt DB_DATABASE mới và khôi phục đúng APP_KEY từ kho riêng. Không mở ngay ra công khai. Chạy kiểm tra application/HTTP/file/decrypt trước; chỉ chuyển traffic khi đã xác nhận kết quả. Bản diễn tập local đã thực hiện đúng trình tự này, nhưng không thay cho diễn tập VPS.
 

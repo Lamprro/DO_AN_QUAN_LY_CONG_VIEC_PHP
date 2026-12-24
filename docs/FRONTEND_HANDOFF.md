@@ -367,7 +367,7 @@ Event enums: NOTE/MEETING/BUSY/EXTRA_AVAILABLE/TASK_BLOCK, status planned/comple
 - Range tối đa93 ngày, >1.000 event ứng viên yêu cầu thu hẹp. Không đổi FE thành tải hết dữ liệu. GET range ở calendar/timeline dùng cùng timezone người xem.
 - Giữ CSRF/method, old/errors, native form và xác nhận xóa. Không render description/title/body bằng raw HTML. Chưa có endpoint drag/drop/JSON; nếu làm tương tác mới phải thống nhất với backend, không tự thêm đường gọi giả.
 - schedule lấy config BE, không lưu giờ mặc định trong user_settings; timezone đổi qua profile. Theme đã có hook html[data-theme], language đang là preference (nhãn hiện tiếng Việt), FE có thể hoàn thiện bộ nhãn theo language.
-- Email/Telegram không có control bật hoạt động. Backend từ chối bật channel chưa cấu hình. Không truyền token/key/permission trong settings. Bật/tắt in_app ảnh hưởng thông báo mới, không xóa inbox cũ.
+- Hai kênh thông báo: `notifications[in_app]` và `notifications[email]`, cả hai bắt buộc gửi 0/1. Google Calendar kết nối/đồng bộ lại/ngắt bằng các route `settings.google.*`. Không truyền token/key/permission trong settings. Bật/tắt in_app ảnh hưởng thông báo mới, không xóa inbox cũ.
 - Inbox và unread badge dùng cùng truy vấn phân quyền hiện tại. Người mất quyền project sẽ không thấy các thông báo cũ thuộc project. read_at khác deliveries; không thể hiển thị “email đã gửi” từ việc bấm đọc.
 
 ### Flow FE nên xác minh sau thay đổi giao diện
@@ -567,7 +567,7 @@ Giữ MVC/Blade. Các trang đã render và POST thật; AI FE chỉ đổi bố
 | `errors/500`, `errors/503` | Exception/maintenance | HTML độc lập, không bọc x-layout vì DB có thể đang lỗi; không hiện stack/exception/key |
 | `mail/account-link.blade.php` | AccountMailService | heading/url/minutes/kind; dùng escaped Blade, không đưa token vào analytics/log frontend |
 
-Login có link “Quên mật khẩu?”. Production mặc định REQUIRE_VERIFIED_EMAIL=true: user chưa xác minh đi tới verification.notice; profile/password vẫn truy cập để sửa email/credential; logout vẫn hoạt động. Local mặc định không ép xác minh để giữ các fixture/flow cũ. Không giả đánh dấu email_verified_at từ FE. Đổi email cần current_password và sẽ cần xác minh lại.
+Login có link “Quên mật khẩu?”. Xác minh email luôn bắt buộc: user chưa xác minh đi tới verification.notice; profile/password vẫn truy cập để sửa email/credential; logout vẫn hoạt động. Không giả đánh dấu email_verified_at từ FE. Đổi email cần current_password và sẽ cần xác minh lại.
 
 PasswordRecoveryController dùng Password broker, lock+transaction, token một lần và thu hồi session. Profile thay mật khẩu/email xóa reset token cũ. Các throttles đặt tên độc lập;429 là thông báo chờ, FE không auto retry liên tục. Mail lỗi có thông báo phù hợp, không được đổi thành “đã gửi thành công” từ JavaScript.
 

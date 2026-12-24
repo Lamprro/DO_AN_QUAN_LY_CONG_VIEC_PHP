@@ -1,3 +1,11 @@
+## Cập nhật 24/12/2026 — email, Google Calendar và sửa lỗi
+
+- Bỏ kênh Telegram. Thông báo có hai kênh: trong ứng dụng và email, mỗi người tự bật/tắt ở trang Cài đặt (email mặc định bật).
+- Google Calendar: kết nối OAuth theo từng người, đẩy một chiều khi tạo/sửa/hủy/xóa lịch. Migration mới `2026_12_24_000001` cho phép `integration_connections.workspace_id` trống.
+- Sửa: xóa được task nháp vừa tạo; tiến độ và ước lượng chỉ tính WORK không còn việc con; không duyệt hoàn thành khi việc con chưa xong; giới hạn tệp ở giao diện khớp server (5 MB); xóa tệp đính kèm xóa cả tệp trên ổ đĩa; helper cài nhanh dùng đúng SQLite.
+- Gộp lớp một nơi dùng: GithubService, TaskWorkflowService (người tham gia), LayoutComposer (menu), IntegrityObserver (bất biến), ReportController (dashboard), UiDate (thời lượng), LinkMail (lời mời và thông báo).
+- **Chưa kiểm chứng:** đợt này mới soát bằng cách đọc code, chưa chạy PHP, migration, bộ test, SMTP hay Google thật vì môi trường Docker chưa bật.
+
 ## Cập nhật 06/11/2026 — tái cấu trúc lớp: mỗi lớp một việc, quyền kiểm một lần
 
 Đã tách phân quyền khỏi Policy-helper/Request/Controller/View vào `app/Authorization` (cache theo request, bỏ qua cache trong transaction); FormRequest chỉ validate; Service kiểm quyền khi ghi (dưới lock); lớp Query/PageData lo dữ liệu màn hình; Controller không còn query/transaction/`app()`; Blade không gọi Service/Policy; route chia theo nghiệp vụ và bỏ 7 route rác do require trùng. Hành vi giữ nguyên: 1.548/1.548 trang GET và 109/109 bước ghi (22/22 bảng DB) trùng khớp với bản trước khi sửa trên database review riêng.

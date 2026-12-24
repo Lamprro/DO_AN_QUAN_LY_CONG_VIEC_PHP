@@ -4,18 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Workspace;
-use App\Services\Integration\GithubSettingsService;
-use App\Services\Integration\GithubWebhookService;
+use App\Services\Integration\GithubService;
 use Illuminate\Http\Request;
 
 class GithubIntegrationController extends Controller
 {
-    public function show(Request $request, Workspace $workspace, Project $project, GithubSettingsService $settings)
+    public function show(Request $request, Workspace $workspace, Project $project, GithubService $settings)
     {
         return view('integrations.github', $settings->page($request->user(), $workspace, $project));
     }
 
-    public function save(Request $request, Workspace $workspace, Project $project, GithubSettingsService $settings)
+    public function save(Request $request, Workspace $workspace, Project $project, GithubService $settings)
     {
         $validated = $request->validate([
             'repository_id' => 'required|regex:/^[0-9]{1,20}$/',
@@ -28,7 +27,7 @@ class GithubIntegrationController extends Controller
     }
 
     /** Public webhook endpoint; the signature is verified in the service. */
-    public function receive(Request $request, Project $project, GithubWebhookService $service)
+    public function receive(Request $request, Project $project, GithubService $service)
     {
         $service->receive($project, $request->getContent(), $request->header('X-Hub-Signature-256', ''), $request->header('X-GitHub-Delivery', ''), $request->header('X-GitHub-Event', ''));
 

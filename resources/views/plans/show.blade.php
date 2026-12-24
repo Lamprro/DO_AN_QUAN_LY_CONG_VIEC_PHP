@@ -96,7 +96,7 @@
                     <dl class="diff-fields" style="background: var(--surface); padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-size: 0.85rem; margin: 0.5rem 0 0 0;">
                         @foreach($row['fields'] as $field=>$change)
                             <dt style="font-weight: 600;">
-                                {{ ['sort_order'=>'Thứ tự trong nhóm','position'=>'Thứ tự','title'=>'Tiêu đề','description'=>'Mô tả','task_type'=>'Loại','parent_ref'=>'Nhóm cha','priority'=>'Ưu tiên','estimate_minutes'=>'Ước lượng (phút)','assignee_id'=>'Người thực hiện','reviewer_id'=>'Người duyệt'][$field] }}:
+                                {{ ['sort_order'=>'Thứ tự trong nhóm','position'=>'Thứ tự','title'=>'Tiêu đề','description'=>'Mô tả','task_type'=>'Loại','parent_ref'=>'Việc cha','priority'=>'Ưu tiên','estimate_minutes'=>'Ước lượng (phút)','assignee_id'=>'Người thực hiện','reviewer_id'=>'Người duyệt'][$field] }}:
                             </dt>
                             <dd style="margin: 0;">
                                 <span class="muted">{{ str_ends_with($field,'_id')?($users[$change['before']]??'Chưa phân công / không còn phù hợp'):\App\Support\UiLabels::text($change['before']??'Chưa có') }}</span>

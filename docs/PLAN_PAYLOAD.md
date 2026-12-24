@@ -15,7 +15,7 @@ POST form `payload` là chuỗi JSON; tên `name`, phạm vi `project_id`, phiê
 }
 ```
 
-`task_id` tùy chọn chỉ task hiện có cùng project/personal scope. Không có task_id nghĩa là tạo mới khi apply. Khi tạo phiên bản từ bản đã áp dụng, form tự điền UUID từ applied_task_ids để tránh nhân đôi. Xóa dòng khỏi bản mới **không xóa task hay dependency cũ**; archive/gỡ dependency qua flow riêng. Task hiện có chỉ sửa khi TODO/chưa bắt đầu/chưa archive. GROUP tối đa cây 3 tầng; WORK mới có estimate; GROUP không có assignee/reviewer. Priority low/medium/high/urgent. ref duy nhất, chữ đầu là chữ cái, tối đa 40 ký tự; không dùng ref thay UUID trong database.
+`task_id` tùy chọn chỉ task hiện có cùng project/personal scope. Không có task_id nghĩa là tạo mới khi apply. Khi tạo phiên bản từ bản đã áp dụng, form tự điền UUID từ applied_task_ids để tránh nhân đôi. Xóa dòng khỏi bản mới **không xóa task hay dependency cũ**; archive/gỡ dependency qua flow riêng. Task hiện có chỉ sửa khi TODO/chưa bắt đầu/chưa archive. Cây tối đa 3 tầng; việc cha (parent_ref) có thể là GROUP hoặc WORK, giống cây task. Task hiện có mà việc cha không nằm trong kế hoạch thì để trống parent_ref: khi áp dụng vẫn giữ việc cha hiện tại. WORK mới có estimate; GROUP không có assignee/reviewer. Priority low/medium/high/urgent. ref duy nhất, chữ đầu là chữ cái, tối đa 40 ký tự; không dùng ref thay UUID trong database.
 
 Tối đa 100 task, 300 dependency FS/lag (0..525600 phút), 300 slot; các danh sách phải là JSON array. Chu trình, ref thiếu, UUID task trùng và trường lạ bị từ chối. Task fields tùy chọn: description (10.000 ký tự), parent_ref, estimate_minutes, assignee_id, reviewer_id.
 

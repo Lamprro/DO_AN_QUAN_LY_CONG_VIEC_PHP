@@ -67,7 +67,7 @@
                             <dl class="diff-fields" style="background: var(--surface); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-top: 0.5rem;">
                                 @foreach($row['changes'] as $field=>$change)
                                     <dt style="font-weight: 600;">
-                                        {{ ['title'=>'Tiêu đề','description'=>'Mô tả','task_type'=>'Loại','parent_task_id'=>'Nhóm cha','priority'=>'Ưu tiên','estimate_minutes'=>'Ước lượng (phút)','assignee_id'=>'Người thực hiện','reviewer_id'=>'Người duyệt','sort_order'=>'Thứ tự'][$field] ?? $field }}:
+                                        {{ ['title'=>'Tiêu đề','description'=>'Mô tả','task_type'=>'Loại','parent_task_id'=>'Việc cha','priority'=>'Ưu tiên','estimate_minutes'=>'Ước lượng (phút)','assignee_id'=>'Người thực hiện','reviewer_id'=>'Người duyệt','sort_order'=>'Thứ tự'][$field] ?? $field }}:
                                     </dt>
                                     <dd style="margin: 0;">
                                         <span class="muted">{{ $change['before'] }}</span>

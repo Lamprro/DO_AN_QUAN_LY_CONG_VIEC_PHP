@@ -251,16 +251,10 @@ class PlanPageData
             $this->assertPlan($actor, $workspace, $base);
             abort_unless($base->project_id === $project?->id, 404);
             try {
-                $payload = $this->service->payload($base);
+                $payload = $this->service->basePayload($base);
             } catch (ValidationException $e) {
                 return ['invalidBase' => $base];
             }
-            foreach ($payload['tasks'] as &$row) {
-                if (isset($base->data['applied_task_ids'][$row['ref']])) {
-                    $row['task_id'] = $base->data['applied_task_ids'][$row['ref']];
-                }
-            }
-            unset($row);
         }
         // Re-display the user's draft after a validation error.
         if (($oldInput['input_mode'] ?? null) === 'editor') {

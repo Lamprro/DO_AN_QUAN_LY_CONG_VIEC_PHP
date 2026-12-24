@@ -18,7 +18,7 @@ class PlanScheduleService
     public function suggest(User $actor, Plan $base, string $from): Plan
     {
         abort_unless($this->plans->allows($actor, $base->workspace, $base->project, 'plan.update'), 403);
-        $payload = $this->planService->payload($base);
+        $payload = $this->planService->basePayload($base);
         $payload['slots'] = [];
         $zone = $base->workspace->timezone;
         $hours = $this->time->workHoursValues($actor, $zone);
@@ -34,12 +34,6 @@ class PlanScheduleService
             ->get();
         $pending = array_column($payload['tasks'], null, 'ref');
         $finish = [];
-        foreach ($pending as &$row) {
-            if (isset($base->data['applied_task_ids'][$row['ref']])) {
-                $row['task_id'] = $base->data['applied_task_ids'][$row['ref']];
-            }
-        }
-        unset($row);
         $tasks = $pending;
         while ($pending) {
             $progress = false;
@@ -60,7 +54,15 @@ class PlanScheduleService
                         $earliest = $earliest->max($finish[$edge['predecessor']]->addMinutes($edge['lag_minutes']));
                     }
                 }
-                if ($row['task_type'] === 'MILESTONE') {
+                // A task with subtasks is finished by them; only the subtasks take calendar time.
+                $children = array_keys(array_filter($tasks, fn ($task) => ($task['parent_ref'] ?? null) === $ref));
+                foreach ($children as $child) {
+                    if (! isset($finish[$child])) {
+                        continue 2;
+                    }
+                    $earliest = $earliest->max($finish[$child]);
+                }
+                if ($row['task_type'] === 'MILESTONE' || $children) {
                     $finish[$ref] = $earliest;
                     unset($pending[$ref]);
                     $progress = true;

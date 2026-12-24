@@ -106,8 +106,8 @@ class PlanService
             $seen = [$ref => true];
             $depth = 1;
             while ($parent) {
-                if (! isset($refs[$parent]) || isset($seen[$parent]) || $refs[$parent]['task_type'] !== 'GROUP' || ++$depth > 3) {
-                    $this->fail('Cây task phải có GROUP cha, không vòng, tối đa 3 tầng.');
+                if (! isset($refs[$parent]) || isset($seen[$parent]) || ++$depth > config('tasks.max_depth')) {
+                    $this->fail('Việc cha phải có trong bản nháp, không tạo vòng, tối đa '.config('tasks.max_depth').' tầng.');
                 }
                 $seen[$parent] = true;
                 $parent = $refs[$parent]['parent_ref'] ?? null;
@@ -239,6 +239,20 @@ class PlanService
         return $this->validate($plan->data['payload'], $plan->workspace->timezone);
     }
 
+    /** Payload for the next version: tasks created when $base was applied now point at those real tasks. */
+    public function basePayload(Plan $base): array
+    {
+        $payload = $this->payload($base);
+        foreach ($payload['tasks'] as &$row) {
+            if (isset($base->data['applied_task_ids'][$row['ref']])) {
+                $row['task_id'] = $base->data['applied_task_ids'][$row['ref']];
+            }
+        }
+        unset($row);
+
+        return $payload;
+    }
+
     public function transition(User $actor, Plan $plan, string $action, string $expected, ?string $reason = null): void
     {
         DB::transaction(function () use ($actor, $plan, $action, $expected, $reason) {
@@ -303,6 +317,7 @@ class PlanService
             }
             $order = array_flip(array_column($payload['tasks'], 'ref'));
             $map = [];
+            $plannedTaskIds = array_filter(array_column($payload['tasks'], 'task_id'));
             $pending = $payload['tasks'];
             if ($active) {
                 foreach ($active->calendarEvents()->with('task')->get() as $event) {
@@ -332,6 +347,10 @@ class PlanService
                     $values['sort_order'] = $order[$row['ref']];
                     $values['parent_task_id'] = empty($row['parent_ref']) ? null : $map[$row['parent_ref']];
                     if ($task) {
+                        // The plan can only detach a task from a parent it also contains.
+                        if (! $values['parent_task_id'] && $task->parent_task_id && ! in_array($task->parent_task_id, $plannedTaskIds, true)) {
+                            unset($values['parent_task_id']);
+                        }
                         $values['expected_revision'] = $task->revision;
                     }
                     $task = $this->taskService->save($actor, $plan->workspace, $plan->project, $values, $task);

@@ -158,7 +158,7 @@ class PlanReviewService
                     return $value ? $userNames[$value] ?? 'Không còn phù hợp' : 'Chưa phân công';
                 }
                 if ($field === 'parent_task_id') {
-                    return $value ? $taskNames[$value] ?? 'Nhóm không còn phù hợp' : 'Không có';
+                    return $value ? $taskNames[$value] ?? 'Việc cha không còn phù hợp' : 'Không có';
                 }
 
                 return UiLabels::text($value ?? 'Chưa có');

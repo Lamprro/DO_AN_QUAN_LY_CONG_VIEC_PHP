@@ -149,6 +149,6 @@
     </template>
 
     <script type="application/json" id="plan-editor-data">@json($editorData)</script>
-    <script src="{{ asset('js/plan-editor.js') }}" defer></script>
+    <script src="{{ asset('js/plan-editor.js') }}?v={{ filemtime(public_path('js/plan-editor.js')) }}" defer></script>
 </section>
 </x-layout>

@@ -11,7 +11,7 @@
 <option value="{{ $v }}" @selected(($row['task_type']??'WORK')===$v)>{{ $label }}</option>
 @endforeach
 </select></div>
-<div><label for="parent-{{ $index }}">Nhóm cha</label><select id="parent-{{ $index }}" name="editor[tasks][{{ $index }}][parent_ref]" data-field="parent_ref" data-current="{{ $row['parent_ref']??'' }}"><option value="">Không có</option>@if(!empty($row['parent_ref']))<option value="{{ $row['parent_ref'] }}" selected>{{ $row['parent_ref'] }}</option>@endif</select></div>
+<div><label for="parent-{{ $index }}">Việc cha</label><select id="parent-{{ $index }}" name="editor[tasks][{{ $index }}][parent_ref]" data-field="parent_ref" data-current="{{ $row['parent_ref']??'' }}"><option value="">Không có</option>@if(!empty($row['parent_ref']))<option value="{{ $row['parent_ref'] }}" selected>{{ $row['parent_ref'] }}</option>@endif</select></div>
 <div><label for="priority-{{ $index }}">Ưu tiên</label><select id="priority-{{ $index }}" name="editor[tasks][{{ $index }}][priority]" data-field="priority">
 @foreach(['low','medium','high','urgent'] as $v)
 <option value="{{ $v }}" @selected(($row['priority']??'medium')===$v)>{{ \App\Support\UiLabels::text($v) }}</option>

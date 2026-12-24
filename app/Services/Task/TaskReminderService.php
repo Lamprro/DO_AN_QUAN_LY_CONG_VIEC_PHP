@@ -7,11 +7,11 @@ use App\Authorization\WorkspaceAccess;
 use App\Enums\TaskReminderKind;
 use App\Enums\TaskReminderStatus;
 use App\Jobs\SendTaskReminder;
-use App\Models\Notification;
 use App\Models\Task;
 use App\Models\TaskReminder;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\Notification\NotificationService;
 use App\Services\Setting\SettingService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 
 class TaskReminderService
 {
-    public function __construct(private TaskAccess $tasks, private SettingService $settings, private WorkspaceAccess $workspaces) {}
+    public function __construct(private TaskAccess $tasks, private SettingService $settings, private WorkspaceAccess $workspaces, private NotificationService $notifications) {}
 
     public function source(Task $task, TaskReminderKind|string $kind): string
     {
@@ -33,7 +33,7 @@ class TaskReminderService
     public function eligible(User $user, Task $task, TaskReminderKind|string $kind, int $reviewAfter = 60): bool
     {
         $kind = $kind instanceof TaskReminderKind ? $kind->value : $kind;
-        if ($user->status->value !== 'active' || ! $user->can('view', $task) || ! $this->settings->values($user)['notifications']['in_app'] || $task->archived_at || $task->task_type->value !== 'WORK' || in_array($task->status->value, ['DONE', 'CANCELLED'], true) || ! $this->tasks->projectWritable($task->project)) {
+        if ($user->status->value !== 'active' || ! $user->can('view', $task) || ! array_filter($this->settings->values($user)['notifications']) || $task->archived_at || $task->task_type->value !== 'WORK' || in_array($task->status->value, ['DONE', 'CANCELLED'], true) || ! $this->tasks->projectWritable($task->project)) {
             return false;
         }
         if ($kind === 'due') {
@@ -156,23 +156,8 @@ class TaskReminderService
 
                 return;
             }
-            Notification::firstOrCreate(['dedupe_key' => 'reminder:'.$r->dedupe_key], [
-                'recipient_id' => $user->id,
-                'workspace_id' => $task->workspace_id,
-                'project_id' => $task->project_id,
-                'task_id' => $task->id,
-                'type' => 'task.reminder_'.$r->kind->value,
-                'title' => $r->kind === TaskReminderKind::REVIEW ? 'Nhắc công việc chờ bạn duyệt' : ($task->deadline_at->isPast() ? 'Nhắc công việc quá hạn' : 'Nhắc hạn trong24 giờ'),
-                'body' => $task->code.' · '.$task->title,
-                'deliveries' => [
-                    [
-                        'channel' => 'in_app',
-                        'status' => 'sent',
-                        'attempts' => 1,
-                        'sent_at' => now()->toIso8601String(),
-                    ],
-                ],
-            ]);
+            $title = $r->kind === TaskReminderKind::REVIEW ? 'Nhắc công việc chờ bạn duyệt' : ($task->deadline_at->isPast() ? 'Nhắc công việc quá hạn' : 'Nhắc hạn trong 24 giờ');
+            $this->notifications->direct($user, $task->workspace, $task->project, 'task.reminder_'.$r->kind->value, $title, $task->code.' · '.$task->title, 'reminder:'.$r->dedupe_key, $task);
             $r->update(['status' => TaskReminderStatus::SENT, 'sent_at' => now()]);
         }, 3);
     }

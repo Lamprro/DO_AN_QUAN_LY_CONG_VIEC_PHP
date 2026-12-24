@@ -38,8 +38,7 @@ class SettingService
             'theme' => in_array($stored['theme'] ?? null, ['system', 'light', 'dark'], true) ? $stored['theme'] : $defaults['theme'],
             'notifications' => [
                 'in_app' => (bool) ($stored['notifications']['in_app'] ?? $defaults['notifications']['in_app']),
-                'email' => false,
-                'telegram' => false,
+                'email' => (bool) ($stored['notifications']['email'] ?? $defaults['notifications']['email']),
             ],
         ];
     }
@@ -53,8 +52,7 @@ class SettingService
                 'theme' => $data['theme'],
                 'notifications' => [
                     'in_app' => (bool) $data['notifications']['in_app'],
-                    'email' => false,
-                    'telegram' => false,
+                    'email' => (bool) $data['notifications']['email'],
                 ],
             ]));
         }, 3);

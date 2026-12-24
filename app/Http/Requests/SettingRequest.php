@@ -10,8 +10,8 @@ class SettingRequest extends FormRequest
     public function rules(): array
     {
         return ['language' => ['required', Rule::in(['vi', 'en'])], 'theme' => ['required', Rule::in(['system', 'light', 'dark'])],
-            'notifications' => ['required', 'array:in_app,email,telegram'], 'notifications.in_app' => ['required', 'boolean'],
-            'notifications.email' => ['sometimes', Rule::in(['0', 0, false])], 'notifications.telegram' => ['sometimes', Rule::in(['0', 0, false])],
+            'notifications' => ['required', 'array:in_app,email'], 'notifications.in_app' => ['required', 'boolean'],
+            'notifications.email' => ['required', 'boolean'],
             'settings' => ['prohibited'], 'permissions' => ['prohibited'], 'token' => ['prohibited'], 'working_hours' => ['prohibited'], 'user_id' => ['prohibited']];
     }
 }

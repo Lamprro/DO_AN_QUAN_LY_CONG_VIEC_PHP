@@ -40,9 +40,11 @@
                     <input type="checkbox" name="notifications[in_app]" value="1" @checked(old('notifications.in_app',$settings['notifications']['in_app']))>
                     <span>Nhận thông báo trong ứng dụng (In-app Notifications)</span>
                 </label>
-                <p class="muted" style="font-size: 0.775rem; margin: 0.4rem 0 0 1.6rem;">
-                    Email và Telegram chưa kết nối trong môi trường này. Tùy chọn in-app sẽ kiểm soát thông báo tại thanh điều hướng.
-                </p>
+                <input type="hidden" name="notifications[email]" value="0">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0.6rem 0 0; font-weight: 600;">
+                    <input type="checkbox" name="notifications[email]" value="1" @checked(old('notifications.email',$settings['notifications']['email']))>
+                    <span>Nhận thông báo qua email ({{ auth()->user()->email }})</span>
+                </label>
             </div>
 
             <button type="submit">Lưu cấu hình</button>

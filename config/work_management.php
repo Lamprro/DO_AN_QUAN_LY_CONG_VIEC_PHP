@@ -7,7 +7,7 @@ return [
     'settings_defaults' => [
         'language' => 'vi',
         'theme' => 'system',
-        'notifications' => ['in_app' => true, 'email' => false, 'telegram' => false],
+        'notifications' => ['in_app' => true, 'email' => true],
     ],
     'integrations_enabled' => env('INTEGRATIONS_ENABLED', false),
     'ai_enabled' => env('AI_ENABLED', false),

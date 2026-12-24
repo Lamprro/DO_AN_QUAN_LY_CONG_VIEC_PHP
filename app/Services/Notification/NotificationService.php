@@ -4,6 +4,7 @@ namespace App\Services\Notification;
 
 use App\Authorization\ProjectAccess;
 use App\Authorization\WorkspaceAccess;
+use App\Mail\LinkMail;
 use App\Models\Notification;
 use App\Models\Project;
 use App\Models\Task;
@@ -15,6 +16,7 @@ use App\Services\Setting\SettingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 
 class NotificationService
 {
@@ -45,17 +47,39 @@ class NotificationService
                 continue;
             }
             $recipient = User::find($id);
-            if (! $recipient || $recipient->status->value !== 'active' || Gate::forUser($recipient)->denies('view', $task) || ! $this->settings->values($recipient)['notifications']['in_app']) {
+            if (! $recipient || $recipient->status->value !== 'active' || Gate::forUser($recipient)->denies('view', $task)) {
                 continue;
             }
-            Notification::firstOrCreate(['dedupe_key' => 'activity:'.$history->id.':'.$id], [
-                'workspace_id' => $task->workspace_id,
-                'project_id' => $task->project_id,
-                'task_id' => $task->id,
-                'recipient_id' => $id,
-                'type' => in_array($id, $data['mentions'] ?? [], true) ? 'task.mentioned' : $event,
-                'title' => in_array($id, $data['mentions'] ?? [], true) ? 'Bạn được nhắc tên trong bình luận' : $title,
-                'body' => $task->code.' · '.$task->title,
+            $mentioned = in_array($id, $data['mentions'] ?? [], true);
+            $this->direct(
+                $recipient,
+                $task->workspace,
+                $task->project,
+                $mentioned ? 'task.mentioned' : $event,
+                $mentioned ? 'Bạn được nhắc tên trong bình luận' : $title,
+                $task->code.' · '.$task->title,
+                'activity:'.$history->id.':'.$id,
+                $task,
+            );
+        }
+    }
+
+    /** Single exit for every notification: inbox row and/or queued email, following the recipient's settings. */
+    public function direct(User $user, Workspace $workspace, ?Project $project, string $type, string $title, string $body, string $key, ?Task $task = null): void
+    {
+        if ($user->status->value !== 'active') {
+            return;
+        }
+        $channels = $this->settings->values($user)['notifications'];
+        if ($channels['in_app']) {
+            $notification = Notification::firstOrCreate(['dedupe_key' => $key], [
+                'recipient_id' => $user->id,
+                'workspace_id' => $workspace->id,
+                'project_id' => $project?->id,
+                'task_id' => $task?->id,
+                'type' => $type,
+                'title' => $title,
+                'body' => $body,
                 'deliveries' => [
                     [
                         'channel' => 'in_app',
@@ -66,32 +90,23 @@ class NotificationService
                     ],
                 ],
             ]);
+            if (! $notification->wasRecentlyCreated) {
+                return;
+            }
         }
-    }
-
-    public function direct(User $user, Workspace $workspace, ?Project $project, string $type, string $title, string $body, string $key, ?Task $task = null): void
-    {
-        if ($user->status->value !== 'active' || ! $this->settings->values($user)['notifications']['in_app']) {
-            return;
+        if ($channels['email']) {
+            $url = match (true) {
+                str_starts_with($type, 'calendar.') => route('workspaces.calendar.team', [$workspace, 'project_id' => $project?->id]),
+                $task && $project => route('workspaces.projects.tasks.show', [$workspace, $project, $task]),
+                $task !== null => route('workspaces.tasks.show', [$workspace, $task]),
+                default => route('notifications.index'),
+            };
+            // Same database queue as reminders, so the mail job commits or rolls back with the business change.
+            Mail::to($user->email)->queue(
+                (new LinkMail($title, [$body, 'Không gian: '.$workspace->name], $url, 'Mở trong ứng dụng'))
+                    ->onConnection('database')->onQueue('work-management-reminders')
+            );
         }
-        Notification::firstOrCreate(['dedupe_key' => $key], [
-            'recipient_id' => $user->id,
-            'workspace_id' => $workspace->id,
-            'project_id' => $project?->id,
-            'task_id' => $task?->id,
-            'type' => $type,
-            'title' => $title,
-            'body' => $body,
-            'deliveries' => [
-                [
-                    'channel' => 'in_app',
-                    'status' => 'sent',
-                    'attempts' => 1,
-                    'sent_at' => now()->toIso8601String(),
-                    'last_error' => null,
-                ],
-            ],
-        ]);
     }
 
     /** Inbox page: filter = all|unread|read, optional event type. */

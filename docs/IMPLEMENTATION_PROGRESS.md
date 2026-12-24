@@ -1,3 +1,18 @@
+## Cập nhật 24/12/2026 (lần 2) — kiểm thử toàn bộ và sửa lỗi
+
+Kiểm bằng HTTP thật rồi đọc lại DB trên các database MariaDB riêng (`wm_review_*`), giao diện trên trình duyệt ở 375/768/1366. Đã sửa:
+
+- **Công việc:** việc cha không DONE khi việc cháu chưa xong; không mở lại/khôi phục việc con khi tổ tiên đã DONE; không đặt phụ thuộc giữa cha và con; lưu trữ hàng loạt làm việc con trước; thao tác hàng loạt gặp việc DONE thì báo mã việc thay vì trang 403; `?panel=1` hết lỗi 500.
+- **Giới hạn nhập:** hạn từ 2000 đến trước 2038 (cột TIMESTAMP); mô tả tối đa 16.000 ký tự để vừa cột TEXT; kế hoạch dùng cùng giới hạn với task.
+- **Tiến độ và báo cáo:** không cộng trùng khi WORK chứa GROUP chứa WORK hoặc khi lọc theo người. `TaskTreeService::leaves()` nhận thêm cây đầy đủ.
+- **Kế hoạch và AI:** quá 3 tầng thì báo lỗi rõ; AI chỉ nhận phiên bản nền mới nhất; kết quả AI trỏ tới task không tồn tại thì dừng ngay, không gọi lại; tự xếp lịch chờ hết việc trong nhóm và dùng lại được khung giờ sắp bị thay. Key Gemini gửi bằng header để không lọt vào log.
+- **Mẫu lặp:** mẫu đang tạm dừng giữ nguyên tạm dừng khi đổi giờ.
+- **Lịch, giờ làm, Google:** lịch cả ngày hiển thị đúng ngày cuối; giới hạn năm hợp lệ và phiên tối đa 24 giờ; Google bị thu hồi quyền thì chuyển trạng thái cần kết nối lại; chưa cấu hình/kết nối thì báo rõ.
+- **Tài khoản, GitHub:** rời workspace mất luôn vai trò dự án; xác minh email xong quay lại lời mời; webhook secret không lưu trong session; webhook payload sai trả 422.
+- **Giao diện:** lịch và cây công việc dùng được ở 375px; bảng công việc vừa khung 1366px; Kanban, màu nút, timeline, thanh hàng loạt; ngày sai không còn được lưu; tiến độ nhóm lấy từ server sau khi đổi trạng thái.
+
+**Chưa kiểm chứng:** SMTP thật, Google Calendar thật, webhook GitHub từ internet. **Giới hạn đã biết:** lịch bị xóa trong lúc mất quyền Google phải tự xóa trên Google.
+
 ## Cập nhật 24/12/2026 — email, Google Calendar và sửa lỗi
 
 - Bỏ kênh Telegram. Thông báo có hai kênh: trong ứng dụng và email, mỗi người tự bật/tắt ở trang Cài đặt (email mặc định bật với tài khoản mới; tài khoản cũ đã lưu giá trị tắt nên phải tự bật).
@@ -6,7 +21,7 @@
 - Không mở lại hoặc khôi phục việc con chưa xong khi việc cha đã DONE. Bỏ lựa chọn ngôn ngữ vì chưa có bản dịch. Tài liệu chính thống nhất schema 33 bảng.
 - Kế hoạch giữ quan hệ việc cha – việc con khi việc cha là WORK hoặc nằm ngoài kế hoạch. AI lập kế hoạch nhận thêm nội dung phiên bản nền, độ ưu tiên, người duyệt và giờ làm của người gửi. Task đã lưu trữ không còn chặn hoàn tất project.
 - Gộp lớp một nơi dùng: GithubService, TaskWorkflowService (người tham gia), LayoutComposer (menu), IntegrityObserver (bất biến), ReportController (dashboard), UiDate (thời lượng), LinkMail (lời mời và thông báo).
-- **Chưa kiểm chứng:** đợt này mới soát bằng cách đọc code, chưa chạy PHP, migration, bộ test, SMTP hay Google thật vì môi trường Docker chưa bật.
+- Đợt này đã được kiểm bằng luồng thật ở mục phía trên; SMTP và Google thật vẫn chưa kiểm.
 
 ## Cập nhật 06/11/2026 — tái cấu trúc lớp: mỗi lớp một việc, quyền kiểm một lần
 

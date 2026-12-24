@@ -30,7 +30,7 @@ class PaginationPageSizeTest extends TestCase
 
     public function test_tasks_list_supports_per_page_10_50_100_500(): void
     {
-        $baseUrl = route('workspaces.projects.tasks.index', [$this->task->workspace_id, $this->task->project_id]);
+        $baseUrl = route('workspaces.projects.tasks.index', [$this->task->workspace_id, $this->task->project_id, 'layout' => 'flat']);
 
         // Default is 10
         $response = $this->actingAs($this->user)->get($baseUrl);
@@ -38,22 +38,22 @@ class PaginationPageSizeTest extends TestCase
         $this->assertEquals(10, $response->viewData('tasks')->perPage());
 
         // per_page = 50
-        $response50 = $this->actingAs($this->user)->get($baseUrl.'?per_page=50');
+        $response50 = $this->actingAs($this->user)->get($baseUrl.'&per_page=50');
         $response50->assertOk();
         $this->assertEquals(50, $response50->viewData('tasks')->perPage());
 
         // per_page = 100
-        $response100 = $this->actingAs($this->user)->get($baseUrl.'?per_page=100');
+        $response100 = $this->actingAs($this->user)->get($baseUrl.'&per_page=100');
         $response100->assertOk();
         $this->assertEquals(100, $response100->viewData('tasks')->perPage());
 
         // per_page = 500
-        $response500 = $this->actingAs($this->user)->get($baseUrl.'?per_page=500');
+        $response500 = $this->actingAs($this->user)->get($baseUrl.'&per_page=500');
         $response500->assertOk();
         $this->assertEquals(500, $response500->viewData('tasks')->perPage());
 
         // Invalid per_page should fail validation
-        $responseInvalid = $this->actingAs($this->user)->get($baseUrl.'?per_page=999');
+        $responseInvalid = $this->actingAs($this->user)->get($baseUrl.'&per_page=999');
         $responseInvalid->assertSessionHasErrors('per_page');
     }
 

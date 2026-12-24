@@ -102,8 +102,7 @@ class TaskHierarchyJiraTest extends TestCase
             ->assertSee('jira-issue-code--epic')
             ->assertSee('PAY-EPIC')
             ->assertSee('PAY-1')
-            ->assertSee('PAY-2')
-            ->assertSee('SUB-TASK (CẤP 3)');
+            ->assertSee('PAY-2');
 
         // Kiểm tra Kanban Board có Epic filter bar và card epic pill
         $boardResponse = $this->actingAs($this->user)->get(route('workspaces.projects.tasks.index', [

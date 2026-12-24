@@ -65,7 +65,7 @@ Route: `routes/web.php` (tài khoản), `routes/auth.php`, `routes/workspace/*.p
 
 ## 4. Quy tắc nghiệp vụ chính
 
-**Quyền.** Vai trò mặc định: Owner, Manager, Member, Viewer; có thể tạo vai trò riêng. Vai trò ở workspace và ở dự án độc lập: thấy workspace không có nghĩa thấy mọi dự án.
+**Quyền.** Vai trò mặc định: Owner, Manager, Member, Viewer; có thể tạo vai trò riêng. Vai trò ở workspace và ở dự án độc lập: thấy workspace không có nghĩa thấy mọi dự án. Rời hoặc bị xóa khỏi workspace thì mất luôn vai trò ở các dự án trong đó; mời lại phải thêm lại vào dự án.
 
 **Task.** Hai loại: `GROUP` (nhóm, trạng thái tổng hợp từ con) và `WORK` (việc thật). Cây tối đa 3 cấp; `WORK` có thể chứa `WORK` con.
 
@@ -76,7 +76,7 @@ DONE/CANCELLED → TODO (mở lại)
 ```
 
 - Vào IN_PROGRESS/REVIEW/DONE cần: không còn blocker mở, việc phụ thuộc trước đã xong.
-- Nộp duyệt cần người duyệt (trừ chủ workspace). Duyệt DONE cần mọi việc con đã xong hoặc hủy. Khi việc cha đã DONE, muốn mở lại hoặc khôi phục việc con chưa xong thì mở lại việc cha trước.
+- Nộp duyệt cần người duyệt (trừ chủ workspace). Duyệt DONE cần mọi việc con, cháu đã xong hoặc hủy. Khi việc cha (ở bất kỳ cấp nào phía trên) đã DONE, muốn mở lại hoặc khôi phục việc con chưa xong thì mở lại việc cha trước.
 - Tiến độ và ước lượng chỉ tính `WORK` không còn việc con, để không cộng trùng cha và con.
 - Chỉ xóa hẳn được task nháp: còn TODO, chưa có việc con, trao đổi, tệp, lịch, giờ làm. Còn lại dùng lưu trữ.
 - `planned_start_at` là ngày dự kiến; `started_at` do luồng trạng thái ghi.
@@ -121,9 +121,9 @@ Bộ test: `php artisan test` (SQLite trong bộ nhớ, trong `tests/Feature`).
 
 ## 6. Trạng thái và phần chưa kiểm chứng
 
-- Đợt sửa 24/12/2026 (email, Google Calendar, gộp lớp, các lỗi trong [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md)) **mới soát bằng cách đọc code**, chưa chạy PHP, migration hay test.
+- Các đợt sửa đến 24/12/2026 đã được kiểm bằng luồng HTTP thật trên MariaDB riêng và trên trình duyệt, xem [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md). Gemini đã gọi thật được (nhận xét báo cáo và lập kế hoạch).
 - Hai migration mới nhất cần chạy bằng `php artisan migrate` sau khi sao lưu: `2026_12_12_000001`, `2026_12_24_000001`.
-- Chưa có bằng chứng chạy thật: Gemini, SMTP, Google Calendar, webhook GitHub từ internet, Redis, tải lớn, ghi đồng thời trên MySQL.
+- Chưa có bằng chứng chạy thật: SMTP, Google Calendar (mới thử với máy chủ giả), webhook GitHub từ internet, Redis, tải lớn.
 - Chưa làm: chia sẻ báo cáo cho người khác, khóa tài khoản từ giao diện, CI.
 
 ## 7. Cách làm một thay đổi

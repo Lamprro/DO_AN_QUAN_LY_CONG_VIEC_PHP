@@ -14,6 +14,11 @@ class ReportController extends Controller
 {
     public function __construct(private ReportService $service) {}
 
+    public function dashboard(ReportRequest $request, Workspace $workspace)
+    {
+        return view('reports.dashboard', $this->service->dashboard($request->user(), $workspace, $request->validated()));
+    }
+
     public function index(Request $request, Workspace $workspace, ReportAccess $access)
     {
         $filters = $request->validate([

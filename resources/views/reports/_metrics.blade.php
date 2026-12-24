@@ -70,7 +70,7 @@
             📊 Tổng WORK: <strong>{{ $inventory['work_count'] }}</strong> · Blocker mở: <strong>{{ $inventory['open_blockers'] }}</strong> · Chưa ước lượng: <strong>{{ $inventory['estimate_unknown'] }}</strong> công việc.
         </p>
         <p style="margin: 0;">
-            ⏱️ Ước lượng toàn bộ: <strong>{{ \App\Support\MetricDisplay::minutes($inventory['estimate_minutes']) }}</strong> · Tiến độ tổng thể: <strong>{{ $inventory['progress']['percent'] }}%</strong> ({{ $inventory['progress']['method']==='estimate'?'Theo ước lượng':'Theo số lượng WORK' }}).
+            ⏱️ Ước lượng toàn bộ: <strong>{{ \App\Support\UiDate::minutes($inventory['estimate_minutes']) }}</strong> · Tiến độ tổng thể: <strong>{{ $inventory['progress']['percent'] }}%</strong> ({{ $inventory['progress']['method']==='estimate'?'Theo ước lượng':'Theo số lượng WORK' }}).
         </p>
     </div>
 </section>
@@ -102,7 +102,7 @@
                     <tr>
                         <th style="font-size: 0.875rem;">{{ $label }}</th>
                         <td data-minutes="{{ $period[$key]===null?'null':$period[$key] }}" style="font-family: var(--font-mono); font-weight: 700;">
-                            {{ \App\Support\MetricDisplay::minutes($period[$key]) }}
+                            {{ \App\Support\UiDate::minutes($period[$key]) }}
                         </td>
                         <td>
                             @if($period[$key]!==null)
@@ -159,16 +159,16 @@
                             </div>
                         </td>
                         <td data-label="Ước lượng" style="font-family: var(--font-mono);">
-                            {{ \App\Support\MetricDisplay::minutes($person['estimate_minutes']) }}
+                            {{ \App\Support\UiDate::minutes($person['estimate_minutes']) }}
                         </td>
                         <td data-label="Chưa ước lượng" style="font-family: var(--font-mono); color: {{ $person['estimate_unknown'] > 0 ? 'var(--warning)' : 'inherit' }};">
                             {{ $person['estimate_unknown'] }}
                         </td>
                         <td data-label="Dự kiến" style="font-family: var(--font-mono);">
-                            {{ \App\Support\MetricDisplay::minutes($person['planned_minutes']) }}
+                            {{ \App\Support\UiDate::minutes($person['planned_minutes']) }}
                         </td>
                         <td data-label="Thực tế" style="font-family: var(--font-mono); font-weight: 700; color: var(--primary);">
-                            {{ \App\Support\MetricDisplay::minutes($person['actual_minutes']) }}
+                            {{ \App\Support\UiDate::minutes($person['actual_minutes']) }}
                         </td>
                     </tr>
                 @empty

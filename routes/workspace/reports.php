@@ -3,12 +3,11 @@
 // Dashboard, frozen report snapshots, report AI runs, reminders and queue observation.
 
 use App\Http\Controllers\AiRunController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UtilityObservationController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/dashboard', [ReportController::class, 'dashboard'])->name('dashboard');
 Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
 Route::get('/reports/{snapshot}', [ReportController::class, 'show'])->withoutScopedBindings()->whereUuid('snapshot')->name('reports.show');

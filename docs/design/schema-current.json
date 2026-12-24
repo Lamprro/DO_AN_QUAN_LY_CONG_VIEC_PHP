@@ -1,6 +1,6 @@
 {
-  "generated_for": "Full functions F01–F15 — 2026-10-23",
-  "source": "Read-only PRAGMA from isolated migrated review. Main database migration pending explicit approval.",
+  "generated_for": "Schema 33 bảng — 2026-12-24",
+  "source": "PRAGMA của bản review 2026-10-23, cập nhật theo các migration 2026-11-09, 2026-12-12 và 2026-12-24; chưa sinh lại từ database thật.",
   "tables": {
     "ai_calls": {
       "kind": "domain",
@@ -597,6 +597,22 @@
           "notnull": 0,
           "dflt_value": null,
           "pk": 0
+        },
+        {
+          "cid": 22,
+          "name": "proposed_by",
+          "type": "varchar",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 23,
+          "name": "responded_at",
+          "type": "datetime",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
         }
       ],
       "foreign_keys": [
@@ -659,6 +675,16 @@
           "on_update": "NO ACTION",
           "on_delete": "RESTRICT",
           "match": "NONE"
+        },
+        {
+          "id": 6,
+          "seq": 0,
+          "table": "users",
+          "from": "proposed_by",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "RESTRICT",
+          "match": "NONE"
         }
       ],
       "indexes": [
@@ -689,247 +715,19 @@
           "unique": 1,
           "origin": "pk",
           "partial": 0
-        }
-      ]
-    },
-    "calendar_proposals": {
-      "kind": "domain",
-      "columns": [
-        {
-          "cid": 0,
-          "name": "id",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 1
         },
         {
-          "cid": 1,
-          "name": "workspace_id",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 2,
-          "name": "project_id",
-          "type": "varchar",
-          "notnull": 0,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 3,
-          "name": "task_id",
-          "type": "varchar",
-          "notnull": 0,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 4,
-          "name": "proposed_by",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 5,
-          "name": "recipient_id",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 6,
-          "name": "calendar_event_id",
-          "type": "varchar",
-          "notnull": 0,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 7,
-          "name": "title",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 8,
-          "name": "description",
-          "type": "TEXT",
-          "notnull": 0,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 9,
-          "name": "event_type",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 10,
-          "name": "starts_at",
-          "type": "datetime",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 11,
-          "name": "ends_at",
-          "type": "datetime",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 12,
-          "name": "timezone",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 13,
-          "name": "visibility",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 14,
-          "name": "status",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": "'pending'",
-          "pk": 0
-        },
-        {
-          "cid": 15,
-          "name": "revision",
-          "type": "INTEGER",
-          "notnull": 1,
-          "dflt_value": "'1'",
-          "pk": 0
-        },
-        {
-          "cid": 16,
-          "name": "responded_at",
-          "type": "datetime",
-          "notnull": 0,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 17,
-          "name": "created_at",
-          "type": "datetime",
-          "notnull": 0,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 18,
-          "name": "updated_at",
-          "type": "datetime",
-          "notnull": 0,
-          "dflt_value": null,
-          "pk": 0
-        }
-      ],
-      "foreign_keys": [
-        {
-          "id": 0,
-          "seq": 0,
-          "table": "calendar_events",
-          "from": "calendar_event_id",
-          "to": "id",
-          "on_update": "NO ACTION",
-          "on_delete": "SET NULL",
-          "match": "NONE"
-        },
-        {
-          "id": 1,
-          "seq": 0,
-          "table": "users",
-          "from": "recipient_id",
-          "to": "id",
-          "on_update": "NO ACTION",
-          "on_delete": "RESTRICT",
-          "match": "NONE"
-        },
-        {
-          "id": 2,
-          "seq": 0,
-          "table": "users",
-          "from": "proposed_by",
-          "to": "id",
-          "on_update": "NO ACTION",
-          "on_delete": "RESTRICT",
-          "match": "NONE"
-        },
-        {
-          "id": 3,
-          "seq": 0,
-          "table": "tasks",
-          "from": "task_id",
-          "to": "id",
-          "on_update": "NO ACTION",
-          "on_delete": "RESTRICT",
-          "match": "NONE"
-        },
-        {
-          "id": 4,
-          "seq": 0,
-          "table": "projects",
-          "from": "project_id",
-          "to": "id",
-          "on_update": "NO ACTION",
-          "on_delete": "RESTRICT",
-          "match": "NONE"
-        },
-        {
-          "id": 5,
-          "seq": 0,
-          "table": "workspaces",
-          "from": "workspace_id",
-          "to": "id",
-          "on_update": "NO ACTION",
-          "on_delete": "RESTRICT",
-          "match": "NONE"
-        }
-      ],
-      "indexes": [
-        {
-          "seq": 0,
-          "name": "calendar_proposals_workspace_id_project_id_index",
+          "seq": 4,
+          "name": "calendar_events_proposer_status_idx",
           "unique": 0,
           "origin": "c",
           "partial": 0
         },
         {
-          "seq": 1,
-          "name": "calendar_proposals_recipient_id_status_index",
+          "seq": 5,
+          "name": "calendar_events_owner_status_idx",
           "unique": 0,
           "origin": "c",
-          "partial": 0
-        },
-        {
-          "seq": 2,
-          "name": "sqlite_autoindex_calendar_proposals_1",
-          "unique": 1,
-          "origin": "pk",
           "partial": 0
         }
       ]
@@ -1217,7 +1015,7 @@
           "cid": 1,
           "name": "workspace_id",
           "type": "varchar",
-          "notnull": 1,
+          "notnull": 0,
           "dflt_value": null,
           "pk": 0
         },
@@ -3877,6 +3675,14 @@
           "notnull": 1,
           "dflt_value": "'1'",
           "pk": 0
+        },
+        {
+          "cid": 23,
+          "name": "planned_start_at",
+          "type": "datetime",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
         }
       ],
       "foreign_keys": [
@@ -4231,79 +4037,6 @@
         }
       ]
     },
-    "user_settings": {
-      "kind": "domain",
-      "columns": [
-        {
-          "cid": 0,
-          "name": "id",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 1
-        },
-        {
-          "cid": 1,
-          "name": "user_id",
-          "type": "varchar",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 2,
-          "name": "settings",
-          "type": "TEXT",
-          "notnull": 1,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 3,
-          "name": "created_at",
-          "type": "datetime",
-          "notnull": 0,
-          "dflt_value": null,
-          "pk": 0
-        },
-        {
-          "cid": 4,
-          "name": "updated_at",
-          "type": "datetime",
-          "notnull": 0,
-          "dflt_value": null,
-          "pk": 0
-        }
-      ],
-      "foreign_keys": [
-        {
-          "id": 0,
-          "seq": 0,
-          "table": "users",
-          "from": "user_id",
-          "to": "id",
-          "on_update": "NO ACTION",
-          "on_delete": "RESTRICT",
-          "match": "NONE"
-        }
-      ],
-      "indexes": [
-        {
-          "seq": 0,
-          "name": "user_settings_uq_0",
-          "unique": 1,
-          "origin": "c",
-          "partial": 0
-        },
-        {
-          "seq": 1,
-          "name": "sqlite_autoindex_user_settings_1",
-          "unique": 1,
-          "origin": "pk",
-          "partial": 0
-        }
-      ]
-    },
     "users": {
       "kind": "domain",
       "columns": [
@@ -4383,6 +4116,14 @@
           "cid": 9,
           "name": "updated_at",
           "type": "datetime",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "settings",
+          "type": "TEXT",
           "notnull": 0,
           "dflt_value": null,
           "pk": 0

@@ -1,4 +1,4 @@
-APP: C:\Users\maiva\AppData\Local\Temp\claude\73d69cacba4359c6\71f12420-b19a-4ab8-840b-61fa5332b26a\scratchpad\oldcode | DB: sqlite C:/Users/maiva/AppData/Local/Temp/claude/73d69cacba4359c6/71f12420-b19a-4ab8-840b-61fa5332b26a/scratchpad/jira_board_review_20261101.copy.sqlite
+APP: C:\Users\maiva\AppData\Local\Temp\73d69cacba4359c6\71f12420-b19a-4ab8-840b-61fa5332b26a\scratchpad\oldcode | DB: sqlite C:/Users/maiva/AppData/Local/Temp/73d69cacba4359c6/71f12420-b19a-4ab8-840b-61fa5332b26a/scratchpad/jira_board_review_20261101.copy.sqlite
 proposal 01a1c0dd-7c16-7161-bbc3-661e024fe688 | MERGE-P1 pending | pending | rev 1 | event -
 proposal 01a1c0dd-7c28-72a9-935c-9e0056a3dfe8 | MERGE-P2 declined | declined | rev 2 | event -
 proposal 01a1c0dd-7c3e-701c-9f7a-9f94c0d2dd0a | MERGE-P3 withdrawn | cancelled | rev 2 | event -

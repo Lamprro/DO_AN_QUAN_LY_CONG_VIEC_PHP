@@ -1,4 +1,4 @@
-APP: D:\HeThong_PhanTichTaiChinh\DO_AN_QUAN_LY_CONG_VIEC_PHP | DB: sqlite C:/Users/maiva/AppData/Local/Temp/claude/73d69cacba4359c6/71f12420-b19a-4ab8-840b-61fa5332b26a/scratchpad/jira_board_review_20261101.copy.sqlite
+APP: D:\HeThong_PhanTichTaiChinh\DO_AN_QUAN_LY_CONG_VIEC_PHP | DB: sqlite C:/Users/maiva/AppData/Local/Temp/73d69cacba4359c6/71f12420-b19a-4ab8-840b-61fa5332b26a/scratchpad/jira_board_review_20261101.copy.sqlite
 == 1. Global scope: proposal-only rows never reach calendar queries
 [PASS] find() bỏ qua đề xuất đang chờ
 [PASS] proposals() vẫn đọc được đề xuất

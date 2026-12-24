@@ -19,7 +19,7 @@ class User extends Authenticatable implements MustVerifyEmail
         app(AccountMailService::class)->verification($this);
     }
 
-    /** settings: personal preferences JSON (language, theme, notifications, work_hours). Read/write through SettingService. */
+    /** settings: personal preferences JSON (theme, notifications, work_hours). Read/write through SettingService. */
     protected $fillable = ['name', 'email', 'password', 'timezone', 'status', 'settings'];
 
     protected $hidden = ['password', 'remember_token'];

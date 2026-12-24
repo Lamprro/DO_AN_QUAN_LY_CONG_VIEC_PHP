@@ -16,16 +16,6 @@
             @method('PATCH')
 
             <div class="field">
-                <label for="language">Ngôn ngữ ưu tiên</label>
-                <select id="language" name="language">
-                    @foreach(['vi'=>'Tiếng Việt','en'=>'English'] as $key=>$text)
-                        <option value="{{ $key }}" @selected(old('language',$settings['language'])===$key)>{{ $text }}</option>
-                    @endforeach
-                </select>
-                <p class="muted" style="font-size: 0.8rem; margin-top: 0.25rem;">Giao diện hiện tại được tối ưu hóa cho Tiếng Việt.</p>
-            </div>
-
-            <div class="field">
                 <label for="theme">Chủ đề giao diện (Theme)</label>
                 <select id="theme" name="theme">
                     @foreach(['system'=>'🌓 Theo thiết bị (System)','light'=>'☀️ Giao diện sáng (Light)','dark'=>'🌙 Giao diện tối (Dark)'] as $key=>$text)

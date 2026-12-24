@@ -5,7 +5,6 @@ return [
     'plan_schema_version' => 1,
     'default_timezone' => 'Asia/Ho_Chi_Minh',
     'settings_defaults' => [
-        'language' => 'vi',
         'theme' => 'system',
         'notifications' => ['in_app' => true, 'email' => true],
     ],

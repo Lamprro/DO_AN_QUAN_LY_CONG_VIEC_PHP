@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo('/workspaces');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['webhook_secret']);
         $exceptions->respond(fn ($response) => SecurityHeaders::apply($response));
         $exceptions->render(function (LockTimeoutException $error, Request $request) {
             return back()->withErrors(['invitation' => 'Thao tác đang được xử lý. Vui lòng thử lại.']);

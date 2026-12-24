@@ -73,24 +73,23 @@ class GithubService
         abort_unless($secret && hash_equals('sha256='.hash_hmac('sha256', $raw, $secret), $signature), 403);
         abort_unless(preg_match('/^[a-zA-Z0-9-]{1,100}$/D', $delivery) && in_array($event, ['push', 'ping'], true), 422);
         $input = json_decode($raw, true, 32);
-        abort_unless(is_array($input) && isset($input['repository']['id']) && (string) $input['repository']['id'] === $connection->account_ref, 422);
+        $repositoryId = is_array($input) ? data_get($input, 'repository.id') : null;
+        abort_unless((is_int($repositoryId) || is_string($repositoryId)) && (string) $repositoryId === $connection->account_ref, 422);
         $commits = $input['commits'] ?? [];
         abort_unless(is_array($commits) && count($commits) <= 100, 422);
-        DB::transaction(function () use ($project, $connection, $delivery, $event, $commits, $raw, $signature, $input) {
+        DB::transaction(function () use ($project, $connection, $delivery, $event, $commits, $raw, $signature, $repositoryId) {
             Workspace::lockForUpdate()->findOrFail($project->workspace_id);
             $project = $project->fresh();
             $current = $project->githubConnection;
             abort_unless($current && $current->id === $connection->id && $current->status->value === 'active' && $current->user && $this->projects->allows($current->user, $project, 'integration.manage'), 403);
             $currentSecret = $current->credentials_encrypted['webhook_secret'] ?? '';
-            abort_unless($currentSecret && hash_equals('sha256='.hash_hmac('sha256', $raw, $currentSecret), $signature) && $current->account_ref === (string) $input['repository']['id'], 403);
+            abort_unless($currentSecret && hash_equals('sha256='.hash_hmac('sha256', $raw, $currentSecret), $signature) && $current->account_ref === (string) $repositoryId, 403);
             if (GithubLog::where('project_id', $project->id)->where('integration_connection_id', $connection->id)->where('delivery_id', $delivery)->exists()) {
                 return;
             }
             $safe = [];
             foreach ($commits as $commit) {
-                if (! is_array($commit) || ! is_string($commit['message'] ?? null) || ! is_string($commit['id'] ?? null) || ! preg_match('/^[a-f0-9]{7,64}$/iD', $commit['id'] ?? '')) {
-                    throw ValidationException::withMessages(['commits' => 'Commit không hợp lệ.']);
-                }
+                abort_unless(is_array($commit) && is_string($commit['message'] ?? null) && is_string($commit['id'] ?? null) && preg_match('/^[a-f0-9]{7,64}$/iD', $commit['id']), 422);
                 $safe[] = ['id' => $commit['id'], 'message' => mb_substr($commit['message'], 0, 2000)];
             }
             $log = GithubLog::create([

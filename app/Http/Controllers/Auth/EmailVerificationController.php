@@ -20,7 +20,7 @@ class EmailVerificationController extends Controller
     {
         $request->fulfill();
 
-        return to_route('workspaces.index')->with('success', 'Đã xác minh email. Bạn có thể bắt đầu quản lý công việc.');
+        return redirect()->intended(route('workspaces.index'))->with('success', 'Đã xác minh email. Bạn có thể bắt đầu quản lý công việc.');
     }
 
     public function send(Request $request, AccountMailService $mail): RedirectResponse

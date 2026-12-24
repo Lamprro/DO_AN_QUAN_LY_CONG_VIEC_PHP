@@ -134,6 +134,9 @@ class WorkspaceService
                 throw ValidationException::withMessages(['status' => 'Tài khoản này đang bị vô hiệu hóa.']);
             }
             $member->update(['role_id' => $role->id, 'status' => $data['status']]);
+            if ($data['status'] === 'left') {
+                $this->leaveProjects($member);
+            }
         });
     }
 
@@ -151,7 +154,14 @@ class WorkspaceService
             }
             $member = $workspace->members()->where('user_id', $actor->id)->where('status', MembershipStatus::ACTIVE)->lockForUpdate()->firstOrFail();
             $member->update(['status' => 'left']);
+            $this->leaveProjects($member);
         });
+    }
+
+    /** Project roles end with the workspace membership; a later invitation must not bring them back. */
+    private function leaveProjects(WorkspaceMember $member): void
+    {
+        $member->projectMemberships()->where('status', '!=', 'left')->update(['status' => 'left']);
     }
 
     public function saveRole(User $actor, Workspace $workspace, array $data, ?Role $role = null): Role

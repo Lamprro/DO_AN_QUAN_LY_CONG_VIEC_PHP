@@ -45,7 +45,7 @@ class RichDataSeeder extends Seeder
                     'timezone' => 'Asia/Ho_Chi_Minh',
                 ]);
                 if ($user->settings === null) {
-                    $user->forceFill(['settings' => config('work_management.settings_defaults')])->save();
+                    $user->forceFill(['settings' => config('work_management.settings_defaults'), 'email_verified_at' => now()])->save();
                 }
                 $extraUsers[] = $user;
             }

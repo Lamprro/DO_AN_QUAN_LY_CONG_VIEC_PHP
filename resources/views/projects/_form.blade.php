@@ -13,7 +13,7 @@
         </h3>
         <x-input name="name" label="Tên dự án" :value="$project?->name ?? ''" required maxlength="180" placeholder="Nhập tên dự án..." />
         <div style="margin-top: 1rem;">
-            <x-textarea name="description" label="Mô tả mục tiêu dự án" :value="$project?->description ?? ''" maxlength="20000" placeholder="Mục tiêu, phạm vi và kế hoạch triển khai dự án..." />
+            <x-textarea name="description" label="Mô tả mục tiêu dự án" :value="$project?->description ?? ''" maxlength="16000" placeholder="Mục tiêu, phạm vi và kế hoạch triển khai dự án..." />
         </div>
     </div>
 
@@ -62,7 +62,7 @@
             <span style="font-size: 0.875rem; font-weight: 600; color: var(--text);">
                 {{ $project ? 'Đang chỉnh sửa: '.$project->name : 'Đang tạo dự án mới' }}
             </span>
-            <span class="muted" style="font-size: 0.75rem;">· Phím tắt:</span>
+            <span class="muted kbd-hint" style="font-size: 0.75rem;">· Phím tắt:</span>
             <kbd class="kbd-shortcut">Ctrl + ↵</kbd>
         </div>
         <div style="display: flex; gap: 0.75rem; align-items: center;">

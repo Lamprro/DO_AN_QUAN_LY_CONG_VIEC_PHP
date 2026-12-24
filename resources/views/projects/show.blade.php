@@ -129,8 +129,8 @@
                 'email' => $p->user->email ?? '',
             ])->values();
         @endphp
-        <script id="workspace-members-data" type="application/json">{!! json_encode($membersList) !!}</script>
-        <script id="deadline-presets-data" type="application/json">{!! json_encode($deadlinePresets ?? []) !!}</script>
+        <script id="workspace-members-data" type="application/json">@json($membersList)</script>
+        <script id="deadline-presets-data" type="application/json">@json($deadlinePresets ?? [])</script>
         <div class="table-wrap mobile-data-table">
             <table class="jira-task-table">
                 <thead>

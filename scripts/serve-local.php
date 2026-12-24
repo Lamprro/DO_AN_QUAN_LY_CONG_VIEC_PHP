@@ -6,7 +6,7 @@ if (! ctype_digit($port) || (int) $port < 1024 || (int) $port > 65535) {
     fwrite(STDERR, "Port must be 1024..65535\n");
     exit(1);
 }
-$args = [PHP_BINARY, '-d', 'upload_max_filesize=6M', '-d', 'post_max_size=7M'];
+$args = [PHP_BINARY, '-d', 'upload_max_filesize=6M', '-d', 'post_max_size=55M'];
 if (PHP_OS_FAMILY === 'Windows' && ! extension_loaded('zip')) {
     array_push($args, '-d', 'extension=zip');
 }

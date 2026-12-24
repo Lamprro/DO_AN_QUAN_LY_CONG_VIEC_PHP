@@ -279,14 +279,14 @@
                     
                     {{-- Dropzone Area --}}
                     <div class="file-dropzone" id="file-dropzone">
-                        <input type="file" name="files[]" id="task-files" class="task-file-input" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.docx,.xlsx" multiple required>
+                        <input type="file" name="files[]" id="task-files" data-max-kb="{{ config('tasks.attachment_max_kb') }}" class="task-file-input" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.docx,.xlsx" multiple required>
                         <div class="dropzone-content">
                             <span class="dropzone-icon" aria-hidden="true">☁️</span>
                             <div class="dropzone-text">
                                 <strong>Kéo & thả tệp / ảnh vào đây</strong>, hoặc <span class="dropzone-browse-link">Chọn từ máy tính</span>
                             </div>
                             <p class="dropzone-hint muted">
-                                Định dạng: PNG, JPG, JPEG, PDF, TXT, CSV, DOCX, XLSX (tối đa 10 tệp cùng lúc, {{ config('tasks.attachment_max_kb', 10240) }} KB/tệp)
+                                Định dạng: PNG, JPG, JPEG, PDF, TXT, CSV, DOCX, XLSX (tối đa 10 tệp cùng lúc, {{ config('tasks.attachment_max_kb') / 1024 }} MB/tệp)
                             </p>
                         </div>
                     </div>

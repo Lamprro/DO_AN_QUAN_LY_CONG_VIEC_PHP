@@ -357,12 +357,15 @@ class TaskWorkflowService
 
     public function removeAttachment(User $actor, Task $task, string $id): void
     {
-        $this->locked($actor, $task, 'attach', function ($task) use ($actor, $id) {
+        $path = $this->locked($actor, $task, 'attach', function ($task) use ($actor, $id) {
             $attachment = $task->activities()->where('type', 'ATTACHMENT')->findOrFail($id);
             abort_unless($attachment->actor_id === $actor->id || $this->tasks->scope($actor, $task->workspace, $task->project, 'task.assign'), 403);
             $attachment->delete();
             $this->history->record($actor, $task, 'task.file_removed', ['activity_id' => $id]);
+
+            return $attachment->data['path'];
         });
+        Storage::disk('task_files')->delete($path);
     }
 
     /** Who may be mentioned on / watch a task: active members that can view it. */

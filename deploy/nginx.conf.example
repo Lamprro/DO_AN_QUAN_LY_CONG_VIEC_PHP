@@ -18,7 +18,7 @@ server {
     index index.php;
     ssl_certificate /etc/letsencrypt/live/work.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/work.example.com/privkey.pem;
-    client_max_body_size 12m;
+    client_max_body_size 55m;
     # Authentication links contain secrets. Do not log query strings or reset/invitation path tokens.
     access_log /var/log/nginx/work-management.access.log wm_safe;
     location / { try_files $uri $uri/ /index.php?$query_string; }

@@ -10,7 +10,7 @@ class TaskAttachmentRequest extends FormRequest
 {
     public function rules(): array
     {
-        $maxKb = (int) config('tasks.attachment_max_kb', 10240);
+        $maxKb = (int) config('tasks.attachment_max_kb');
 
         return [
             'file' => ['nullable', 'file', 'max:'.$maxKb, new AttachmentFormat],

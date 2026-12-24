@@ -45,7 +45,7 @@
         queueList.innerHTML = '';
 
         let totalBytes = 0;
-        const maxFileBytes = 10 * 1024 * 1024; // 10MB limit
+        const maxFileBytes = Number(fileInput.dataset.maxKb) * 1024;
 
         selectedFiles.forEach((file, index) => {
           totalBytes += file.size;
@@ -88,7 +88,7 @@
           sub.className = 'queue-item-sub';
           sub.innerHTML = `
             <span>${formatBytes(file.size)}</span>
-            ${isOverSize ? '<span style="color: var(--danger); font-weight: 700;">(Quá 10MB)</span>' : '<span style="color: #10b981;">✓ Sẵn sàng</span>'}
+            ${isOverSize ? `<span style="color: var(--danger); font-weight: 700;">(Quá ${formatBytes(maxFileBytes)})</span>` : '<span style="color: #10b981;">✓ Sẵn sàng</span>'}
           `;
 
           meta.append(nameEl, sub);

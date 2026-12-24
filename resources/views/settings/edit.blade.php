@@ -3,7 +3,7 @@
     <div>
         <p class="eyebrow">PREFERENCES</p>
         <h1 style="margin: 0;">Cấu hình cá nhân & Tùy chọn</h1>
-        <p class="muted" style="margin-top: 0.25rem;">Tùy chỉnh giao diện, ngôn ngữ hiển thị và kênh thông báo</p>
+        <p class="muted" style="margin-top: 0.25rem;">Tùy chỉnh giao diện và kênh thông báo</p>
     </div>
 </div>
 
@@ -35,6 +35,9 @@
                     <input type="checkbox" name="notifications[email]" value="1" @checked(old('notifications.email',$settings['notifications']['email']))>
                     <span>Nhận thông báo qua email ({{ auth()->user()->email }})</span>
                 </label>
+                @unless($settings['notifications']['email'])
+                    <p class="muted" style="font-size: 0.85rem; margin: 0.5rem 0 0;">Email đang tắt. Đánh dấu ô trên rồi bấm Lưu cấu hình để nhận nhắc hạn, giao việc và duyệt việc qua email.</p>
+                @endunless
             </div>
 
             <button type="submit">Lưu cấu hình</button>

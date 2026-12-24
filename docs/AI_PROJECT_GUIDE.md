@@ -84,9 +84,9 @@ DONE/CANCELLED → TODO (mở lại)
 
 **Lịch.** Loại `TASK_BLOCK`, `MEETING`, `BUSY`, `NOTE`, `EXTRA_AVAILABLE`. Đề xuất lịch nhóm là một dòng `calendar_events` có `proposed_by`; chỉ hiện trên lịch khi người nhận chấp nhận.
 
-**Kế hoạch.** Nháp → đề xuất → duyệt → áp dụng. Bản đã áp dụng là bất biến; muốn đổi thì tạo phiên bản mới. AI chỉ tạo đề xuất, không tự áp dụng.
+**Kế hoạch.** Nháp → đề xuất → duyệt → áp dụng. Bản đã áp dụng là bất biến; muốn đổi thì tạo phiên bản mới. AI chỉ tạo đề xuất, không tự áp dụng. Việc cha trong kế hoạch có thể là GROUP hoặc WORK; task có việc cha nằm ngoài kế hoạch thì giữ nguyên việc cha khi áp dụng. Tự xếp lịch chỉ xếp việc không có việc con trong kế hoạch.
 
-**Thông báo.** Mọi thông báo đi qua `NotificationService::direct()`. Mỗi người bật/tắt kênh trong ứng dụng và email ở Cài đặt. Email được xếp vào queue.
+**Thông báo.** Mọi thông báo đi qua `NotificationService::direct()`. Mỗi người bật/tắt kênh trong ứng dụng và email ở Cài đặt. Email được xếp vào queue. Email mặc định bật với tài khoản mới; tài khoản tạo trước 24/12/2026 đã lưu giá trị tắt nên phải tự bật.
 
 **Google Calendar.** Một chiều, từ ứng dụng sang lịch chính của người dùng. `AppServiceProvider` bắt sự kiện lưu/xóa `CalendarEvent` rồi xếp job; job đọc lại dòng hiện tại nên chạy lại nhiều lần vẫn đúng. ID sự kiện trên Google là UUID của ta bỏ dấu gạch.
 

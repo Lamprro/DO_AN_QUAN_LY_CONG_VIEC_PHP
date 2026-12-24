@@ -98,6 +98,9 @@ class TaskWorkflowService
         if ($to === 'DONE' && $task->children()->whereNull('archived_at')->whereNotIn('status', ['DONE', 'CANCELLED'])->exists()) {
             return 'Cần hoàn thành hoặc hủy các việc con trước.';
         }
+        if ($to === 'TODO' && $task->parent?->task_type->value === 'WORK' && $task->parent->status->value === 'DONE') {
+            return 'Cần mở lại việc cha '.$task->parent->code.' trước.';
+        }
         if ($to === 'REVIEW' && ! $task->reviewer_id && $task->workspace->owner_id !== $actor->id) {
             return 'Cần phân công người duyệt trước khi nộp duyệt.';
         }

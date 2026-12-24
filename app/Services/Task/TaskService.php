@@ -132,6 +132,9 @@ class TaskService
             if ((bool) $task->archived_at === ! $restore) {
                 return;
             }
+            if ($restore && $task->parent?->task_type->value === 'WORK' && $task->parent->status->value === 'DONE' && ! in_array($task->status->value, ['DONE', 'CANCELLED'], true)) {
+                throw ValidationException::withMessages(['task' => 'Cần mở lại việc cha '.$task->parent->code.' trước khi khôi phục việc con chưa xong.']);
+            }
             $task->update(['archived_at' => $restore ? null : now()]);
             $this->history->record($actor, $task, $restore ? 'task.restored' : 'task.archived');
         });

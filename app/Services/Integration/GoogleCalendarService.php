@@ -8,7 +8,9 @@ use App\Jobs\SyncGoogleCalendar;
 use App\Models\CalendarEvent;
 use App\Models\IntegrationConnection;
 use App\Models\User;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 
@@ -34,6 +36,11 @@ class GoogleCalendarService
         return IntegrationConnection::where('user_id', $userId)->where('provider', IntegrationProvider::GOOGLE_CALENDAR)->first();
     }
 
+    public function active(string $userId): bool
+    {
+        return $this->connection($userId)?->status === IntegrationStatus::ACTIVE;
+    }
+
     public function authorizationUrl(string $state): string
     {
         abort_unless($this->configured(), 503, 'Chưa cấu hình GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET.');
@@ -52,8 +59,12 @@ class GoogleCalendarService
     /** @return int number of upcoming events queued */
     public function connect(User $user, string $code): int
     {
-        $response = $this->token(['grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => route('settings.google.callback')]);
-        if (! $response->successful() || ! $response->json('refresh_token')) {
+        try {
+            $response = $this->token(['grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => route('settings.google.callback')]);
+        } catch (ConnectionException) {
+            $response = null;
+        }
+        if (! $response?->successful() || ! $response->json('refresh_token')) {
             throw ValidationException::withMessages(['google' => 'Google không cấp quyền truy cập lịch. Hãy kết nối lại.'])
                 ->redirectTo(route('settings.edit'));
         }
@@ -84,7 +95,7 @@ class GoogleCalendarService
     /** Called for every saved/deleted calendar row (AppServiceProvider). */
     public function queue(CalendarEvent $event): void
     {
-        if (! $event->status->isProposalOnly() && $this->connection($event->user_id)?->status === IntegrationStatus::ACTIVE) {
+        if (! $event->status->isProposalOnly() && $this->active($event->user_id)) {
             SyncGoogleCalendar::dispatch($event->user_id, $event->id);
         }
     }
@@ -102,7 +113,7 @@ class GoogleCalendarService
         if (! $event || $event->status->value === 'cancelled') {
             $response = $http->delete($url);
             if (! in_array($response->status(), [404, 410], true)) {
-                $response->throw();
+                $this->assertAccepted($connection, $response);
             }
 
             return;
@@ -111,6 +122,15 @@ class GoogleCalendarService
         $response = $http->put($url, $payload);
         if ($response->status() === 404) {
             $response = $http->post(self::EVENTS_URL, ['id' => str_replace('-', '', $eventId)] + $payload);
+        }
+        $this->assertAccepted($connection, $response);
+    }
+
+    /** A 401 means the token was revoked early: the job's next attempt refreshes it or marks the connection expired. */
+    private function assertAccepted(IntegrationConnection $connection, Response $response): void
+    {
+        if ($response->status() === 401) {
+            $connection->update(['expires_at' => null]);
         }
         $response->throw();
     }

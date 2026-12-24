@@ -114,6 +114,9 @@ class TimeTrackingService
             if ($end->lte($start) || $end->gt(now())) {
                 throw ValidationException::withMessages(['ended_at' => 'Kết thúc phải sau bắt đầu và không ở tương lai.']);
             }
+            if ($end->gt($start->addDay())) {
+                throw ValidationException::withMessages(['ended_at' => 'Một phiên giờ tối đa 24 giờ.']);
+            }
             if (TimeEntry::where('user_id', $actor->id)
                 ->whereKeyNot($entry->id)
                 ->where('started_at', '<', $end)

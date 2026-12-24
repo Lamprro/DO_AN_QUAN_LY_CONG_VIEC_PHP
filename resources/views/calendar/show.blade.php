@@ -52,7 +52,7 @@
 
             @if($event->all_day)
                 <div style="font-size: 0.8125rem; color: var(--color-text-muted); padding-left: 2rem;">
-                    📅 Sự kiện cả ngày: {{ $event->starts_at->setTimezone($event->timezone)->format('d/m/Y') }} → {{ $event->ends_at->setTimezone($event->timezone)->format('d/m/Y') }}
+                    📅 Sự kiện cả ngày: {{ $event->starts_at->setTimezone($event->timezone)->format('d/m/Y') }} → {{ $event->ends_at->setTimezone($event->timezone)->subDay()->format('d/m/Y') }}
                 </div>
             @endif
 

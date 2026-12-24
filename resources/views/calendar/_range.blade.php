@@ -28,7 +28,7 @@
             <a href="{{ request()->fullUrlWithQuery(['view' => $key, 'from' => null, 'to' => null]) }}"
                @if($isActive) aria-current="page" @endif
                class="{{ $isActive ? 'active' : '' }}"
-               style="padding: 0.5rem 0.85rem; font-size: 0.825rem; font-weight: 650; text-decoration: none; border-right: 1px solid var(--border); transition: all 0.15s; {{ $isActive ? 'background: var(--primary) !important; color: #ffffff !important;' : 'background: transparent; color: var(--text) !important;' }}">
+               style="padding: 0.5rem 0.85rem; font-size: 0.825rem; font-weight: 650; text-decoration: none; border-right: 1px solid var(--border); transition: all 0.15s; {{ $isActive ? 'background: var(--button-primary, var(--primary)) !important; color: #ffffff !important;' : 'background: transparent; color: var(--text) !important;' }}">
                 {{ $label }}
             </a>
         @endforeach

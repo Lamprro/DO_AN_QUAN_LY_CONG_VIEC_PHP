@@ -90,7 +90,7 @@
                     <h2 style="margin: 0; font-size: 1.25rem; font-weight: 750; color: var(--text); display: flex; align-items: center; gap: 8px;">
                         <span>📅 Lịch trình ngày {{ $dayCarbon->format('d/m/Y') }}</span>
                         @if($isToday)
-                            <span class="badge" style="background: var(--primary); color: #fff; font-size: 0.75rem; font-weight: 700;">Hôm nay</span>
+                            <span class="badge" style="background: var(--button-primary, var(--primary)); color: #fff; font-size: 0.75rem; font-weight: 700;">Hôm nay</span>
                         @endif
                     </h2>
                     <p class="muted" style="margin: 4px 0 0; font-size: 0.85rem;">
@@ -292,7 +292,7 @@
                             @if($dCarbon)
                                 <div style="display: flex; align-items: center; gap: 6px;">
                                     @if($isToday)
-                                        <span class="jira-today-badge" style="border-radius: 5px; padding: 2px 7px; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
+                                        <span class="jira-today-badge" style="white-space: nowrap; border-radius: 5px; padding: 2px 7px; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
                                             <span>{{ $dCarbon->format('d') }}</span>
                                             <span style="font-size: 9.5px; font-weight: 700; opacity: 0.9;">Hôm nay</span>
                                         </span>
@@ -390,7 +390,7 @@
                                                 @endif
                                             </a>
                                             <span style="font-size: 10px; color: var(--text-muted); font-weight: 600; white-space: nowrap;">
-                                                {{ $item['starts_at']->format('H:i') }}
+                                                {{ ($item['all_day'] ?? false) ? 'Cả ngày' : $item['starts_at']->format('H:i') }}
                                             </span>
                                         </div>
                                     </div>

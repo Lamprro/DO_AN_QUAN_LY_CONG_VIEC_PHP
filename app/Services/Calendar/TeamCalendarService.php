@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Services\Notification\NotificationService;
 use App\Support\LocalTime;
+use App\Support\UiLabels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -54,7 +55,7 @@ class TeamCalendarService
             $start = LocalTime::parse($data['starts_at'], $data['timezone'], false);
             $end = LocalTime::parse($data['ends_at'], $data['timezone'], false);
             if ($start->isPast() || $end->lte($start) || $end->gt($start->addDay())) {
-                throw ValidationException::withMessages(['starts_at' => 'Chọn giờ tương lai, kết thúc sau bắt đầu và tối đa24 giờ.']);
+                throw ValidationException::withMessages(['starts_at' => 'Chọn giờ tương lai, kết thúc sau bắt đầu và tối đa 24 giờ.']);
             }
             $proposal = CalendarEvent::create([
                 'workspace_id' => $workspace->id,
@@ -137,7 +138,7 @@ class TeamCalendarService
             }
             $other = User::find($actor->id === $proposal->user_id ? $proposal->proposed_by : $proposal->user_id);
             if ($other && $this->calendars->scope($other, $proposal->workspace, $proposal->project) && (! $proposal->task_id || $proposal->task && Gate::forUser($other)->allows('view', $proposal->task))) {
-                $this->notifications->direct($other, $proposal->workspace, $proposal->project, 'calendar.responded', 'Đề xuất lịch đã được xử lý', $proposal->title.' · '.$proposal->status->value, $this->notificationKey($proposal), $proposal->task);
+                $this->notifications->direct($other, $proposal->workspace, $proposal->project, 'calendar.responded', 'Đề xuất lịch đã được xử lý', $proposal->title.' · '.($proposal->status === CalendarEventStatus::PLANNED ? 'Đã chấp nhận' : UiLabels::text($proposal->status)), $this->notificationKey($proposal), $proposal->task);
             }
         }, 3);
     }

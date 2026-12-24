@@ -11,6 +11,7 @@ use App\Models\Workspace;
 use App\Services\Calendar\CalendarPageData;
 use App\Services\Calendar\CalendarService;
 use App\Services\Calendar\TeamCalendarService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -58,8 +59,11 @@ class CalendarController extends Controller
         }
 
         if ($request->filled('date')) {
-            $prefill['starts_at'] = $request->query('date').'T09:00';
-            $prefill['ends_at'] = $request->query('date').'T10:00';
+            $date = $request->query('date');
+            // The end date of an all-day event is exclusive.
+            [$prefill['starts_at'], $prefill['ends_at']] = $request->boolean('all_day')
+                ? [$date, CarbonImmutable::parse($date)->addDay()->format('Y-m-d')]
+                : [$date.'T09:00', $date.'T10:00'];
         }
 
         return view('calendar.form', $context + ['prefill' => $prefill]);

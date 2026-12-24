@@ -46,7 +46,7 @@
 
     <section class="card" data-page="settings-google" style="margin: 0; border-top: 4px solid #16a34a;">
         <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem;">📅 Google Calendar</h2>
-        <p class="muted" style="font-size: 0.85rem;">Lịch của bạn trong ứng dụng được tự động đưa sang Google Calendar khi tạo, sửa, hủy hoặc xóa. Thay đổi trên Google không cập nhật ngược lại.</p>
+        <p class="muted" style="font-size: 0.85rem;">Lịch của bạn trong ứng dụng được tự động đưa sang Google Calendar khi tạo, sửa, hủy hoặc xóa. Thay đổi trên Google không cập nhật ngược lại. Lịch bị xóa trong lúc mất kết nối phải tự xóa trên Google.</p>
         @error('google')<p class="errors" role="alert">{{ $message }}</p>@enderror
         @if(! $googleConfigured)
             <p>Hệ thống chưa cấu hình Google Calendar.</p>

@@ -13,6 +13,9 @@
             </h1>
             @php($allDay = (bool) old('all_day', request('all_day', $event?->all_day ?? false)))
             @php($zone = $event?->timezone ?? auth()->user()->timezone)
+            @php($eventEnd = $event?->ends_at->setTimezone($zone))
+            {{-- The end date of an all-day event is exclusive: switching a timed event suggests the next day. --}}
+            @php($eventEnd = $eventEnd && $allDay && ! $event->all_day ? $eventEnd->subSecond()->addDay() : $eventEnd)
             <div style="display: inline-flex; background: var(--color-surface-hover); padding: 0.25rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
                 <a href="{{ request()->fullUrlWithQuery(['all_day' => 0]) }}" class="button {{ !$allDay ? '' : 'secondary' }}" style="padding: 0.3125rem 0.75rem; font-size: 0.8125rem; text-decoration: none; border-radius: var(--radius-xs);">
                     Giờ cụ thể
@@ -34,7 +37,7 @@
 
             <x-input name="title" label="Tiêu đề sự kiện" :value="$event?->title ?? ($prefill['title'] ?? '')" required maxlength="200" placeholder="Ví dụ: Họp Sprint Review, Lập kế hoạch dự án..." />
 
-            <x-textarea name="description" label="Nội dung chi tiết" :value="$event?->description ?? ''" placeholder="Mục tiêu buổi họp, link meet, tài liệu đính kèm..." />
+            <x-textarea name="description" maxlength="16000" label="Nội dung chi tiết" :value="$event?->description ?? ''" placeholder="Mục tiêu buổi họp, link meet, tài liệu đính kèm..." />
 
             @if($event)
                 <input type="hidden" name="event_type" value="{{ $event->event_type->value }}">
@@ -96,8 +99,11 @@
 
                 <x-input name="starts_at" label="Thời gian bắt đầu" :type="$allDay ? 'date' : 'datetime-local'" :value="$event?->starts_at->setTimezone($zone)->format($allDay ? 'Y-m-d' : 'Y-m-d\TH:i') ?? ($prefill['starts_at'] ?? '')" required />
 
-                <x-input name="ends_at" label="Thời gian kết thúc" :type="$allDay ? 'date' : 'datetime-local'" :value="$event?->ends_at->setTimezone($zone)->format($allDay ? 'Y-m-d' : 'Y-m-d\TH:i') ?? ($prefill['ends_at'] ?? '')" required />
+                <x-input name="ends_at" label="Thời gian kết thúc" :type="$allDay ? 'date' : 'datetime-local'" :value="$eventEnd?->format($allDay ? 'Y-m-d' : 'Y-m-d\TH:i') ?? ($prefill['ends_at'] ?? '')" required />
             </div>
+            @if($allDay)
+                <p class="muted" style="margin: 0; font-size: 0.8125rem;">Ngày kết thúc không tính vào sự kiện. Sự kiện một ngày thì chọn ngày kết thúc là hôm sau.</p>
+            @endif
 
             <div style="background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.875rem 1rem;">
                 <input type="hidden" name="is_busy" value="0">

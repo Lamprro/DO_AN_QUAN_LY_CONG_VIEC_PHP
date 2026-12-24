@@ -74,8 +74,8 @@ class TimeTrackingController extends Controller
         $validated = $request->validate([
             'version' => 'required|string|size:64',
             'timezone' => 'required|timezone',
-            'started_at' => 'required|date_format:Y-m-d\TH:i:s',
-            'ended_at' => 'required|date_format:Y-m-d\TH:i:s',
+            'started_at' => 'required|date_format:Y-m-d\TH:i:s|after_or_equal:2000-01-01',
+            'ended_at' => 'required|date_format:Y-m-d\TH:i:s|after_or_equal:2000-01-01',
             'note' => 'nullable|string|max:2000',
             'reason' => 'required|string|min:3|max:2000',
         ]);

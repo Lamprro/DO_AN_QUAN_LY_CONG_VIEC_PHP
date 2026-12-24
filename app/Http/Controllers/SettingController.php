@@ -31,6 +31,9 @@ class SettingController extends Controller
 
     public function connectGoogle(Request $request)
     {
+        if (! $this->google->configured()) {
+            return to_route('settings.edit')->withErrors(['google' => 'Hệ thống chưa cấu hình Google Calendar.']);
+        }
         $request->session()->put('google_oauth_state', $state = Str::random(40));
 
         return redirect()->away($this->google->authorizationUrl($state));
@@ -49,6 +52,9 @@ class SettingController extends Controller
 
     public function syncGoogle(Request $request)
     {
+        if (! $this->google->active($request->user()->id)) {
+            return to_route('settings.edit')->withErrors(['google' => 'Chưa kết nối Google Calendar hoặc quyền đã hết hiệu lực. Hãy kết nối lại.']);
+        }
         $count = $this->google->syncUpcoming($request->user());
 
         return back()->with('success', "Đang đồng bộ {$count} lịch sắp tới sang Google Calendar.");

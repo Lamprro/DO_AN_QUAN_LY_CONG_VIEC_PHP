@@ -43,6 +43,9 @@
                 @foreach($navigation['ticks'] as $tick)
                     <span style="left: {{ $tick['offset'] }}%;">{{ $tick['label'] }}</span>
                 @endforeach
+                @if($navigation['nowPercent'] !== null)
+                    <div class="timeline-now" style="left: {{ $navigation['nowPercent'] }}%;"><span>Hiện tại</span></div>
+                @endif
             </div>
 
             @forelse($groups as $group)
@@ -78,9 +81,7 @@
                         @endforeach
 
                         @if($navigation['nowPercent'] !== null)
-                            <span class="timeline-now" style="left: {{ $navigation['nowPercent'] }}%;" title="Thời điểm hiện tại">
-                                <span>Hiện tại</span>
-                            </span>
+                            <span class="timeline-now" style="left: {{ $navigation['nowPercent'] }}%;" title="Thời điểm hiện tại"></span>
                         @endif
                     </div>
                 </div>

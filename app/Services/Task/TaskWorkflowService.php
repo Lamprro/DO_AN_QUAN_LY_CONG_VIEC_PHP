@@ -2,6 +2,7 @@
 
 namespace App\Services\Task;
 
+use App\Authorization\ProjectAccess;
 use App\Authorization\TaskAccess;
 use App\Models\Task;
 use App\Models\TaskActivity;
@@ -11,6 +12,7 @@ use App\Models\TaskWatcher;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -20,7 +22,7 @@ use Throwable;
 
 class TaskWorkflowService
 {
-    public function __construct(private TaskHistory $history, private TaskTreeService $tree, private TaskAccess $tasks, private TaskParticipants $participants) {}
+    public function __construct(private TaskHistory $history, private TaskTreeService $tree, private TaskAccess $tasks, private ProjectAccess $projects) {}
 
     public function locked(User $actor, Task $task, string $ability, callable $action): mixed
     {
@@ -228,7 +230,7 @@ class TaskWorkflowService
     public function comment(User $actor, Task $task, array $data, ?string $id = null, bool $delete = false): void
     {
         $this->locked($actor, $task, 'comment', function ($task) use ($actor, $data, $id, $delete) {
-            $mentions = ! $id && ! $delete ? $this->participants->mentions($task, $data['mentions'] ?? []) : [];
+            $mentions = ! $id && ! $delete ? $this->mentions($task, $data['mentions'] ?? []) : [];
             if ($id) {
                 $activity = $task->activities()->where('type', 'COMMENT')->findOrFail($id);
                 abort_unless($activity->actor_id === $actor->id || $delete && $this->tasks->scope($actor, $task->workspace, $task->project, 'task.assign'), 403);
@@ -260,7 +262,7 @@ class TaskWorkflowService
 
     public function collaborationData(Task $task): array
     {
-        $people = $this->participants->people($task);
+        $people = $this->people($task);
         $watchers = TaskWatcher::where('task_id', $task->id)->with('user')->get()->filter(fn ($w) => $people->contains('user_id', $w->user_id));
 
         return [
@@ -280,7 +282,7 @@ class TaskWorkflowService
                 if ($task->archived_at || ! $this->tasks->projectWritable($task->project)) {
                     throw ValidationException::withMessages(['watcher' => 'Không thêm theo dõi vào dữ liệu đã lưu trữ.']);
                 }
-                $this->participants->mentions($task, [$userId]);
+                $this->mentions($task, [$userId]);
                 if (TaskWatcher::where('task_id', $task->id)->count() >= 100 && ! TaskWatcher::where('task_id', $task->id)->where('user_id', $userId)->exists()) {
                     throw ValidationException::withMessages(['watcher' => 'Tối đa 100 người theo dõi mỗi task.']);
                 }
@@ -358,5 +360,22 @@ class TaskWorkflowService
             $attachment->delete();
             $this->history->record($actor, $task, 'task.file_removed', ['activity_id' => $id]);
         });
+    }
+
+    /** Who may be mentioned on / watch a task: active members that can view it. */
+    private function people(Task $task): Collection
+    {
+        return $this->projects->eligibleMembers($task->workspace, $task->project)
+            ->filter(fn ($member) => Gate::forUser($member->user)->allows('view', $task));
+    }
+
+    private function mentions(Task $task, array $ids): array
+    {
+        $ids = array_values(array_unique($ids));
+        if (count($ids) > 20 || array_diff($ids, $this->people($task)->pluck('user_id')->all())) {
+            throw ValidationException::withMessages(['mentions' => 'Chỉ nhắc tên tối đa 20 thành viên đang có quyền xem task.']);
+        }
+
+        return $ids;
     }
 }

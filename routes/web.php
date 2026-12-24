@@ -39,6 +39,10 @@ Route::middleware(['auth', 'active.user', RequireVerifiedAccount::class])->group
     // Account-level pages (not tied to one workspace).
     Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
     Route::patch('/settings', [SettingController::class, 'update'])->name('settings.update');
+    Route::get('/settings/google/connect', [SettingController::class, 'connectGoogle'])->name('settings.google.connect');
+    Route::get('/settings/google/callback', [SettingController::class, 'googleCallback'])->name('settings.google.callback');
+    Route::post('/settings/google/sync', [SettingController::class, 'syncGoogle'])->middleware('throttle:3,1,google-sync')->name('settings.google.sync');
+    Route::delete('/settings/google', [SettingController::class, 'disconnectGoogle'])->name('settings.google.disconnect');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');

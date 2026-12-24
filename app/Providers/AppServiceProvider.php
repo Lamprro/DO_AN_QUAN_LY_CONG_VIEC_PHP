@@ -27,6 +27,7 @@ use App\Policies\WorkspacePolicy;
 use App\Services\Ai\Contracts\AiProvider;
 use App\Services\Ai\Providers\GeminiAiProvider;
 use App\Services\Ai\Providers\HttpAiProvider;
+use App\Services\Integration\GoogleCalendarService;
 use App\View\Composers\LayoutComposer;
 use App\View\Composers\ScopeLinksComposer;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -87,6 +88,9 @@ class AppServiceProvider extends ServiceProvider
             $model::saved(fn () => $this->flushPermissionCache());
             $model::deleted(fn () => $this->flushPermissionCache());
         }
+        $syncGoogle = fn (CalendarEvent $event) => $this->app->make(GoogleCalendarService::class)->queue($event);
+        CalendarEvent::saved($syncGoogle);
+        CalendarEvent::deleted($syncGoogle);
     }
 
     private function flushPermissionCache(): void

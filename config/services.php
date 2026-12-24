@@ -14,6 +14,12 @@ return [
     |
     */
 
+    // Google Calendar sync; the redirect URI to register is APP_URL/settings/google/callback.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

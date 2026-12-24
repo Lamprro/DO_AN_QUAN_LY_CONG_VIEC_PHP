@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** GitHub: one per project (workspace_id set). Google Calendar: one per user (workspace_id null). */
 class IntegrationConnection extends DomainModel
 {
     protected $fillable = ['workspace_id', 'user_id', 'provider', 'account_ref', 'credentials_encrypted', 'scopes', 'status', 'expires_at'];

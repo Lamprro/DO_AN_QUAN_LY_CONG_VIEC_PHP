@@ -51,6 +51,24 @@
         </form>
     </section>
 
+    <section class="card" data-page="settings-google" style="margin: 0; border-top: 4px solid #16a34a;">
+        <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem;">📅 Google Calendar</h2>
+        <p class="muted" style="font-size: 0.85rem;">Lịch của bạn trong ứng dụng được tự động đưa sang Google Calendar khi tạo, sửa, hủy hoặc xóa. Thay đổi trên Google không cập nhật ngược lại.</p>
+        @error('google')<p class="errors" role="alert">{{ $message }}</p>@enderror
+        @if(! $googleConfigured)
+            <p>Hệ thống chưa cấu hình Google Calendar.</p>
+        @elseif($googleConnection?->status->value === 'active')
+            <p><strong>Đã kết nối</strong> từ {{ $googleConnection->created_at->setTimezone(auth()->user()->timezone)->format('d/m/Y H:i') }}.</p>
+            <div class="actions">
+                <form method="POST" action="{{ route('settings.google.sync') }}" data-form="google-sync">@csrf<button type="submit">Đồng bộ lại lịch sắp tới</button></form>
+                <form method="POST" action="{{ route('settings.google.disconnect') }}" data-form="google-disconnect">@csrf @method('DELETE')<button type="submit" class="button secondary">Ngắt kết nối</button></form>
+            </div>
+        @else
+            @if($googleConnection)<p>Quyền truy cập đã hết hiệu lực, cần kết nối lại.</p>@endif
+            <a class="button" href="{{ route('settings.google.connect') }}">Kết nối Google Calendar</a>
+        @endif
+    </section>
+
     <section class="card" style="margin: 0; border-top: 4px solid #0284c7;">
         <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem;">🕒 Khung giờ mặc định toàn hệ thống</h2>
         <p class="muted" style="font-size: 0.85rem; margin-bottom: 0.5rem;">

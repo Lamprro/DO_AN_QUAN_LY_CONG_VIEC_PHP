@@ -238,7 +238,7 @@
                     @if($deletable)
                         <details>
                             <summary class="jira-overdue">Xóa công việc nháp</summary>
-                            <p class="muted">Chỉ xóa được công việc chưa bắt đầu, chưa từng có lịch sử hoặc dữ liệu liên quan.</p>
+                            <p class="muted">Chỉ xóa được công việc chưa bắt đầu, không có việc con, trao đổi, lịch hoặc dữ liệu liên quan.</p>
                             <form method="POST" action="{{ route($routePrefix.'.destroy', [...$routeParams, $task]) }}" data-form="task-delete" data-confirm="Xóa vĩnh viễn công việc nháp này?">
                                 @csrf
                                 @method('DELETE')

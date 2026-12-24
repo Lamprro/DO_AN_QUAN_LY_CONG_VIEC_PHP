@@ -143,17 +143,12 @@ class TaskService
             Workspace::lockForUpdate()->findOrFail($workspace->id);
             $task = $workspace->tasks()->where('project_id', $project?->id)->lockForUpdate()->findOrFail($task->id);
             Gate::forUser($actor)->authorize('delete', $task);
-            if ($task->status->value !== 'TODO' || $task->started_at || $task->completed_at) {
-                throw ValidationException::withMessages(['task' => 'Task đã hoạt động; hãy dùng lưu trữ.']);
+            if (! $task->isUntouchedDraft()) {
+                throw ValidationException::withMessages(['task' => 'Task đã hoạt động hoặc có dữ liệu liên quan; hãy dùng lưu trữ.']);
             }
-            foreach (['children', 'blockers', 'incomingDependencies', 'outgoingDependencies', 'calendarEvents', 'timeEntries'] as $relation) {
-                if ($task->{$relation}()->exists()) {
-                    throw ValidationException::withMessages(['task' => 'Task có dữ liệu liên quan; hãy dùng lưu trữ.']);
-                }
-            }
-            if ($task->activities()->withTrashed()->exists() || DB::table('github_logs')->where('task_id', $task->id)->exists() || DB::table('notifications')->where('task_id', $task->id)->exists()) {
-                throw ValidationException::withMessages(['task' => 'Task có lịch sử; hãy dùng lưu trữ.']);
-            }
+            // Only the draft's own create/edit history and its notifications are left; both reference the task.
+            DB::table('notifications')->where('task_id', $task->id)->delete();
+            DB::table('task_activities')->where('task_id', $task->id)->delete();
             $task->delete();
             $this->tree->sync($actor, $task);
         });

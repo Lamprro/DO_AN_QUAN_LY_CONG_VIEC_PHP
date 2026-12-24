@@ -9,6 +9,7 @@ use App\Models\Concerns\HasEditRevision;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Task extends DomainModel
 {
@@ -106,6 +107,25 @@ class Task extends DomainModel
     public function timeEntries(): HasMany
     {
         return $this->hasMany(TimeEntry::class, 'task_id');
+    }
+
+    /** Never started and nothing attached beyond its own create/edit history: may be deleted for good. */
+    public function isUntouchedDraft(): bool
+    {
+        if ($this->status !== TaskStatus::TODO || $this->started_at || $this->completed_at) {
+            return false;
+        }
+        foreach (['children', 'blockers', 'incomingDependencies', 'outgoingDependencies', 'timeEntries'] as $relation) {
+            if ($this->{$relation}()->exists()) {
+                return false;
+            }
+        }
+
+        return ! $this->activities()->withTrashed()->where(fn ($q) => $q->whereNull('event_type')->orWhereNotIn('event_type', ['task.created', 'task.updated', 'task.deadline_changed']))->exists()
+            // Raw query: pending team-calendar proposals are hidden by the CalendarEvent scope.
+            && ! DB::table('calendar_events')->where('task_id', $this->id)->exists()
+            && ! DB::table('github_logs')->where('task_id', $this->id)->exists()
+            && ! DB::table('task_reminders')->where('task_id', $this->id)->exists();
     }
 
     /** Query filter only; callers must still authorize access. */

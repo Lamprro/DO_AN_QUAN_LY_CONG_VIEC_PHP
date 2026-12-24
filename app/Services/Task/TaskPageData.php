@@ -195,7 +195,7 @@ class TaskPageData
             'candidates' => $all->filter(fn ($t) => $t->id !== $task->id && $t->task_type->value !== 'GROUP' && ! $t->archived_at),
             'progress' => $this->tree->progress($this->tree->descendants($task, $all)),
             'subtasks' => $all->where('parent_task_id', $task->id)->sortBy('sort_order'),
-            'deletable' => $task->status->value === 'TODO' && ! $task->started_at && ! $task->completed_at && ! $task->activities()->withTrashed()->exists(),
+            'deletable' => $task->isUntouchedDraft(),
             'deadlineInsight' => $this->service->deadlineInsight($task),
             'workflowUi' => $this->workflow->availability($actor, $task),
             'statusOptions' => $this->workflow->options($actor, $task),

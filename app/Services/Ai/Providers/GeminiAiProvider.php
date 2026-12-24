@@ -29,7 +29,7 @@ class GeminiAiProvider implements AiProvider
         $systemInstruction = match ($run->operation->value) {
             'report' => 'Bạn là chuyên gia phân tích dữ liệu và tiến độ dự án. Hãy đưa ra nhận xét, đánh giá tiến độ và lời khuyên hữu ích bằng tiếng Việt dựa trên dữ liệu báo cáo được cung cấp. Trả về văn bản thuần ngắn gọn, súc tích, chuyên nghiệp.',
             'assistance' => 'Bạn là chuyên gia trợ lý kỹ thuật và quản lý công việc. Hãy phân tích vấn đề đang gặp phải (blocker) và đưa ra các bước gợi ý xử lý cụ thể bằng tiếng Việt.',
-            default => 'Return text containing ONLY valid JSON matching plan_schema. Do not execute actions. Use task_id only for existing context tasks. Never invent user UUIDs. Do not wrap in markdown codeblock.',
+            default => 'Return text containing ONLY valid JSON matching plan_schema and following the context rules. Do not execute actions. Use task_id only for existing context tasks. Never invent user UUIDs. Do not wrap in markdown codeblock.',
         };
         $userPrompt = $run->user_prompt ?? 'Hãy phân tích bối cảnh công việc và đưa ra phản hồi.';
         $contextJson = json_encode($run->context_snapshot, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);

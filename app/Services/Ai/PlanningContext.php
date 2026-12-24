@@ -12,11 +12,13 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Services\Ai\Exceptions\AiProviderUnavailable;
 use App\Services\Planning\PlanService;
+use App\Services\TimeTracking\TimeTrackingService;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class PlanningContext
 {
-    public function __construct(private PlanAccess $plans, private PlanService $planService, private ProjectAccess $projects) {}
+    public function __construct(private PlanAccess $plans, private PlanService $planService, private ProjectAccess $projects, private TimeTrackingService $time) {}
 
     public function capture(User $actor, Workspace $workspace, ?Project $project, ?Plan $base = null): array
     {
@@ -46,16 +48,21 @@ class PlanningContext
             'schema_version' => 1,
             'fingerprint' => $this->planService->fingerprint($actor, $workspace, $project),
             'base_plan_id' => $base?->id,
-            'work_schedule' => config('work_schedule'),
+            'base_plan' => $base ? $this->planService->basePayload($base) : null,
+            'work_schedule' => $this->time->workHoursValues($actor, $workspace->timezone),
             'timezone' => $workspace->timezone,
             'tasks' => $tasks->map(fn ($t) => [
                 'id' => $t->id,
                 'code' => $t->code,
                 'title' => $t->title,
+                'description_excerpt' => Str::limit((string) $t->description, 500),
                 'task_type' => $t->task_type->value,
+                'priority' => $t->priority->value,
                 'status' => $t->status->value,
+                'started' => $t->started_at !== null,
                 'estimate_minutes' => $t->estimate_minutes,
                 'assignee_id' => $t->assignee_id,
+                'reviewer_id' => $t->reviewer_id,
                 'parent_task_id' => $t->parent_task_id,
                 'deadline_at' => $t->deadline_at?->toIso8601String(),
                 'blockers' => $t->blockers->map(fn ($b) => ['reason' => $b->reason, 'status' => $b->status->value])->all(),
@@ -81,7 +88,7 @@ class PlanningContext
                         'task_type' => 'WORK|GROUP|MILESTONE',
                         'priority' => 'low|medium|high|urgent',
                         'estimate_minutes' => 'integer or null (WORK only)',
-                        'parent_ref' => 'optional GROUP ref',
+                        'parent_ref' => 'optional ref of the parent task in this plan',
                         'assignee_id' => 'optional eligible UUID',
                         'reviewer_id' => 'optional reviewer UUID',
                     ],
@@ -100,6 +107,13 @@ class PlanningContext
                         'ends_at' => 'Y-m-dTH:i',
                     ],
                 ],
+            ],
+            'rules' => [
+                'When base_plan is present, start from it: keep its refs and task_ids and change only what the user asked for.',
+                'Only include existing tasks whose status is TODO and started is false.',
+                'For an existing task copy title, priority, estimate_minutes, assignee_id and reviewer_id from tasks unless the user asked to change them; omit description to keep it.',
+                'Set parent_ref when the parent is also in this plan. If the parent is not in this plan omit parent_ref; the task keeps its current parent.',
+                'Slot times use timezone. work_schedule windows use work_schedule.timezone.',
             ],
             'safety' => 'Only requester-owned slots can be applied. Output creates draft only; user approves and applies explicitly. Never invent completed work.',
         ];

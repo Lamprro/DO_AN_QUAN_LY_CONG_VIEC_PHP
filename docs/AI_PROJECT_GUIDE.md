@@ -14,6 +14,7 @@ Cập nhật 24/12/2026. Có thể đưa nguyên file này cho AI khác, hoặc 
 - Laravel 12, PHP ≥ 8.2, Blade, form web với session + CSRF. **Không** có REST API, SPA hay bước build npm.
 - JavaScript thuần trong `public/js`, CSS tĩnh trong `public`.
 - MySQL là cấu hình mặc định; SQLite cho cài nhanh trên máy cá nhân.
+- Schema 33 bảng: 25 nghiệp vụ + 8 hạ tầng Laravel. Chi tiết: [CURRENT_SYSTEM.md](design/CURRENT_SYSTEM.md).
 - Khóa chính UUID. Thời gian lưu UTC, hiển thị theo múi giờ của người dùng.
 - Giao diện và thông báo lỗi bằng tiếng Việt.
 
@@ -41,7 +42,7 @@ Blade: chỉ hiển thị biến được truyền và @can
 
 - Controller không chứa query builder, transaction hay `app()`.
 - Quyền được kiểm một lần: Service kiểm khi ghi, dưới khóa; FormRequest không có `authorize()`.
-- Chuẩn đầy đủ: [ARCHITECTURE.md](ARCHITECTURE.md). Tài liệu cũ mâu thuẫn thì file đó đúng.
+- Chuẩn đầy đủ: [ARCHITECTURE.md](ARCHITECTURE.md). Đưa lên máy chủ: [DEPLOYMENT.md](DEPLOYMENT.md), [PRODUCTION_RUNBOOK.md](PRODUCTION_RUNBOOK.md). Tài liệu cũ mâu thuẫn thì file đó đúng.
 
 | Muốn sửa | Mở trước |
 |---|---|
@@ -75,7 +76,7 @@ DONE/CANCELLED → TODO (mở lại)
 ```
 
 - Vào IN_PROGRESS/REVIEW/DONE cần: không còn blocker mở, việc phụ thuộc trước đã xong.
-- Nộp duyệt cần người duyệt (trừ chủ workspace). Duyệt DONE cần mọi việc con đã xong hoặc hủy.
+- Nộp duyệt cần người duyệt (trừ chủ workspace). Duyệt DONE cần mọi việc con đã xong hoặc hủy. Khi việc cha đã DONE, muốn mở lại hoặc khôi phục việc con chưa xong thì mở lại việc cha trước.
 - Tiến độ và ước lượng chỉ tính `WORK` không còn việc con, để không cộng trùng cha và con.
 - Chỉ xóa hẳn được task nháp: còn TODO, chưa có việc con, trao đổi, tệp, lịch, giờ làm. Còn lại dùng lưu trữ.
 - `planned_start_at` là ngày dự kiến; `started_at` do luồng trạng thái ghi.
@@ -123,7 +124,7 @@ Bộ test: `php artisan test` (SQLite trong bộ nhớ, trong `tests/Feature`).
 - Đợt sửa 24/12/2026 (email, Google Calendar, gộp lớp, các lỗi trong [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md)) **mới soát bằng cách đọc code**, chưa chạy PHP, migration hay test.
 - Hai migration mới nhất cần chạy bằng `php artisan migrate` sau khi sao lưu: `2026_12_12_000001`, `2026_12_24_000001`.
 - Chưa có bằng chứng chạy thật: Gemini, SMTP, Google Calendar, webhook GitHub từ internet, Redis, tải lớn, ghi đồng thời trên MySQL.
-- Chưa làm: bản dịch tiếng Anh (có lựa chọn `en` nhưng chưa dịch), chia sẻ báo cáo cho người khác, khóa tài khoản từ giao diện, CI.
+- Chưa làm: chia sẻ báo cáo cho người khác, khóa tài khoản từ giao diện, CI.
 
 ## 7. Cách làm một thay đổi
 

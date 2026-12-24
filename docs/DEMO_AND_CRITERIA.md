@@ -3,7 +3,7 @@
 Chỉ tiêu | Chỗ triển khai / minh chứng
 ---|---
 PLO1: đối tượng, phạm vi, quy trình | docs/planning/KE_HOACH_TRIEN_KHAI_LARAVEL_MVC_V3.md; workflow phần1–8
-PLO2: ERD, CSDL, migration/relations | docs/design/AI_Work_Management_ERD_V3.drawio, schema-v3.json; app/Models, database/migrations
+PLO2: ERD, CSDL, migration/relations | docs/design/CURRENT_SYSTEM.md, ERD_CURRENT.mmd, schema-current.json (33 bảng; bản V3 là thiết kế ban đầu); app/Models, database/migrations
 PLO2: MVC, phân quyền | routes/web.php + các route module, app/Http/Controllers, Policies/Support, resources/views
 PLO3: CRUD, search/filter/sort/page | project/task/members/calendar/report; verification/stage02..06
 PLO3: form validation, auth/CSRF/error | Requests, services validation, middleware/policies; bằng chứng403/404/419 + lỗi validation

@@ -3,6 +3,7 @@
 - Bỏ kênh Telegram. Thông báo có hai kênh: trong ứng dụng và email, mỗi người tự bật/tắt ở trang Cài đặt (email mặc định bật).
 - Google Calendar: kết nối OAuth theo từng người, đẩy một chiều khi tạo/sửa/hủy/xóa lịch. Migration mới `2026_12_24_000001` cho phép `integration_connections.workspace_id` trống.
 - Sửa: xóa được task nháp vừa tạo; tiến độ và ước lượng chỉ tính WORK không còn việc con; không duyệt hoàn thành khi việc con chưa xong; giới hạn tệp ở giao diện khớp server (5 MB); xóa tệp đính kèm xóa cả tệp trên ổ đĩa; helper cài nhanh dùng đúng SQLite.
+- Không mở lại hoặc khôi phục việc con chưa xong khi việc cha đã DONE. Bỏ lựa chọn ngôn ngữ vì chưa có bản dịch. Tài liệu chính thống nhất schema 33 bảng.
 - Gộp lớp một nơi dùng: GithubService, TaskWorkflowService (người tham gia), LayoutComposer (menu), IntegrityObserver (bất biến), ReportController (dashboard), UiDate (thời lượng), LinkMail (lời mời và thông báo).
 - **Chưa kiểm chứng:** đợt này mới soát bằng cách đọc code, chưa chạy PHP, migration, bộ test, SMTP hay Google thật vì môi trường Docker chưa bật.
 

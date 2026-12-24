@@ -331,7 +331,7 @@ Phần 1–4 đã duyệt, phần 5 đã có backend/Blade thật và chờ duy�
 | calendar/form | workspace,event nullable,projects,tasks,members,version,timezones | Form/modal/input; scope và selected task do server quyết định |
 | calendar/show | workspace,event được phép xem,version,timezone | Trang chi tiết/sửa/hủy/xóa theo @can |
 | calendar/timeline | workspace,project,range,groups,schedule | Thanh lịch theo task; group rows có offset_percent/width_percent do controller tính |
-| settings/edit | settings chuẩn, schedule | Chọn language/theme/in_app và read-only giờ mặc định |
+| settings/edit | settings chuẩn, schedule | Chọn theme, thông báo trong app/email, kết nối Google Calendar và read-only giờ mặc định |
 | notifications/index | notifications paginator20 | Inbox, all/unread, empty state, pagination/đánh dấu đọc |
 | components/layout | preferences,unreadNotifications từ composer | Theme/lang/badge; không query DB trong FE |
 
@@ -350,7 +350,7 @@ Prefix C=`workspaces.calendar` với params workspace hoặc [workspace,event]. 
 | Sửa event | C.update PATCH | calendar-save: trường trên + version; giữ hidden event_type/project_id/task_id; 3 select disabled |
 | Xóa | C.destroy DELETE | calendar-delete: version, CSRF, confirmation |
 | Timeline | T GET | calendar-range cùng contract; thanh có tỷ lệ do server tính |
-| Settings | settings.edit GET/settings.update PATCH | settings-update: language=vi/en,theme=system/light/dark,notifications[in_app]=0/1 |
+| Settings | settings.edit GET/settings.update PATCH | settings-update: theme=system/light/dark,notifications[in_app]=0/1,notifications[email]=0/1 |
 | Inbox | notifications.index GET | filter=all/unread,page |
 | Một thông báo | notifications.read PATCH | notification-read: unread=0/1; param UUID notification |
 | Tất cả đã đọc | notifications.read-all POST | notification-read-all: CSRF |
@@ -366,7 +366,7 @@ Event enums: NOTE/MEETING/BUSY/EXTRA_AVAILABLE/TASK_BLOCK, status planned/comple
 - Version là token server gửi cho update/delete; không tự dựng timestamp/version ở JS. Khi báo stale cần tải lại/đối chiếu thay đổi. Không cập nhật optimistic rồi bỏ qua lỗi.
 - Range tối đa93 ngày, >1.000 event ứng viên yêu cầu thu hẹp. Không đổi FE thành tải hết dữ liệu. GET range ở calendar/timeline dùng cùng timezone người xem.
 - Giữ CSRF/method, old/errors, native form và xác nhận xóa. Không render description/title/body bằng raw HTML. Chưa có endpoint drag/drop/JSON; nếu làm tương tác mới phải thống nhất với backend, không tự thêm đường gọi giả.
-- schedule lấy config BE, không lưu giờ mặc định trong user_settings; timezone đổi qua profile. Theme đã có hook html[data-theme], language đang là preference (nhãn hiện tiếng Việt), FE có thể hoàn thiện bộ nhãn theo language.
+- schedule lấy config BE, không lưu giờ mặc định trong user_settings; timezone đổi qua profile. Theme đã có hook html[data-theme]. Giao diện chỉ có tiếng Việt.
 - Hai kênh thông báo: `notifications[in_app]` và `notifications[email]`, cả hai bắt buộc gửi 0/1. Google Calendar kết nối/đồng bộ lại/ngắt bằng các route `settings.google.*`. Không truyền token/key/permission trong settings. Bật/tắt in_app ảnh hưởng thông báo mới, không xóa inbox cũ.
 - Inbox và unread badge dùng cùng truy vấn phân quyền hiện tại. Người mất quyền project sẽ không thấy các thông báo cũ thuộc project. read_at khác deliveries; không thể hiển thị “email đã gửi” từ việc bấm đọc.
 

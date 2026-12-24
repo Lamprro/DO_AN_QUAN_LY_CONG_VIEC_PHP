@@ -1,8 +1,6 @@
-**23/10/2026 — F01–F15:** F11–F14 đã bổ sung, xem [báo cáo](docs/FULL_FUNCTIONAL_COMPLETION_2026-10-23.md). Review35bảng đã kiểm; migration database chính còn chờ xác nhận.
-
 # Work Management — Laravel MVC/Blade
 
-Quản lý công việc cá nhân và nhóm: workspace/role/member, project, cây task và review, dependency/blocker, calendar/timeline, plan có duyệt, timer, báo cáo và thông báo. Laravel12/PHP≥8.2; schema hiện hành31 bảng. Giao diện Blade, form web/session/CSRF; không cần SPA/API riêng hoặc npm build.
+Quản lý công việc cá nhân và nhóm: workspace/role/member, project, cây task và review, dependency/blocker, calendar/timeline, plan có duyệt, timer, báo cáo và thông báo. Laravel12/PHP≥8.2; schema hiện hành 33 bảng (25 nghiệp vụ + 8 hạ tầng). Giao diện Blade, form web/session/CSRF; không cần SPA/API riêng hoặc npm build.
 
 **Trạng thái mới nhất:** nghiệp vụ cốt lõi và các sửa lỗi có bằng chứng trên bản cài riêng; chưa nghiệm thu hạ tầng production. Không đưa database demo hoặc .env local lên public.
 

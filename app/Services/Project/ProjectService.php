@@ -39,8 +39,16 @@ class ProjectService
                     throw ValidationException::withMessages(['parent_project_id' => 'Không chọn project cha đã lưu trữ.']);
                 }
             }
-            if (($data['status'] ?? null) === 'completed' && $project && ($project->tasks()->where('task_type', '!=', 'GROUP')->whereNotIn('status', ['DONE', 'CANCELLED'])->exists() || $project->children()->whereNotIn('status', ['completed', 'cancelled'])->exists())) {
-                throw ValidationException::withMessages(['status' => 'Chưa thể hoàn tất project khi còn task hoặc project con chưa hoàn tất/hủy.']);
+            if (($data['status'] ?? null) === 'completed' && $project) {
+                // Archived tasks were set aside on purpose; they stay read-only once the project is completed.
+                $open = $project->tasks()->where('task_type', '!=', 'GROUP')->whereNull('archived_at')->whereNotIn('status', ['DONE', 'CANCELLED'])->orderBy('code');
+                if ($count = $open->count()) {
+                    throw ValidationException::withMessages(['status' => "Còn {$count} task chưa hoàn tất hoặc hủy, ví dụ: ".$open->limit(3)->pluck('code')->implode(', ').'.']);
+                }
+                $child = $project->children()->whereNotIn('status', ['completed', 'cancelled'])->first();
+                if ($child) {
+                    throw ValidationException::withMessages(['status' => 'Project con "'.$child->name.'" chưa hoàn tất hoặc hủy.']);
+                }
             }
             if ($project) {
                 $project->update($data);

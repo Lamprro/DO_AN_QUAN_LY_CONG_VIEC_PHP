@@ -11,7 +11,7 @@
  const rowData=row=>{const r={};for(const name of ['ref','task_id','title','description','task_type','parent_ref','priority','estimate_minutes','assignee_id','reviewer_id'])r[name]=val(row,name);if(r.estimate_minutes!==null)r.estimate_minutes=Number(r.estimate_minutes);return r;};
  const options=(select,items,keep=select.value)=>{select.replaceChildren(new Option('Chọn…',''));items.forEach(r=>select.add(new Option(r.label,r.ref)));if(keep&&!items.some(r=>r.ref===keep))select.add(new Option(keep+' (tham chiếu cần sửa)',keep));select.value=keep||'';};
  const refresh=()=>{
-  const all=rows().map(rowData),parentRefs=new Set(all.map(r=>r.parent_ref).filter(Boolean)),parents=all.map(r=>({ref:r.ref,label:r.ref+' — '+r.title})),leaves=all.filter(r=>r.task_type!=='GROUP').map(r=>({ref:r.ref,label:r.ref+' — '+r.title})),works=all.filter(r=>r.task_type==='WORK').map(r=>({ref:r.ref,label:r.ref+' — '+r.title}));
+  const all=rows().map(rowData),parentRefs=new Set(all.map(r=>r.parent_ref).filter(Boolean)),parents=all.map(r=>({ref:r.ref,label:r.ref+' — '+(r.title||'Chưa đặt tên')})),leaves=all.filter(r=>r.task_type!=='GROUP').map(r=>({ref:r.ref,label:r.ref+' — '+(r.title||'Chưa đặt tên')})),works=all.filter(r=>r.task_type==='WORK').map(r=>({ref:r.ref,label:r.ref+' — '+(r.title||'Chưa đặt tên')}));
   rows().forEach(row=>{const r=rowData(row),parent=field(row,'parent_ref');options(parent,parents.filter(p=>p.ref!==r.ref),parent.value||parent.dataset.current);delete parent.dataset.current;row.querySelector('[data-row-ref]').textContent=r.ref;
    const estimate=field(row,'estimate_minutes');const hideEstimate=r.task_type!=='WORK';estimate.disabled=hideEstimate;estimate.closest('[data-work-only]').hidden=hideEstimate;
    row.querySelectorAll('[data-assignment]').forEach(box=>{box.hidden=r.task_type==='GROUP';box.querySelector('select').disabled=r.task_type==='GROUP';});
@@ -52,7 +52,7 @@
   const fields=kind==='dependencies'?[['predecessor','Việc phải xong trước','select'],['successor','Việc chờ sau','select'],['lag_minutes','Chờ thêm (phút)','number']]:[['task_ref','Công việc','select'],['starts_at','Bắt đầu','datetime-local'],['ends_at','Kết thúc','datetime-local']];
   const idx=linkSerial++;
   fields.forEach(([name,label,type])=>{const wrap=document.createElement('div'),l=document.createElement('label'),input=document.createElement(type==='select'?'select':'input');input.dataset.field=name;input.name=`editor[${kind}][${idx}][${name}]`;input.id=`${kind}-${idx}-${name}`;input.required=true;l.htmlFor=input.id;l.textContent=label;
-   if(type==='select')options(input,rows().map(rowData).filter(r=>type==='select'&&(kind==='slots'?r.task_type==='WORK':r.task_type!=='GROUP')).map(r=>({ref:r.ref,label:r.ref+' — '+r.title})),values[name]);
+   if(type==='select')options(input,rows().map(rowData).filter(r=>type==='select'&&(kind==='slots'?r.task_type==='WORK':r.task_type!=='GROUP')).map(r=>({ref:r.ref,label:r.ref+' — '+(r.title||'Chưa đặt tên')})),values[name]);
    else{input.type=type;input.value=values[name]??(type==='number'?'0':'');if(type==='number'){input.min=0;input.max=525600;}}
    wrap.append(l,input);row.append(wrap);
   });

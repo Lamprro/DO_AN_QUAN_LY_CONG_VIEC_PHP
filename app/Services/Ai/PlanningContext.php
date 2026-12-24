@@ -13,6 +13,7 @@ use App\Models\Workspace;
 use App\Services\Ai\Exceptions\AiProviderUnavailable;
 use App\Services\Planning\PlanService;
 use App\Services\TimeTracking\TimeTrackingService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -139,7 +140,7 @@ class PlanningContext
         $base = empty($run->context_snapshot['base_plan_id']) ? null : Plan::findOrFail($run->context_snapshot['base_plan_id']);
         try {
             return $this->planService->create($run->requester, $run->workspace, $run->project, 'AI '.$run->operation->value.' '.now()->format('Y-m-d H:i'), $input, $base, $run->id);
-        } catch (ValidationException) {
+        } catch (ValidationException|ModelNotFoundException) {
             throw new AiProviderUnavailable('Không thể tạo phiên bản từ kết quả AI; kiểm tra phạm vi và phiên bản nền.');
         }
     }

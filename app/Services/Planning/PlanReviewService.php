@@ -9,6 +9,8 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Support\UiLabels;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -228,8 +230,8 @@ class PlanReviewService
                 'events' => [],
                 'replaced' => [],
             ];
-        } catch (HttpException $e) {
-            if (! in_array($e->getStatusCode(), [403, 404], true)) {
+        } catch (AuthorizationException|ModelNotFoundException|HttpException $e) {
+            if ($e instanceof HttpException && ! in_array($e->getStatusCode(), [403, 404], true)) {
                 throw $e;
             }
 

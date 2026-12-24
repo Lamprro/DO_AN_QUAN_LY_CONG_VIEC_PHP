@@ -148,6 +148,11 @@ class TaskTemplateService
             if ($scheduleChanged && ! empty($settings['frequency'])) {
                 $probe = new TaskTemplate(array_replace($t->getAttributes(), $settings));
                 $settings['next_run_at'] = $this->advance($probe, CarbonImmutable::now());
+                // A paused recurring template stays paused until it is resumed.
+                if ($t->frequency && $t->status === TaskTemplateStatus::PAUSED) {
+                    $settings['next_run_at'] = null;
+                    $settings['status'] = TaskTemplateStatus::PAUSED->value;
+                }
             }
             $t->fill($settings + ['revision' => $t->revision + 1, 'last_error' => null]);
             if (! $t->next_run_at) {

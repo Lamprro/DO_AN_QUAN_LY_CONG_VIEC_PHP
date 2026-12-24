@@ -115,7 +115,7 @@
                 <form method="post" action="{{ route('workspaces.plans.action',[$workspace,$plan,'apply']) }}" data-form="plan-apply" data-confirm="Áp dụng thật phiên bản này vào task và lịch?">
                     @csrf
                     <input type="hidden" name="expected_status" value="approved">
-                    <button type="submit" style="font-size: 1rem; padding: 0.75rem 1.75rem; background: var(--success) !important;">
+                    <button type="submit" style="font-size: 1rem; padding: 0.75rem 1.75rem; background: var(--button-success, var(--success)) !important;">
                         🚀 Xác nhận áp dụng thật kế hoạch này
                     </button>
                 </form>

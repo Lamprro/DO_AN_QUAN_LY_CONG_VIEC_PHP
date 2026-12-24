@@ -30,6 +30,7 @@ class PlanController extends Controller
     public function create(Request $request, Workspace $workspace)
     {
         $request->validate([
+            'base_id' => 'nullable|uuid',
             'source_q' => 'nullable|string|max:200',
             'source_selected' => 'nullable|array|max:100',
             'source_selected.*' => 'uuid',

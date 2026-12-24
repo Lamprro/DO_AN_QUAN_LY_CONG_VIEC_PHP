@@ -5,7 +5,7 @@
 <option value="{{ $choice['id'] }}" @selected(($row['task_id']??null)===$choice['id']) @disabled(!$choice['editable']&&($row['task_id']??null)!==$choice['id'])>{{ $choice['label'] }}{{ !$choice['editable']?' (không sửa được)':'' }}</option>
 @endforeach
 </select></div>
-<div><label for="task-title-{{ $index }}">Tiêu đề (bắt buộc)</label><input id="task-title-{{ $index }}" name="editor[tasks][{{ $index }}][title]" data-field="title" value="{{ $row['title']??'' }}" required maxlength="180"></div>
+<div><label for="task-title-{{ $index }}">Tiêu đề (bắt buộc)</label><input id="task-title-{{ $index }}" name="editor[tasks][{{ $index }}][title]" data-field="title" value="{{ $row['title']??'' }}" required maxlength="200"></div>
 <div><label for="type-{{ $index }}">Loại</label><select id="type-{{ $index }}" name="editor[tasks][{{ $index }}][task_type]" data-field="task_type">
 @foreach(['GROUP'=>'Nhóm việc','WORK'=>'Công việc','MILESTONE'=>'Mốc'] as $v=>$label)
 <option value="{{ $v }}" @selected(($row['task_type']??'WORK')===$v)>{{ $label }}</option>
@@ -17,7 +17,7 @@
 <option value="{{ $v }}" @selected(($row['priority']??'medium')===$v)>{{ \App\Support\UiLabels::text($v) }}</option>
 @endforeach
 </select></div>
-<div data-work-only><label for="estimate-{{ $index }}">Ước lượng (phút)</label><input type="number" min="0" max="525600" id="estimate-{{ $index }}" name="editor[tasks][{{ $index }}][estimate_minutes]" data-field="estimate_minutes" value="{{ $row['estimate_minutes']??'' }}"></div>
+<div data-work-only><label for="estimate-{{ $index }}">Ước lượng (phút)</label><input type="number" min="0" max="10000000" id="estimate-{{ $index }}" name="editor[tasks][{{ $index }}][estimate_minutes]" data-field="estimate_minutes" value="{{ $row['estimate_minutes']??'' }}"></div>
 @foreach(['assignee_id'=>'Người thực hiện','reviewer_id'=>'Người duyệt'] as $field=>$label)
 <div data-assignment><label for="{{ $field }}-{{ $index }}">{{ $label }}</label><select id="{{ $field }}-{{ $index }}" name="editor[tasks][{{ $index }}][{{ $field }}]" data-field="{{ $field }}"><option value="">Chưa phân công</option>
 @if(!empty($row[$field]) && !in_array($row[$field],array_column($editorData[$field==='reviewer_id'?'reviewers':'users'],'id'),true))<option value="{{ $row[$field] }}" selected>Giữ người cũ / cần kiểm tra điều kiện</option>@endif
@@ -26,5 +26,5 @@
 @endforeach
 </select></div>
 @endforeach
-</div><label for="description-{{ $index }}">Mô tả</label><textarea id="description-{{ $index }}" rows="3" maxlength="10000" name="editor[tasks][{{ $index }}][description]" data-field="description">{{ $row['description']??'' }}</textarea>
+</div><label for="description-{{ $index }}">Mô tả</label><textarea id="description-{{ $index }}" rows="3" maxlength="16000" name="editor[tasks][{{ $index }}][description]" data-field="description">{{ $row['description']??'' }}</textarea>
 </fieldset>

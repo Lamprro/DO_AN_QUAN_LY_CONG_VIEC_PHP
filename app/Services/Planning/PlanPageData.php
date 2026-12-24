@@ -86,12 +86,14 @@ class PlanPageData
         ];
     }
 
-    /** Base versions offered to planning AI. */
+    /** Latest version of each plan, offered to planning AI. */
     public function bases(User $actor, Workspace $workspace, ?Project $project)
     {
         $this->assertScope($actor, $workspace, $project, 'plan.create');
 
-        return Plan::where('workspace_id', $workspace->id)->where('project_id', $project?->id)->where('data->schema_version', 1)->latest()->limit(100)->get();
+        return Plan::where('workspace_id', $workspace->id)->where('project_id', $project?->id)->where('data->schema_version', 1)
+            ->whereNotIn('id', Plan::where('workspace_id', $workspace->id)->whereNotNull('parent_plan_id')->select('parent_plan_id'))
+            ->latest()->limit(100)->get();
     }
 
     public function build(User $actor, Workspace $workspace, ?Project $project, array $payload, ?string $sourceQuery = null, array $sourceSelected = []): array

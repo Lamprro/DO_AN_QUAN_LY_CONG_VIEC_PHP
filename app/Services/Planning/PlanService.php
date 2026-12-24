@@ -15,6 +15,7 @@ use App\Models\Workspace;
 use App\Services\Calendar\CalendarService;
 use App\Services\Task\TaskHistory;
 use App\Services\Task\TaskService;
+use App\Services\Task\TaskTreeService;
 use App\Services\Task\TaskWorkflowService;
 use App\Services\TimeTracking\TimeTrackingService;
 use App\Support\LocalTime;
@@ -26,7 +27,7 @@ use Illuminate\Validation\ValidationException;
 
 class PlanService
 {
-    public function __construct(private PlanAccess $plans, private TaskAccess $tasks, private TaskHistory $history, private TaskService $taskService, private TaskWorkflowService $workflow, private CalendarService $calendar, private TimeTrackingService $time) {}
+    public function __construct(private PlanAccess $plans, private TaskAccess $tasks, private TaskHistory $history, private TaskTreeService $tree, private TaskService $taskService, private TaskWorkflowService $workflow, private CalendarService $calendar, private TimeTrackingService $time) {}
 
     private function fail(string $text): never
     {
@@ -71,12 +72,12 @@ class PlanService
             'tasks.*' => 'required|array:ref,task_id,title,description,task_type,parent_ref,priority,estimate_minutes,assignee_id,reviewer_id',
             'tasks.*.ref' => 'required|string|regex:/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/|distinct',
             'tasks.*.task_id' => 'nullable|uuid',
-            'tasks.*.title' => 'required|string|max:180',
-            'tasks.*.description' => 'nullable|string|max:10000',
+            'tasks.*.title' => 'required|string|max:200',
+            'tasks.*.description' => 'nullable|string|max:16000',
             'tasks.*.task_type' => 'required|in:GROUP,WORK,MILESTONE',
             'tasks.*.parent_ref' => 'nullable|string|max:40',
             'tasks.*.priority' => 'required|in:low,medium,high,urgent',
-            'tasks.*.estimate_minutes' => 'nullable|integer|min:0|max:525600',
+            'tasks.*.estimate_minutes' => 'nullable|integer|min:0|max:10000000',
             'tasks.*.assignee_id' => 'nullable|uuid',
             'tasks.*.reviewer_id' => 'nullable|uuid',
             'dependencies' => 'present|array|list|max:300',
@@ -194,7 +195,7 @@ class PlanService
                 $base = Plan::lockForUpdate()->findOrFail($base->id);
                 abort_unless($base->workspace_id === $workspace->id && $base->project_id === $project?->id && $this->plans->allows($actor, $workspace, $project, 'plan.update'), 403);
                 $group = $base->plan_group_id;
-                if (Plan::where('plan_group_id', $group)->max('version_no') !== $base->version_no) {
+                if (! $this->isLatest($base)) {
                     $this->fail('Hãy tạo phiên bản từ bản mới nhất.');
                 }
                 $version = $base->version_no + 1;
@@ -346,6 +347,10 @@ class PlanService
                     $values = array_intersect_key($row, array_flip(['title', 'description', 'task_type', 'priority', 'estimate_minutes', 'assignee_id', 'reviewer_id']));
                     $values['sort_order'] = $order[$row['ref']];
                     $values['parent_task_id'] = empty($row['parent_ref']) ? null : $map[$row['parent_ref']];
+                    $parent = $values['parent_task_id'] ? Task::find($values['parent_task_id']) : null;
+                    if ($parent && $this->tree->ancestors($parent)->count() + 2 > config('tasks.max_depth')) {
+                        $this->fail('Việc "'.$row['title'].'" vượt quá '.config('tasks.max_depth').' tầng vì việc cha đã nằm trong nhóm khác.');
+                    }
                     if ($task) {
                         // The plan can only detach a task from a parent it also contains.
                         if (! $values['parent_task_id'] && $task->parent_task_id && ! in_array($task->parent_task_id, $plannedTaskIds, true)) {
@@ -412,6 +417,11 @@ class PlanService
                 'applied_at' => now(),
             ]);
         }, 3);
+    }
+
+    public function isLatest(Plan $plan): bool
+    {
+        return Plan::where('plan_group_id', $plan->plan_group_id)->max('version_no') === $plan->version_no;
     }
 
     public function impact(User $actor, Workspace $workspace, ?Project $project): array

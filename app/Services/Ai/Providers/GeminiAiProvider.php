@@ -25,7 +25,7 @@ class GeminiAiProvider implements AiProvider
         if (! $model || $model === 'unconfigured') {
             $model = 'gemini-2.5-flash';
         }
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$key}";
+        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
         $systemInstruction = match ($run->operation->value) {
             'report' => 'Bạn là chuyên gia phân tích dữ liệu và tiến độ dự án. Hãy đưa ra nhận xét, đánh giá tiến độ và lời khuyên hữu ích bằng tiếng Việt dựa trên dữ liệu báo cáo được cung cấp. Trả về văn bản thuần ngắn gọn, súc tích, chuyên nghiệp.',
             'assistance' => 'Bạn là chuyên gia trợ lý kỹ thuật và quản lý công việc. Hãy phân tích vấn đề đang gặp phải (blocker) và đưa ra các bước gợi ý xử lý cụ thể bằng tiếng Việt.',
@@ -35,7 +35,9 @@ class GeminiAiProvider implements AiProvider
         $contextJson = json_encode($run->context_snapshot, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         $promptText = "BỐI CẢNH DỮ LIỆU:\n{$contextJson}\n\nYÊU CẦU NGƯỜI DÙNG:\n{$userPrompt}";
         try {
-            $response = Http::acceptJson()
+            // Key goes in a header: connection errors quote the URL and end up in the log.
+            $response = Http::withHeaders(['x-goog-api-key' => $key])
+                ->acceptJson()
                 ->asJson()
                 ->connectTimeout(5)
                 ->timeout(config('ai.timeout_seconds', 45))

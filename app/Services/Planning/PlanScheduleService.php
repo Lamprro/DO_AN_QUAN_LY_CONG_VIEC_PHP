@@ -31,20 +31,17 @@ class PlanScheduleService
             ->where('status', '!=', 'cancelled')
             ->where('ends_at', '>', $start->utc())
             ->where('starts_at', '<', $start->addDays(93)->utc())
+            ->with('task:id,status')
             ->get();
+        // Applying the new version replaces these future slots (PlanService::transition), so they are free time.
+        $activeId = Plan::where('plan_group_id', $base->plan_group_id)->where('is_active', true)->value('id');
+        $busy = $busy->reject(fn ($e) => $activeId && $e->plan_id === $activeId && $e->status->value === 'planned' && $e->starts_at->isFuture() && $e->task?->status->value === 'TODO');
         $pending = array_column($payload['tasks'], null, 'ref');
         $finish = [];
         $tasks = $pending;
         while ($pending) {
             $progress = false;
             foreach ($pending as $ref => $row) {
-                if ($row['task_type'] === 'GROUP') {
-                    $finish[$ref] = $start;
-                    unset($pending[$ref]);
-                    $progress = true;
-
-                    continue;
-                }
                 $earliest = $start;
                 foreach ($payload['dependencies'] as $edge) {
                     if ($edge['successor'] === $ref) {
@@ -62,7 +59,7 @@ class PlanScheduleService
                     }
                     $earliest = $earliest->max($finish[$child]);
                 }
-                if ($row['task_type'] === 'MILESTONE' || $children) {
+                if ($row['task_type'] !== 'WORK' || $children) {
                     $finish[$ref] = $earliest;
                     unset($pending[$ref]);
                     $progress = true;

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Services\Ai\Data\AiProviderResult;
 use App\Services\Ai\Exceptions\AiProviderUnavailable;
+use App\Services\Planning\PlanService;
 use App\Services\Report\ReportService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -20,7 +21,7 @@ use Illuminate\Validation\ValidationException;
 
 class AiRunService
 {
-    public function __construct(private ReportService $reports, private ReportAccess $access, private PlanAccess $plans, private PlanningContext $planning) {}
+    public function __construct(private ReportService $reports, private ReportAccess $access, private PlanAccess $plans, private PlanningContext $planning, private PlanService $planService) {}
 
     public function requestPlanning(User $actor, Workspace $workspace, array $data): AiRun
     {
@@ -40,6 +41,9 @@ class AiRunService
             $existing = $this->existingRequest($actor, $key, $digest, 'Mã gửi đã dùng cho nội dung khác.');
             if ($existing) {
                 return $existing;
+            }
+            if ($base && ! $this->planService->isLatest($base)) {
+                throw ValidationException::withMessages(['base_id' => 'Kế hoạch này đã có phiên bản mới hơn; hãy chọn phiên bản mới nhất.']);
             }
             $context = $this->planning->capture($actor, $workspace, $project, $base);
             $context['request_digest'] = $digest;

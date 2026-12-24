@@ -52,9 +52,10 @@
           const isImage = file.type.startsWith('image/');
           const ext = (file.name.split('.').pop() || '').toLowerCase();
           const isOverSize = file.size > maxFileBytes;
+          const isAllowed = fileInput.accept.split(',').includes(`.${ext}`);
 
           const item = document.createElement('div');
-          item.className = `queue-item ${isOverSize ? 'is-invalid' : ''}`;
+          item.className = `queue-item ${isOverSize || !isAllowed ? 'is-invalid' : ''}`;
 
           const left = document.createElement('div');
           left.className = 'queue-item-left';
@@ -88,7 +89,7 @@
           sub.className = 'queue-item-sub';
           sub.innerHTML = `
             <span>${formatBytes(file.size)}</span>
-            ${isOverSize ? `<span style="color: var(--danger); font-weight: 700;">(Quá ${formatBytes(maxFileBytes)})</span>` : '<span style="color: #10b981;">✓ Sẵn sàng</span>'}
+            ${isOverSize ? `<span style="color: var(--danger); font-weight: 700;">(Quá ${formatBytes(maxFileBytes)})</span>` : !isAllowed ? '<span style="color: var(--danger); font-weight: 700;">(Loại tệp không được phép)</span>' : '<span style="color: #10b981;">✓ Sẵn sàng</span>'}
           `;
 
           meta.append(nameEl, sub);

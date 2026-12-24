@@ -9,8 +9,8 @@
                 @include('tasks._source', ['sourceTask' => $node])
                 @if($node->task_type->value === 'GROUP')
                     <details open style="border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); padding: 0.625rem 0.875rem;">
-                        <summary style="font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: space-between; outline: none; user-select: none;">
-                            <span style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                        <summary class="tree-row" style="font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: space-between; outline: none; user-select: none;">
+                            <span class="tree-row-title" style="display: inline-flex; align-items: center; gap: 0.5rem;">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #f59e0b; flex-shrink: 0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                                 <span style="font-family: var(--font-mono); font-size: 0.8125rem; color: var(--color-primary); font-weight: 700;">{{ $node->code }}</span>
                                 <span style="color: var(--color-text); font-size: 0.9375rem;">{{ $node->title }}</span>
@@ -31,8 +31,8 @@
                         </div>
                     </details>
                 @else
-                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.625rem 0.875rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); gap: 0.75rem; transition: background-color var(--transition-fast);">
-                        <div style="display: flex; align-items: center; gap: 0.625rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    <div class="tree-row" style="display: flex; align-items: center; justify-content: space-between; padding: 0.625rem 0.875rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); gap: 0.75rem; transition: background-color var(--transition-fast);">
+                        <div class="tree-row-title" style="display: flex; align-items: center; gap: 0.625rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                             @if($node->task_type->value === 'MILESTONE')
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #ec4899; flex-shrink: 0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                             @else

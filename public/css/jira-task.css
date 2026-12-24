@@ -110,16 +110,16 @@ button.jira-action-btn:hover,
 a.jira-action-btn.primary,
 button.jira-action-btn.primary,
 .jira-action-btn.primary {
-  background: var(--primary, #0c66e4) !important;
+  background: var(--button-primary, var(--primary, #0c66e4)) !important;
   color: #ffffff !important;
-  border-color: var(--primary, #0c66e4) !important;
+  border-color: var(--button-primary, var(--primary, #0c66e4)) !important;
 }
 
 a.jira-action-btn.primary:hover,
 button.jira-action-btn.primary:hover,
 .jira-action-btn.primary:hover {
-  background: var(--primary-hover, #0055cc) !important;
-  border-color: var(--primary-hover, #0055cc) !important;
+  background: var(--button-primary-hover, var(--primary-hover, #0055cc)) !important;
+  border-color: var(--button-primary-hover, var(--primary-hover, #0055cc)) !important;
   color: #ffffff !important;
 }
 
@@ -291,6 +291,7 @@ button.jira-action-btn.primary:hover,
   border-bottom: 2px solid var(--border);
   gap: 4px;
   overflow-x: auto;
+  overflow-y: hidden;
   margin-top: 10px;
 }
 

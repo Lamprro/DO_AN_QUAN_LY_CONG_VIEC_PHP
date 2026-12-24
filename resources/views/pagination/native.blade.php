@@ -32,7 +32,7 @@
             @else
                 @foreach($element as $page => $url)
                     @if($page === $paginator->currentPage())
-                        <strong aria-current="page" class="pagination-current" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; font-weight: 700; color: #fff; background: var(--primary, #2563eb); border: 1px solid var(--primary, #2563eb); border-radius: var(--radius-sm, 4px);">{{ $page }}</strong>
+                        <strong aria-current="page" class="pagination-current" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; font-weight: 700; color: #fff; background: var(--button-primary, var(--primary)); border: 1px solid var(--primary, #2563eb); border-radius: var(--radius-sm, 4px);">{{ $page }}</strong>
                     @else
                         <a href="{{ $url }}" class="pagination-link" aria-label="Trang {{ $page }}" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none; color: var(--text, #334155); border: 1px solid var(--border, #cbd5e1); border-radius: var(--radius-sm, 4px); background: var(--surface, #fff);">{{ $page }}</a>
                     @endif

@@ -51,7 +51,7 @@
                                     data-reason="{{ $action['needs_reason']?'1':'0' }}"
                                     @disabled(!$action['enabled'])
                                     class="{{ $action['status']==='CANCELLED'?'danger':($action['status']==='DONE'?'':'secondary') }}"
-                                    style="{{ $action['status']==='DONE' ? 'background: var(--success) !important;' : '' }}">
+                                    style="{{ $action['status']==='DONE' ? 'background: var(--button-success, var(--success)) !important;' : '' }}">
                                 {{ $action['label'] }}
                             </button>
                             @if($action['reason'])
@@ -79,9 +79,9 @@
     @if($blockers->isEmpty())<p class="muted">Chưa ghi nhận vấn đề đang chặn. Nếu gặp trở ngại, hãy mô tả để nhóm cùng xử lý.</p>@endif
     @foreach($blockers as $blocker)
         <article class="card" data-blocker-id="{{ $blocker->id }}" style="background: {{ $blocker->status->value==='open' ? 'var(--danger-bg)' : 'var(--bg-subtle)' }} !important; border-color: {{ $blocker->status->value==='open' ? 'var(--danger-border)' : 'var(--border)' }}; margin: 0.75rem 0; padding: 1rem;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
-                <div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem;">
+                <div style="flex: 1 1 200px; min-width: 0;">
+                    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.35rem;">
                         <span class="badge {{ $blocker->status->value==='open' ? 'badge-tone-danger' : 'badge-tone-success' }}">
                             {{ \App\Support\UiLabels::text($blocker->status->value) }}
                         </span>
@@ -184,7 +184,7 @@
             <form method="POST" action="{{ route($routePrefix.'.comments.store',[...$routeParams,$task]) }}" data-form="comment-create">
                 @csrf
                 <x-textarea name="content" label="Nội dung trao đổi" required maxlength="10000" placeholder="Viết trao đổi hoặc ghi chú về công việc này..." />
-                <label for="comment-mentions">Nhắc tên (giữ Ctrl/Command để chọn nhiều, tối đa20)</label><select id="comment-mentions" name="mentions[]" multiple size="4">@foreach($collaborationPeople as $m)<option value="{{ $m->user_id }}" @selected(in_array($m->user_id,old('mentions',[])))>{{ $m->user->name }}</option>@endforeach</select>
+                <label for="comment-mentions">Nhắc tên (giữ Ctrl/Command để chọn nhiều, tối đa 20)</label><select id="comment-mentions" name="mentions[]" multiple size="4">@foreach($collaborationPeople as $m)<option value="{{ $m->user_id }}" @selected(in_array($m->user_id,old('mentions',[])))>{{ $m->user->name }}</option>@endforeach</select>
                 <button type="submit">Gửi bình luận</button>
             </form>
         @else

@@ -108,6 +108,12 @@ html[data-theme='dark'] {
   --primary: #818cf8;
   --primary-hover: #a5b4fc;
   --primary-active: #c7d2fe;
+  /* White button text needs a darker fill than --primary. */
+  --button-primary: #4f46e5;
+  --button-primary-hover: #6366f1;
+  --button-danger: #dc2626;
+  --button-danger-hover: #b91c1c;
+  --button-success: #047857;
   --primary-light: rgba(129, 140, 248, 0.16);
   --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
   --primary-glow: 0 4px 16px rgba(99, 102, 241, 0.35);
@@ -155,6 +161,12 @@ html[data-theme='dark'] {
     --primary: #818cf8;
     --primary-hover: #a5b4fc;
     --primary-active: #c7d2fe;
+    /* White button text needs a darker fill than --primary. */
+    --button-primary: #4f46e5;
+    --button-primary-hover: #6366f1;
+    --button-danger: #dc2626;
+    --button-danger-hover: #b91c1c;
+    --button-success: #047857;
     --primary-light: rgba(129, 140, 248, 0.16);
     --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
     --primary-glow: 0 4px 16px rgba(99, 102, 241, 0.35);
@@ -1152,16 +1164,16 @@ button, .button {
   white-space: nowrap !important;
 }
 
-button:not(.secondary):not(.danger):not(.inline-edit-trigger):not([class*="inline-popover"]):not([class*="btn-toggle"]):not(.preset-chip):not(.priority-btn):not(.date-ui-button):not(.notif-tab):not(.btn-mark-all-read):not(.theme-toggle):not(.nav-close):not(.sidebar-collapse-toggle):not(.right-pane-toggle):not(.jira-tab-btn):not(.jira-action-btn):not(.jira-chip):not(.jira-filter-toggle):not(.saved-filter-remove):not(.toast-close):not(.quick-edit-close):not(.queue-clear-btn):not(.queue-item-remove):not(.profile-tab-btn):not(.profile-modal-close),
-.button:not(.secondary):not(.danger):not(.inline-edit-trigger):not([class*="inline-popover"]):not([class*="btn-toggle"]):not(.preset-chip):not(.priority-btn):not(.date-ui-button):not(.notif-tab):not(.btn-mark-all-read):not(.theme-toggle):not(.nav-close):not(.sidebar-collapse-toggle):not(.right-pane-toggle):not(.jira-tab-btn):not(.jira-action-btn):not(.jira-chip):not(.jira-filter-toggle):not(.saved-filter-remove):not(.toast-close):not(.quick-edit-close):not(.queue-clear-btn):not(.queue-item-remove):not(.profile-tab-btn):not(.profile-modal-close) {
-  background: var(--primary) !important;
+button:not(.secondary):not(.danger):not(.inline-edit-trigger):not([class*="inline-popover"]):not([class*="btn-toggle"]):not(.preset-chip):not(.priority-btn):not(.date-ui-button):not(.notif-tab):not(.btn-mark-all-read):not(.theme-toggle):not(.nav-close):not(.nav-backdrop):not(.sidebar-collapse-toggle):not(.right-pane-toggle):not(.jira-tab-btn):not(.jira-action-btn):not(.jira-chip):not(.jira-filter-toggle):not(.saved-filter-remove):not(.toast-close):not(.quick-edit-close):not(.queue-clear-btn):not(.queue-item-remove):not(.profile-tab-btn):not(.profile-modal-close),
+.button:not(.secondary):not(.danger):not(.inline-edit-trigger):not([class*="inline-popover"]):not([class*="btn-toggle"]):not(.preset-chip):not(.priority-btn):not(.date-ui-button):not(.notif-tab):not(.btn-mark-all-read):not(.theme-toggle):not(.nav-close):not(.nav-backdrop):not(.sidebar-collapse-toggle):not(.right-pane-toggle):not(.jira-tab-btn):not(.jira-action-btn):not(.jira-chip):not(.jira-filter-toggle):not(.saved-filter-remove):not(.toast-close):not(.quick-edit-close):not(.queue-clear-btn):not(.queue-item-remove):not(.profile-tab-btn):not(.profile-modal-close) {
+  background: var(--button-primary, var(--primary)) !important;
   color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
 }
 
-button:not(.secondary):not(.danger):not(.inline-edit-trigger):not([class*="inline-popover"]):not([class*="btn-toggle"]):not(.preset-chip):not(.priority-btn):not(.date-ui-button):not(.notif-tab):not(.btn-mark-all-read):not(.theme-toggle):not(.nav-close):not(.sidebar-collapse-toggle):not(.right-pane-toggle):not(.jira-tab-btn):not(.jira-action-btn):not(.jira-chip):not(.jira-filter-toggle):not(.saved-filter-remove):not(.toast-close):not(.quick-edit-close):not(.queue-clear-btn):not(.queue-item-remove):not(.profile-tab-btn):not(.profile-modal-close):hover,
-.button:not(.secondary):not(.danger):not(.inline-edit-trigger):not([class*="inline-popover"]):not([class*="btn-toggle"]):not(.preset-chip):not(.priority-btn):not(.date-ui-button):not(.notif-tab):not(.btn-mark-all-read):not(.theme-toggle):not(.nav-close):not(.sidebar-collapse-toggle):not(.right-pane-toggle):not(.jira-tab-btn):not(.jira-action-btn):not(.jira-chip):not(.jira-filter-toggle):not(.saved-filter-remove):not(.toast-close):not(.quick-edit-close):not(.queue-clear-btn):not(.queue-item-remove):not(.profile-tab-btn):not(.profile-modal-close):hover {
-  background: var(--primary-hover) !important;
+button:not(.secondary):not(.danger):not(.inline-edit-trigger):not([class*="inline-popover"]):not([class*="btn-toggle"]):not(.preset-chip):not(.priority-btn):not(.date-ui-button):not(.notif-tab):not(.btn-mark-all-read):not(.theme-toggle):not(.nav-close):not(.nav-backdrop):not(.sidebar-collapse-toggle):not(.right-pane-toggle):not(.jira-tab-btn):not(.jira-action-btn):not(.jira-chip):not(.jira-filter-toggle):not(.saved-filter-remove):not(.toast-close):not(.quick-edit-close):not(.queue-clear-btn):not(.queue-item-remove):not(.profile-tab-btn):not(.profile-modal-close):hover,
+.button:not(.secondary):not(.danger):not(.inline-edit-trigger):not([class*="inline-popover"]):not([class*="btn-toggle"]):not(.preset-chip):not(.priority-btn):not(.date-ui-button):not(.notif-tab):not(.btn-mark-all-read):not(.theme-toggle):not(.nav-close):not(.nav-backdrop):not(.sidebar-collapse-toggle):not(.right-pane-toggle):not(.jira-tab-btn):not(.jira-action-btn):not(.jira-chip):not(.jira-filter-toggle):not(.saved-filter-remove):not(.toast-close):not(.quick-edit-close):not(.queue-clear-btn):not(.queue-item-remove):not(.profile-tab-btn):not(.profile-modal-close):hover {
+  background: var(--button-primary-hover, var(--primary-hover)) !important;
   color: #ffffff !important;
   box-shadow: var(--primary-glow);
   transform: translateY(-1px);
@@ -1180,13 +1192,13 @@ button.secondary:hover, .button.secondary:hover {
 }
 
 button.danger, .button.danger {
-  background: var(--danger) !important;
+  background: var(--button-danger, var(--danger)) !important;
   color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
 }
 
 button.danger:hover, .button.danger:hover {
-  background: var(--danger-hover) !important;
+  background: var(--button-danger-hover, var(--danger-hover)) !important;
   transform: translateY(-1px);
 }
 
@@ -1232,7 +1244,7 @@ table td button:not(.inline-edit-trigger):not([class*="btn-toggle"]):not([class*
 }
 
 .task-action-btn.action-add-subtask:hover {
-  background: var(--primary) !important;
+  background: var(--button-primary, var(--primary)) !important;
   color: #ffffff !important;
   border-color: var(--primary) !important;
 }
@@ -1704,7 +1716,7 @@ tbody tr:last-child td {
 }
 
 .jira-today-badge {
-  background: var(--primary) !important;
+  background: var(--button-primary, var(--primary)) !important;
   color: #ffffff !important;
   border-radius: 5px !important;
   font-weight: 800 !important;
@@ -1823,7 +1835,7 @@ tbody tr:last-child td {
 }
 
 .demo-helper-btn {
-  background: var(--primary) !important;
+  background: var(--button-primary, var(--primary)) !important;
   color: #fff !important;
   padding: 0.4rem 0.85rem !important;
   font-size: 0.8rem !important;
@@ -1858,7 +1870,7 @@ tbody tr:last-child td {
 }
 
 .preset-chip.active {
-  background: var(--primary);
+  background: var(--button-primary, var(--primary));
   color: #fff !important;
   border-color: var(--primary);
   box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
@@ -1999,6 +2011,11 @@ tbody tr:last-child td {
   white-space: nowrap;
 }
 
+.timeline-axis .timeline-now > span {
+  top: auto;
+  bottom: 2px;
+}
+
 .task-tree li {
   transition: transform var(--transition-fast);
 }
@@ -2036,7 +2053,7 @@ tbody tr:last-child td {
   html[data-theme="system"] .dark-icon { display: none; }
 }
 
-footer {
+footer:not(.profile-modal-footer) {
   text-align: center;
   font-size: 0.8rem !important;
   color: var(--text-dim) !important;
@@ -2077,6 +2094,18 @@ footer {
     grid-template-columns: repeat(2, 1fr) !important;
   }
 }
+
+@media (max-width: 600px) {
+  .notice { flex-wrap: wrap; }
+  .kbd-shortcut, .kbd-hint { display: none !important; }
+}
+
+@media (min-width: 901px) {
+  .task-list { padding-inline: 6px !important; }
+}
+
+/* Keep focused fields clear of the sticky action bar. */
+html { scroll-padding-bottom: 6rem; }
 
 /* Sticky Floating Action Bar for Forms */
 .sticky-form-bar {
@@ -2994,7 +3023,7 @@ button.date-ui-button:hover {
 /* Priority Selector & Segmented Buttons */
 .priority-selector {
   display: grid !important;
-  grid-template-columns: repeat(4, 1fr) !important;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)) !important;
   gap: 0.35rem !important;
   margin-top: 0.5rem !important;
 }
@@ -3151,7 +3180,7 @@ button.preset-chip:hover,
 
 button.preset-chip:active,
 .field-presets button.preset-chip:active {
-  background: var(--primary, #4f46e5) !important;
+  background: var(--button-primary, var(--primary)) !important;
   color: #ffffff !important;
   box-shadow: none !important;
   transform: none !important;
@@ -3513,7 +3542,7 @@ a.jira-epic-chip:hover,
 a.jira-epic-chip.active,
 a.jira-epic-chip[aria-current="true"],
 .jira-epic-chip.active {
-  background: var(--primary, #4f46e5) !important;
+  background: var(--button-primary, var(--primary)) !important;
   color: #ffffff !important;
   border-color: var(--primary, #4f46e5) !important;
   text-decoration: none !important;
@@ -3528,7 +3557,7 @@ a.jira-epic-chip.active *,
 a.jira-epic-chip.active:hover,
 .jira-epic-chip.active:hover {
   color: #ffffff !important;
-  background: var(--primary-hover, #4338ca) !important;
+  background: var(--button-primary-hover, var(--primary-hover)) !important;
   text-decoration: none !important;
 }
 
@@ -3703,7 +3732,7 @@ a.jira-epic-chip.active:hover,
 }
 
 #inline-quick-popover button.inline-popover-chip:hover {
-  background: var(--primary, #4f46e5) !important;
+  background: var(--button-primary, var(--primary)) !important;
   color: #ffffff !important;
   border-color: var(--primary, #4f46e5) !important;
 }
@@ -4109,7 +4138,7 @@ a.jira-epic-chip.active:hover,
 }
 
 .jira-issue-code--epic {
-  background: var(--primary, #4f46e5) !important;
+  background: var(--button-primary, var(--primary)) !important;
   color: #ffffff !important;
   border-color: var(--primary, #4f46e5) !important;
   padding: 3px 8px !important;
@@ -4190,6 +4219,16 @@ a.jira-epic-chip.active:hover,
 
 .jira-task-table .task-col-parent {
   min-width: 140px;
+}
+
+/* Tree mode already shows the parent through the hierarchy. */
+.jira-task-table.is-tree .task-col-parent {
+  display: none;
+}
+
+.jira-task-table .task-row-actions {
+  flex-wrap: wrap !important;
+  max-width: 132px;
 }
 
 .jira-task-table .task-col-status {
@@ -4500,6 +4539,7 @@ html[data-theme="dark"] tr.jira-epic-cluster-header--standalone td {
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 button.profile-tab-btn,

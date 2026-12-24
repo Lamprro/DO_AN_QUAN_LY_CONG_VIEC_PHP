@@ -100,25 +100,21 @@
     return json;
   };
 
-  const updateGroupProgress = (groupId) => {
-    if (!groupId) return;
-    const childRows = [...document.querySelectorAll(`tr[data-group-owner="${groupId}"]`)].filter(r => !r.classList.contains('jira-epic-cluster-header'));
-    if (!childRows.length) return;
-
-    const total = childRows.length;
-    const done = childRows.filter(r => r.dataset.status === 'DONE').length;
-    const percent = Math.round((done / total) * 100);
-
-    const wrapper = document.querySelector(`.group-progress-wrapper[data-group-progress="${groupId}"]`);
-    if (wrapper) {
-      const doneEl = wrapper.querySelector('.done-count');
-      const totalEl = wrapper.querySelector('.total-count');
-      const percentEl = wrapper.querySelector('.percent-val');
-      const barFill = wrapper.querySelector('.progress-bar-fill');
-      if (doneEl) doneEl.textContent = done;
-      if (totalEl) totalEl.textContent = total;
-      if (percentEl) percentEl.textContent = percent;
-      if (barFill) barFill.style.width = `${percent}%`;
+  // Progress and group status are computed by the server; read them back instead of recounting rows.
+  const refreshGroup = async (groupId) => {
+    const selector = `[data-epic-id="${groupId}"]`;
+    const header = document.querySelector(selector);
+    if (!header) return;
+    try {
+      const res = await fetch(location.href, { headers: { Accept: 'text/html' } });
+      if (!res.ok) return;
+      const fresh = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector(selector);
+      for (const part of ['.group-progress-wrapper', '.status-pill']) {
+        const next = fresh?.querySelector(part);
+        if (next) header.querySelector(part)?.replaceWith(next);
+      }
+    } catch (e) {
+      console.warn('Cannot refresh group progress', e);
     }
   };
 
@@ -344,7 +340,7 @@
           }
 
           if (row.dataset.groupOwner) {
-            updateGroupProgress(row.dataset.groupOwner);
+            refreshGroup(row.dataset.groupOwner);
           }
 
           closeQuickPopover();
@@ -556,6 +552,8 @@
       });
 
       saveBtn?.addEventListener('click', async () => {
+        const dateText = popoverEl.querySelector('.date-ui-text');
+        if (dateText && !dateText.reportValidity()) return;
         const newDeadline = datePicker?.value || null;
         const reason = reasonInput.value.trim();
         reasonInput.setCustomValidity('');

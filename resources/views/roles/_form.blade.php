@@ -60,10 +60,10 @@
             <span style="font-size: 0.875rem; font-weight: 600; color: var(--text);">
                 {{ isset($role) ? 'Sửa vai trò: '.$role->name : 'Tạo vai trò mới' }}
             </span>
-            <span class="muted" style="font-size: 0.75rem;">· Phím tắt:</span>
+            <span class="muted kbd-hint" style="font-size: 0.75rem;">· Phím tắt:</span>
             <kbd class="kbd-shortcut">Ctrl + ↵</kbd>
         </div>
-        <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
             <a class="button secondary" href="{{ route('workspaces.roles.index', $workspace) }}" style="padding: 0.55rem 1rem;">
                 Hủy bỏ
             </a>

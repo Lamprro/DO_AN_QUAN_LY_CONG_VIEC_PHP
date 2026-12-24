@@ -46,7 +46,8 @@
 .saved-filter-new summary::-webkit-details-marker{display:none}
 .saved-filter-new form{display:inline-flex;gap:.4rem;align-items:center;margin:.35rem 0 0}
 .saved-filter-new input{min-width:200px}
-.bulk-bar{position:sticky;top:.5rem;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:0 0 .75rem;padding:.6rem .9rem;border:1px solid var(--primary);border-radius:var(--radius-md);background:var(--primary-light);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.bulk-bar{position:sticky;top:calc(var(--app-header-height,58px) + .5rem);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:0 0 .75rem;padding:.6rem .9rem;border:1px solid var(--primary);border-radius:var(--radius-md);background:var(--primary-light);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+@media(max-width:900px){.bulk-bar{top:.5rem}}
 .bulk-bar[hidden]{display:none}
 .bulk-bar select{width:auto;min-width:150px}
 .bulk-bar .bulk-value{margin:0}

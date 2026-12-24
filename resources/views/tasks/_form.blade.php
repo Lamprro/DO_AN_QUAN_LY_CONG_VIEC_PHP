@@ -73,7 +73,7 @@
             <x-input name="title" label="Tiêu đề công việc" :value="$task?->title ?? ''" required maxlength="200" placeholder="Nhập tóm tắt công việc cần thực hiện..." />
         </div>
 
-        <x-textarea name="description" label="Mô tả yêu cầu chi tiết" :value="$task?->description ?? ''" maxlength="20000" placeholder="Mục tiêu, tiêu chí nghiệm thu (Acceptance Criteria), hướng dẫn kỹ thuật..." />
+        <x-textarea name="description" label="Mô tả yêu cầu chi tiết" :value="$task?->description ?? ''" maxlength="16000" placeholder="Mục tiêu, tiêu chí nghiệm thu (Acceptance Criteria), hướng dẫn kỹ thuật..." />
     </div>
 
     {{-- Nhóm 3: Ưu tiên & Thời gian --}}
@@ -180,7 +180,7 @@
             <span style="font-size: 0.875rem; font-weight: 600; color: var(--text);">
                 {{ $task ? 'Đang chỉnh sửa: '.$task->code : 'Đang tạo công việc mới' }}
             </span>
-            <span class="muted" style="font-size: 0.75rem;">· Phím tắt:</span>
+            <span class="muted kbd-hint" style="font-size: 0.75rem;">· Phím tắt:</span>
             <kbd class="kbd-shortcut">Ctrl + ↵</kbd>
         </div>
         <div style="display: flex; gap: 0.75rem; align-items: center;">

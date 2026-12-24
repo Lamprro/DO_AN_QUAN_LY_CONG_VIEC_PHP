@@ -35,7 +35,7 @@
                 <form method="POST" action="{{ route('workspaces.reports.store',$workspace) }}" data-form="report-create" style="margin: 0;">
                     @csrf
                     @include('reports._hidden')
-                    <button type="submit" style="background: var(--success) !important;">
+                    <button type="submit" style="background: var(--button-success, var(--success)) !important;">
                         Lưu bản báo cáo
                     </button>
                 </form>

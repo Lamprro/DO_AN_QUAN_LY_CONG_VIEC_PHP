@@ -40,8 +40,12 @@ class ProcessAiRun implements ShouldQueue
                 throw new AiProviderUnavailable('AI đang tắt; chưa gọi nhà cung cấp và chưa tạo nhận xét AI.');
             }
             $result = $provider->complete($run);
-            if (trim($result->text) === '' || mb_strlen($result->text) > 20000 || $result->inputTokens !== null && $result->inputTokens < 0 || $result->outputTokens !== null && $result->outputTokens < 0) {
-                throw new AiProviderUnavailable('Phản hồi không đúng hợp đồng nhận xét AI.');
+            $planning = in_array($run->operation->value, ['planning', 'replanning'], true);
+            if (mb_strlen($result->text) > ($planning ? 120000 : 20000)) {
+                throw new AiProviderUnavailable('Phản hồi AI quá dài. Hãy chia nhỏ yêu cầu.');
+            }
+            if (trim($result->text) === '' || $result->inputTokens < 0 || $result->outputTokens < 0) {
+                throw new AiProviderUnavailable('Phản hồi AI trống hoặc số token không hợp lệ.');
             }
             $service->finish($run, $call, $result);
         } catch (AiProviderUnavailable $error) {

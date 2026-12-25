@@ -237,6 +237,7 @@ class AiRunService
                 $error = 'Không còn quyền xử lý phạm vi dữ liệu.';
                 $retry = false;
             }
+            $usage = $result;
             if ($result && in_array($run->operation->value, ['planning', 'replanning'], true)) {
                 try {
                     $this->planning->result($run, $result->text);
@@ -251,8 +252,8 @@ class AiRunService
                 'finished_at' => now(),
                 'error_message' => $error,
                 'response_payload' => $result ? ['text' => $result->text] : null,
-                'input_tokens' => $result?->inputTokens,
-                'output_tokens' => $result?->outputTokens,
+                'input_tokens' => $usage?->inputTokens,
+                'output_tokens' => $usage?->outputTokens,
             ]);
             $run->update([
                 'status' => $result ? 'succeeded' : ($retry ? 'queued' : 'failed'),

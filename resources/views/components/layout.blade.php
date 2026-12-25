@@ -139,7 +139,7 @@
 
         {{-- Nút Xem tất cả (View all) dẫn sang trang Notification --}}
         <div class="notification-popover-footer">
-            <a href="{{ route('notifications.index') }}" class="view-all-link">
+            <a href="{{ route('notifications.index') }}" class="view-all-link" @if($shell['workspace']) data-personal-panel aria-haspopup="dialog" @endif>
                 <span>Xem tất cả thông báo (View all)</span>
                 <span style="font-size: 13px;">›</span>
             </a>
@@ -188,6 +188,14 @@
         </svg>
     </button>
 </div>
+@if($shell['backLink'])
+<a class="button secondary workspace-home" href="{{ $shell['backLink']['url'] }}" aria-label="{{ $shell['backLink']['label'] }}" title="{{ $shell['backLink']['label'] }}">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 12H4m7-7-7 7 7 7"/>
+    </svg>
+    <span>{{ $shell['backLink']['label'] }}</span>
+</a>
+@endif
 @foreach(collect($shell['menu'])->groupBy('group')->sortBy(fn($items,$group)=>array_search($group,['Dự án hiện tại','Công việc cá nhân','Không gian làm việc','Cá nhân'])) as $group=>$items)
 <nav class="nav-group" aria-label="{{ $group }}"><h2>{{ $group }}</h2>
 @foreach($items as $item)
@@ -212,7 +220,9 @@ $icon = match(true) {
     default => '🔹',
 };
 ?>
-<a href="{{ $item['url'] }}" @if($item['active']) aria-current="page" @endif><span class="nav-item-icon" aria-hidden="true">{{ $icon }}</span><span>{{ $item['label'] }}</span></a>
+<a href="{{ $item['url'] }}" @if($item['active']) aria-current="page" @endif
+   @if($shell['workspace'] && $group === 'Cá nhân') data-personal-panel aria-haspopup="dialog" @endif
+   aria-label="{{ $item['label'] }}" title="{{ $item['label'] }}"><span class="nav-item-icon" aria-hidden="true">{{ $icon }}</span><span>{{ $item['label'] }}</span></a>
 @endforeach
 </nav>
 @endforeach

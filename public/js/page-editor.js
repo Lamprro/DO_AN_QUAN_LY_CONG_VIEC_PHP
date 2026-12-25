@@ -276,12 +276,23 @@
     target.searchParams.delete('panel');
     const key = `${target.href}|${selection?.name || ''}|${selection?.action || ''}|${JSON.stringify(selection?.selected || [])}`;
     trigger = source;
+    const personalPanel = source?.hasAttribute('data-personal-panel');
+    if (personalPanel) {
+      const dropdown = source.closest('details');
+      if (dropdown) {
+        dropdown.open = false;
+        trigger = dropdown.querySelector('summary');
+      } else if (document.body.classList.contains('nav-open')) {
+        document.querySelector('[data-close-nav]')?.click();
+        trigger = document.querySelector('#nav-toggle');
+      }
+    }
     for (const session of sessions.values()) session.frame.hidden = true;
     active = sessions.get(key);
     if (active) {
       try {
         const frameLoc = active.frame.contentWindow?.location;
-        if (!active.dirty && frameLoc && frameLoc.pathname !== target.pathname) {
+        if (!active.dirty && frameLoc && (personalPanel ? !active.pending : frameLoc.pathname !== target.pathname)) {
           active.frame.src = target.href;
         }
       } catch {
@@ -319,7 +330,8 @@
     if (!url) return;
     const target = new URL(url, location.href);
     const editorPath = /\/(create|edit)$/.test(target.pathname) || /^\/(profile|settings|work-hours)$/.test(target.pathname) || /\/timers\/[^/]+\/adjust$/.test(target.pathname);
-    if (target.origin !== location.origin || (!link.hasAttribute('data-task-panel') && !editorPath)) return;
+    const personal = link.hasAttribute('data-personal-panel');
+    if (target.origin !== location.origin || (!link.hasAttribute('data-task-panel') && !personal && !editorPath)) return;
     event.preventDefault();
     open(url, link, null, link.dataset.panelField);
   });

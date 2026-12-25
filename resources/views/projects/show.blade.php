@@ -1,7 +1,7 @@
 <x-layout :title="$project->name">
 <div style="margin-bottom: 1rem;">
-    <a href="{{ route('workspaces.projects.index',$workspace) }}" style="font-size: 0.875rem; font-weight: 600;">
-        ‹ Danh sách Projects
+    <a href="{{ $parent ? route('workspaces.projects.show', [$workspace, $parent]) : route('workspaces.projects.index', $workspace) }}" style="font-size: 0.875rem; font-weight: 600;">
+        ‹ {{ $parent ? 'Về dự án cha' : 'Về danh sách dự án' }}
     </a>
 </div>
 

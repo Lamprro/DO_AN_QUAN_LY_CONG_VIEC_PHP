@@ -74,6 +74,7 @@ class LayoutComposer
         }
         $shell['workspace'] = $workspace;
         $shell['project'] = $project;
+        $shell['backLink'] = null;
         $shell['quickCreateUrl'] = null;
         if ($workspace && $this->tasks->projectWritable($project)
             && $this->tasks->scope($actor, $workspace, $project, 'task.create')
@@ -95,10 +96,12 @@ class LayoutComposer
             };
             $menu[] = ['label' => $label, 'url' => route($route, $params), 'active' => false, 'group' => $group, 'score' => $score];
         };
-        $add('Không gian làm việc', 'workspaces.index');
-        $add('Giờ thực tế của tôi', 'timers.index');
-        $add('Thông báo', 'notifications.index');
-        $add('Giờ làm việc', 'work-hours.edit');
+        if (! $workspace) {
+            $add('Không gian làm việc', 'workspaces.index');
+            $add('Giờ thực tế của tôi', 'timers.index');
+            $add('Thông báo', 'notifications.index');
+            $add('Giờ làm việc', 'work-hours.edit');
+        }
         $crumb = [['label' => 'Workspace', 'url' => route('workspaces.index')]];
         if ($workspace) {
             $crumb[] = ['label' => $workspace->name, 'url' => route('workspaces.show', $workspace)];
@@ -106,17 +109,31 @@ class LayoutComposer
                 $add('Vận hành của tôi', 'workspaces.operations', $workspace);
             }
             $add('Nhắc việc của tôi', 'workspaces.reminders', $workspace);
-            $add('Tổng quan không gian', 'workspaces.show', $workspace);
-            $add('Dự án', 'workspaces.projects.index', $workspace);
-            if ($access->allows($actor, $workspace, 'workspace.manage_members')) {
-                $add('Thành viên không gian', 'workspaces.members.index', $workspace);
-            }
-            if ($access->allows($actor, $workspace, 'workspace.manage_roles')) {
-                $add('Vai trò', 'workspaces.roles.index', $workspace);
-            }
             if ($project) {
+                $parent = $project->parent_project_id
+                    ? $projects->visible($actor, $workspace)->find($project->parent_project_id)
+                    : null;
+                $shell['backLink'] = $parent
+                    ? ['label' => 'Về dự án cha', 'url' => route('workspaces.projects.show', [$workspace, $parent])]
+                    : ['label' => 'Về danh sách dự án', 'url' => route('workspaces.projects.index', $workspace)];
+                $crumb[] = ['label' => 'Dự án', 'url' => route('workspaces.projects.index', $workspace)];
+                if ($parent) {
+                    $crumb[] = ['label' => $parent->name, 'url' => $shell['backLink']['url']];
+                }
                 $crumb[] = ['label' => $project->name, 'url' => route('workspaces.projects.show', [$workspace, $project])];
                 $add('Tổng quan dự án', 'workspaces.projects.show', [$workspace, $project]);
+            } else {
+                $shell['backLink'] = $request->routeIs('workspaces.projects.index')
+                    ? ['label' => 'Về tổng quan workspace', 'url' => route('workspaces.show', $workspace)]
+                    : ['label' => 'Về quản lý workspace', 'url' => route('workspaces.index')];
+                $add('Tổng quan không gian', 'workspaces.show', $workspace);
+                $add('Dự án', 'workspaces.projects.index', $workspace);
+                if ($access->allows($actor, $workspace, 'workspace.manage_members')) {
+                    $add('Thành viên không gian', 'workspaces.members.index', $workspace);
+                }
+                if ($access->allows($actor, $workspace, 'workspace.manage_roles')) {
+                    $add('Vai trò', 'workspaces.roles.index', $workspace);
+                }
             }
             if ($project || $workspace->kind->value === 'personal') {
                 $params = $project ? [$workspace, $project] : [$workspace];

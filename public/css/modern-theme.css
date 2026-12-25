@@ -2764,6 +2764,13 @@ html[data-theme="dark"] .timezone-toggle-btn:hover {
   border-bottom: 1px solid var(--border) !important;
 }
 
+.app-sidebar .workspace-home {
+  width: 100%;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+}
+
 .sidebar-workspace-pill {
   display: flex !important;
   align-items: center !important;

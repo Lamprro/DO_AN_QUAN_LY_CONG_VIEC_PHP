@@ -5,7 +5,7 @@
         <h1 style="margin: 0;">Dự án</h1>
     </div>
     <div class="actions">
-        <a class="button secondary" href="{{ route('workspaces.show',$workspace) }}">Về không gian làm việc</a>
+        <a class="button secondary" href="{{ route('workspaces.show',$workspace) }}">Về tổng quan workspace</a>
         @if($canCreate)
             <a class="button" href="{{ route('workspaces.projects.create',$workspace) }}">
                 <span>+</span> Tạo dự án mới

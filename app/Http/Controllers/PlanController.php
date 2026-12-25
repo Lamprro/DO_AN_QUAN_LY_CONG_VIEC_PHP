@@ -114,6 +114,7 @@ class PlanController extends Controller
             'project' => $plan->project,
             'plan' => $plan,
             'canRevise' => $this->pages->canRevise($request->user(), $workspace, $plan->project),
+            'tree' => $this->pages->tree($plan),
             'preview' => $review->preview($request->user(), $plan),
         ]);
     }

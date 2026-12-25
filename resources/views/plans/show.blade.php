@@ -17,7 +17,7 @@
                     {{ $plan->is_active?'● Đang áp dụng':($plan->applied_at?'Đã áp dụng trước đó':'Chưa áp dụng') }}
                 </span>
                 <span class="badge">
-                    Nguồn: {{ ($plan->data['source'] ?? '')==='ai'?'🤖 Đề xuất AI':'Thủ công / Thuật toán Local' }}
+                    Nguồn: {{ ($plan->data['source'] ?? '')==='ai'?'🤖 Đề xuất AI':'Lập trong ứng dụng' }}
                 </span>
             </div>
             <h1 style="margin-bottom: 0.35rem;">{{ $plan->name }}</h1>
@@ -29,7 +29,7 @@
 
     <div class="notice" style="margin: 1.25rem 0;">
         <span>ℹ️</span>
-        <div><strong>Soạn nháp → Duyệt → Xem trước → Áp dụng</strong><br>Chỉ khi áp dụng, hệ thống mới tạo việc mới và cập nhật việc chưa bắt đầu. Bỏ một dòng khỏi đề xuất vẫn giữ nguyên công việc và quan hệ phụ thuộc đã có.</div>
+        <div><strong>Soạn nháp → Đề xuất → Duyệt → Áp dụng</strong><br>Chỉ khi áp dụng, hệ thống mới tạo việc mới và cập nhật việc chưa bắt đầu. Bỏ một dòng khỏi đề xuất vẫn giữ nguyên công việc và quan hệ phụ thuộc đã có.</div>
     </div>
 
     <div class="actions" style="margin-bottom: 1rem;">
@@ -71,47 +71,25 @@
     @endif
 </section>
 
-<!-- Diff Comparison Section -->
-<section class="card" style="border-top: 4px solid #0284c7;">
-    <h2 style="font-size: 1.25rem; margin-bottom: 0.35rem;">
-        Đối chiếu thay đổi {{ $parent?'(v'.$parent->version_no.' → v'.$plan->version_no.')':'(Đề xuất mới)' }}
-    </h2>
-    <p class="muted" style="margin-bottom: 1.25rem; font-size: 0.85rem;">
-        “Bỏ khỏi đề xuất” không đồng nghĩa với việc xóa công việc đã có trên hệ thống. Khung giờ và quan hệ phụ thuộc được so sánh bên dưới.
-    </p>
-
-    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-        @foreach($diff['rows'] as $row)
-            <article class="diff-row diff-{{ $row['kind'] }}">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                    <h3 style="margin: 0; font-size: 1.05rem;">
-                        <span style="font-family: var(--font-mono); color: var(--primary);">{{ $row['ref'] }}</span> · {{ $row['title'] }}
-                    </h3>
-                    <span class="badge {{ $row['kind']==='added' ? 'badge-tone-success' : ($row['kind']==='changed' ? 'badge-tone-warning' : ($row['kind']==='omitted' ? 'badge-tone-danger' : '')) }}">
-                        {{ ['added'=>'Thêm vào đề xuất','changed'=>'Có thay đổi','unchanged'=>'Giữ nguyên','omitted'=>'Bỏ khỏi đề xuất'][$row['kind']] }}
-                    </span>
-                </div>
-
-                @if($row['fields'])
-                    <dl class="diff-fields" style="background: var(--surface); padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-size: 0.85rem; margin: 0.5rem 0 0 0;">
-                        @foreach($row['fields'] as $field=>$change)
-                            <dt style="font-weight: 600;">
-                                {{ ['sort_order'=>'Thứ tự trong nhóm','position'=>'Thứ tự','title'=>'Tiêu đề','description'=>'Mô tả','task_type'=>'Loại','parent_ref'=>'Việc cha','priority'=>'Ưu tiên','estimate_minutes'=>'Ước lượng (phút)','assignee_id'=>'Người thực hiện','reviewer_id'=>'Người duyệt'][$field] }}:
-                            </dt>
-                            <dd style="margin: 0;">
-                                <span class="muted">{{ str_ends_with($field,'_id')?($users[$change['before']]??'Chưa phân công / không còn phù hợp'):\App\Support\UiLabels::text($change['before']??'Chưa có') }}</span>
-                                <span style="margin: 0 0.4rem; color: var(--primary); font-weight: 700;">→</span>
-                                <strong>{{ str_ends_with($field,'_id')?($users[$change['after']]??'Chưa phân công / không còn phù hợp'):\App\Support\UiLabels::text($change['after']??'Chưa có') }}</strong>
-                            </dd>
-                        @endforeach
-                    </dl>
-                @endif
-            </article>
-        @endforeach
-    </div>
-
+@include('plans._tree')
+@if($parent)
+<details class="card plan-comparison">
+    <summary>So sánh với phiên bản v{{ $parent->version_no }}</summary>
+    <p class="muted">Các việc bỏ khỏi đề xuất vẫn được giữ trong dự án.</p>
+    @forelse(collect($diff['rows'])->where('kind', '!=', 'unchanged') as $row)
+        <article>
+            <strong>{{ $row['ref'] }} · {{ $row['title'] }}</strong>
+            <span class="badge">{{ ['added'=>'Thêm vào đề xuất', 'changed'=>'Có thay đổi', 'omitted'=>'Bỏ khỏi đề xuất'][$row['kind']] }}</span>
+            @if($row['kind']==='changed')
+                @include('plans._changes', ['fields'=>$row['fields'], 'formatted'=>false])
+            @endif
+        </article>
+    @empty
+        <p>Danh sách công việc giữ nguyên.</p>
+    @endforelse
     <!-- Dependencies & Slots Comparison -->
-    @foreach(['dependencies'=>'Quan hệ chờ (FS)','slots'=>'Khung giờ dự kiến (Slots)'] as $key=>$label)
+    @foreach(['dependencies'=>'Quan hệ phụ thuộc','slots'=>'Khung giờ dự kiến'] as $key=>$label)
+        @continue($diff[$key.'_before'] === $diff[$key.'_after'])
         <h3 style="margin-top: 1.5rem; font-size: 1.1rem;">{{ $label }}</h3>
         <div class="comparison" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; margin: 0.75rem 0;">
             <div style="background: var(--bg-subtle); padding: 1rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
@@ -136,14 +114,15 @@
             </div>
         </div>
     @endforeach
-</section>
+</details>
+@endif
 
 <!-- Local Auto-scheduling Feature -->
 @if($canSchedule)
     <section class="card" style="border-top: 4px solid #8b5cf6;">
-        <h2 style="font-size: 1.15rem; margin-bottom: 0.35rem;">⚡ Tự động xếp lịch (Local Schedule)</h2>
+        <h2 style="font-size: 1.15rem; margin-bottom: 0.35rem;">Tự động xếp lịch</h2>
         <p class="muted" style="font-size: 0.85rem; margin-bottom: 1rem;">
-            Tạo phiên bản mới theo khung giờ làm việc mặc định của hệ thống, tự động né các khung giờ bận cá nhân và bảo toàn thời gian chờ quan hệ FS/lag. Thuật toán chạy nội bộ, chưa áp dụng vào lịch thật.
+            Tạo phiên bản mới theo giờ làm việc của bạn, tránh lịch bận và giữ thời gian chờ giữa các việc. Lịch thật chỉ thay đổi khi bạn áp dụng kế hoạch.
         </p>
         <form data-form="plan-schedule" method="post" action="{{ route('workspaces.plans.schedule',[$workspace,$plan]) }}">
             @csrf

@@ -53,6 +53,28 @@ class PlanPageData
             && $this->plans->allows($actor, $workspace, $project, 'plan.update');
     }
 
+    /** Build the proposed hierarchy without loading or modifying live tasks. */
+    public function tree(Plan $plan): array
+    {
+        $payload = $plan->data['payload'] ?? $plan->data ?? [];
+        $items = collect($payload['tasks'] ?? []);
+        $byRef = $items->keyBy('ref');
+        $children = $items->groupBy(fn ($row) => $byRef->has($row['parent_ref'] ?? '') ? $row['parent_ref'] : '');
+        $minutes = $items->filter(fn ($row) => ($row['task_type'] ?? '') === 'WORK' && ! $children->has($row['ref']))
+            ->sum('estimate_minutes');
+
+        return [
+            'byRef' => $byRef,
+            'children' => $children,
+            'counts' => $items->countBy('task_type'),
+            'minutes' => $minutes,
+            'waiting' => collect($payload['dependencies'] ?? [])->groupBy('successor'),
+            'slots' => collect($payload['slots'] ?? $payload['events'] ?? [])->sortBy('starts_at')->groupBy('task_ref'),
+            'users' => $this->projects->eligibleMembers($plan->workspace, $plan->project)
+                ->mapWithKeys(fn ($m) => [$m->user_id => $m->user->name])->all(),
+        ];
+    }
+
     public function show(User $actor, Workspace $workspace, Plan $plan): array
     {
         $project = $plan->project;
@@ -82,7 +104,7 @@ class PlanPageData
             'canRevise' => $canRevise,
             'canSchedule' => $canRevise,
             'actions' => $actions,
-            'users' => $this->projects->eligibleMembers($workspace, $project)->mapWithKeys(fn ($m) => [$m->user_id => $m->user->name])->all(),
+            'tree' => $this->tree($plan),
         ];
     }
 

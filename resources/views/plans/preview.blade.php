@@ -31,6 +31,7 @@
         @if($canRevise)
             <a class="button" href="{{ route('workspaces.plans.create', [$workspace, 'project_id'=>$project?->id, 'base_id'=>$plan->id]) }}">Rà soát bằng phiên bản mới</a>
         @endif
+        @include('plans._tree', ['treeTitle'=>'Cây công việc trong đề xuất chưa thể áp dụng'])
     @else
         <div class="notice success" style="margin: 1.5rem 0;">
             <span>✓</span>
@@ -45,42 +46,7 @@
 
         @php($changes = collect($preview['tasks'])->countBy('action'))
         <p><strong>{{ $changes->get('create', 0) }} việc mới · {{ $changes->get('update', 0) }} việc cập nhật</strong>. Các việc ngoài danh sách được giữ nguyên.</p>
-        <h2 style="font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.5rem;">📋 Công việc sẽ tạo mới hoặc cập nhật</h2>
-        <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.5rem;">
-            @foreach($preview['tasks'] as $row)
-                <div style="background: var(--bg-subtle); padding: 1rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-light); border-left: 4px solid {{ $row['action']==='create' ? 'var(--success)' : 'var(--primary)' }};">
-                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-                        <div>
-                            <span class="badge {{ $row['action']==='create' ? 'badge-tone-success' : 'badge-tone-info' }}">
-                                {{ $row['action']==='create' ? '＋ Tạo mới' : '🔄 Cập nhật' }}
-                            </span>
-                            <span style="font-family: var(--font-mono); font-weight: 700; color: var(--primary); margin-left: 0.4rem;">{{ $row['ref'] }}</span>
-                            <span style="font-weight: 700; margin-left: 0.4rem;">{{ $row['title'] }}</span>
-                        </div>
-                    </div>
-
-                    @if($row['changes'])
-                        <details class="preview-changes" style="margin-top: 0.65rem; font-size: 0.85rem;">
-                            <summary style="cursor: pointer; color: var(--primary); font-weight: 600;">
-                                {{ count($row['changes']) }} trường thay đổi so với dữ liệu hiện tại
-                            </summary>
-                            <dl class="diff-fields" style="background: var(--surface); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-top: 0.5rem;">
-                                @foreach($row['changes'] as $field=>$change)
-                                    <dt style="font-weight: 600;">
-                                        {{ ['title'=>'Tiêu đề','description'=>'Mô tả','task_type'=>'Loại','parent_task_id'=>'Việc cha','priority'=>'Ưu tiên','estimate_minutes'=>'Ước lượng (phút)','assignee_id'=>'Người thực hiện','reviewer_id'=>'Người duyệt','sort_order'=>'Thứ tự'][$field] ?? $field }}:
-                                    </dt>
-                                    <dd style="margin: 0;">
-                                        <span class="muted">{{ $change['before'] }}</span>
-                                        <span style="margin: 0 0.4rem; color: var(--primary); font-weight: 700;">→</span>
-                                        <strong>{{ $change['after'] }}</strong>
-                                    </dd>
-                                @endforeach
-                            </dl>
-                        </details>
-                    @endif
-                </div>
-            @endforeach
-        </div>
+        @include('plans._tree', ['simulation'=>collect($preview['tasks'])->keyBy('ref')])
 
         <!-- Events / Slots Impact -->
         <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem;">📅 Khung giờ mới sẽ tạo trong Lịch</h2>

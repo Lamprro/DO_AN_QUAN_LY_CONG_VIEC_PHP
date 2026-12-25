@@ -140,7 +140,10 @@
                         </div>
                     @endif
 
-                    @if($run->status->value === 'succeeded' && $call->status->value === 'succeeded')
+                    @if($call->input_tokens !== null || $call->output_tokens !== null)
+                        <p class="muted">Token đầu vào {{ $call->input_tokens ?? '—' }} · Đầu ra {{ $call->output_tokens ?? '—' }}</p>
+                    @endif
+                    @if(in_array($run->operation->value, ['report','assistance'], true) && $run->status->value === 'succeeded' && $call->status->value === 'succeeded')
                         <div style="margin-top: 0.5rem;">
                             <h3 style="font-size: 0.875rem; font-weight: 700; color: var(--color-text); margin: 0 0 0.5rem; display: flex; align-items: center; gap: 0.375rem;">
                                 💬 Phản hồi phân tích từ AI:
@@ -164,16 +167,16 @@
             <h2 style="font-size: 1.125rem; font-weight: 700; margin: 0 0 1rem; color: var(--color-text);">Số liệu đính kèm báo cáo</h2>
             @include('reports._metrics')
         </section>
-    @else
-        <section class="card" style="padding: 1.75rem;">
-            <h2 style="font-size: 1.125rem; font-weight: 700; margin: 0 0 1rem; color: var(--color-text);">Kết quả kế hoạch phát sinh</h2>
+    @elseif(in_array($run->operation->value, ['planning','replanning'], true))
+        <section class="card">
+            <h2>Kế hoạch từ yêu cầu này</h2>
             <div style="display: flex; flex-direction: column; gap: 0.75rem;">
                 @forelse($run->plans as $plan)
                     <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <span style="font-weight: 700; color: var(--color-text); font-size: 1rem;">{{ $plan->name }}</span>
                             <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: var(--color-primary); font-size: 0.75rem; padding: 0.125rem 0.375rem; border-radius: var(--radius-xs); margin-left: 0.5rem;">
-                                v{{ $plan->version_no }} (Bản nháp)
+                                v{{ $plan->version_no }} · {{ \App\Support\UiLabels::text($plan->status) }}
                             </span>
                         </div>
                         <a class="button" href="{{ route('workspaces.plans.show', [$workspace, $plan]) }}" style="font-size: 0.8125rem; padding: 0.375rem 0.75rem;">
@@ -181,7 +184,7 @@
                         </a>
                     </div>
                 @empty
-                    <p class="muted" style="margin: 0; font-size: 0.875rem;">Chưa tạo bản nháp. Chức năng Assistance chỉ phản hồi tư vấn phân tích, không trực tiếp thay đổi cơ sở dữ liệu.</p>
+                    <p class="muted" style="margin: 0; font-size: 0.875rem;">Chưa có bản nháp. Yêu cầu này chưa tạo công việc hoặc lịch.</p>
                 @endforelse
             </div>
         </section>

@@ -15,11 +15,9 @@
 </div>
 
 <form class="card" method="GET" action="{{ route('workspaces.projects.index',$workspace) }}" data-form="project-search" style="margin-bottom: 1.5rem; padding: 1.25rem;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1rem; align-items: end;">
-        <div>
-            <x-input name="q" label="Tên dự án" :value="$filters['q'] ?? ''" placeholder="Nhập tên dự án..." />
-        </div>
-        <div>
+    <div class="list-filter-fields">
+        <x-input name="q" label="Tên dự án" :value="$filters['q'] ?? ''" placeholder="Nhập tên dự án..." />
+        <div class="field">
             <label for="status">Trạng thái dự án</label>
             <select name="status" id="status">
                 <option value="">Tất cả trạng thái</option>
@@ -28,11 +26,7 @@
                 @endforeach
             </select>
         </div>
-        <details class="advanced-filters" @if(($filters['archived'] ?? 'active') !== 'active' || ($filters['sort'] ?? 'created_at') !== 'created_at' || ($filters['direction'] ?? 'desc') !== 'desc') open @endif>
-            <summary>Sắp xếp và lưu trữ</summary>
-            @include('shared.list-controls',['sortOptions'=>['created_at'=>'Ngày tạo','name'=>'Tên dự án','deadline'=>'Hạn hoàn thành']])
-        </details>
-        <div>
+        <div class="field">
             <label for="project-view">Chế độ hiển thị</label>
             <select id="project-view" name="view">
                 <option value="cards" @selected(($filters['view']??'cards')==='cards')>Thẻ</option>
@@ -41,6 +35,12 @@
         </div>
         <input type="hidden" name="per_page" value="{{ $projects->perPage() }}">
     </div>
+    <details class="advanced-filters" @if(($filters['archived'] ?? 'active') !== 'active' || ($filters['sort'] ?? 'created_at') !== 'created_at' || ($filters['direction'] ?? 'desc') !== 'desc') open @endif>
+        <summary>Sắp xếp và lưu trữ</summary>
+        <div class="list-filter-fields">
+            @include('shared.list-controls',['sortOptions'=>['created_at'=>'Ngày tạo','name'=>'Tên dự án','deadline'=>'Hạn hoàn thành']])
+        </div>
+    </details>
     <div class="actions" style="margin-top: 1rem; margin-bottom: 0;">
         <button type="submit">Áp dụng bộ lọc</button>
         <a href="{{ route('workspaces.projects.index',$workspace) }}" class="button secondary">Xóa lọc</a>

@@ -27,10 +27,10 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
         Lọc danh sách yêu cầu
     </h2>
-    <form method="GET" data-form="ai-run-filter" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)) auto; gap: 1rem; align-items: flex-end;">
-        <div class="field" style="margin: 0;">
-            <label for="status" style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.375rem; color: var(--color-text);">Trạng thái</label>
-            <select id="status" name="status" style="width: 100%; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text);">
+    <form method="GET" data-form="ai-run-filter" class="list-filter-fields with-action">
+        <div class="field">
+            <label for="status">Trạng thái</label>
+            <select id="status" name="status">
                 <option value="">Tất cả trạng thái</option>
                 @foreach(\App\Enums\AiRunStatus::cases() as $status)
                     <option value="{{ $status->value }}" @selected(($filters['status'] ?? null) === $status->value)>
@@ -43,7 +43,7 @@
         <x-input name="created_from" label="Tạo từ ngày" type="date" :value="$filters['created_from'] ?? ''" />
         <x-input name="created_to" label="Tạo đến ngày (không gồm)" type="date" :value="$filters['created_to'] ?? ''" />
 
-        <button type="submit" class="button" style="padding: 0.5625rem 1.25rem; font-weight: 600; height: fit-content;">
+        <button type="submit" class="button">
             Lọc yêu cầu
         </button>
     </form>

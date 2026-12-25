@@ -21,29 +21,25 @@
 
 <section class="card" data-page="notification-inbox" style="border-top: 4px solid var(--primary); padding: 1.25rem; margin-bottom: 1.5rem;">
     <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
-        <form method="get" class="filter-bar" data-form="notification-filter" style="margin: 0; flex: 1; min-width: 300px;">
-            <div style="display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap;">
-                <div>
-                    <label for="notification-filter">Trạng thái</label>
-                    <select id="notification-filter" name="filter" style="min-width: 130px;">
-                        @foreach(['all'=>'Tất cả','unread'=>'Chưa đọc','read'=>'Đã đọc'] as $key=>$label)
-                            <option value="{{ $key }}" @selected(request('filter','all')===$key)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="notification-type">Loại thông báo</label>
-                    <select id="notification-type" name="type" style="min-width: 170px;">
-                        <option value="">Tất cả loại</option>
-                        @foreach(['task.created'=>'Giao việc mới','task.updated'=>'Thay đổi phân công','task.status_changed'=>'Thay đổi trạng thái / review','task.reminder_due'=>'Nhắc hạn','task.reminder_review'=>'Nhắc duyệt','task.comment_added'=>'Bình luận','task.mentioned'=>'Nhắc tên','calendar.proposed'=>'Đề xuất lịch','calendar.responded'=>'Phản hồi lịch'] as $key=>$label)
-                            <option value="{{ $key }}" @selected(request('type')===$key)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <button type="submit">Lọc</button>
-                </div>
+        <form method="get" class="list-filter-fields with-action" data-form="notification-filter">
+            <div class="field">
+                <label for="notification-filter">Trạng thái</label>
+                <select id="notification-filter" name="filter">
+                    @foreach(['all'=>'Tất cả','unread'=>'Chưa đọc','read'=>'Đã đọc'] as $key=>$label)
+                        <option value="{{ $key }}" @selected(request('filter','all')===$key)>{{ $label }}</option>
+                    @endforeach
+                </select>
             </div>
+            <div class="field">
+                <label for="notification-type">Loại thông báo</label>
+                <select id="notification-type" name="type">
+                    <option value="">Tất cả loại</option>
+                    @foreach(['task.created'=>'Giao việc mới','task.updated'=>'Thay đổi phân công','task.status_changed'=>'Thay đổi trạng thái / review','task.reminder_due'=>'Nhắc hạn','task.reminder_review'=>'Nhắc duyệt','task.comment_added'=>'Bình luận','task.mentioned'=>'Nhắc tên','calendar.proposed'=>'Đề xuất lịch','calendar.responded'=>'Phản hồi lịch'] as $key=>$label)
+                        <option value="{{ $key }}" @selected(request('type')===$key)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="submit">Lọc</button>
         </form>
 
         <form method="POST" action="{{ route('notifications.read-all') }}" data-form="notification-read-all" style="margin: 0;">

@@ -98,3 +98,31 @@ body.quick-edit-open{overflow:hidden;}
     .list-filter-fields,
     [data-form="notification-filter"].list-filter-fields { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 }
+
+/* Size the task form by its available space, including the editor panel. */
+.task-form-sections { container-type: inline-size; }
+.task-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+.task-form-row > .field { margin: 0; min-width: 0; }
+.task-form-row > .field > :is(input, select) { max-width: 100%; min-width: 0; }
+.task-form-hierarchy, .task-form-title, .task-form-schedule { margin-bottom: 1rem; }
+.task-form-title { grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); }
+.task-form-schedule { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.task-form-hint { font-size: .8125rem; line-height: 1.5; margin: .875rem 0 0; }
+.task-form-hint + .task-form-row { margin: .625rem 0 1rem; }
+@container (max-width: 49rem) {
+    .task-form-schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .task-form-schedule > :first-child { grid-column: 1 / -1; }
+}
+@container (max-width: 36rem) {
+    .task-form-row { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 22rem) {
+    .task-form-sections .sticky-form-bar { padding-inline: .5rem; }
+    .task-form-sections .sticky-form-bar > div { flex-wrap: wrap; min-width: 0; }
+    .task-form-sections .sticky-form-bar :is(.kbd-hint, .kbd-shortcut) { display: none; }
+}
